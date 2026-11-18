@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Backend (Python)
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+*.db
+instance/
+
+# iOS (Xcode)
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+
+# Android (Gradle)
+.gradle/
+android/**/build/
+local.properties
+.idea/
+*.iml
+captures/
+.cxx/
