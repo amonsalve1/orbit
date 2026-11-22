@@ -1,0 +1,102 @@
+{
+  "friends": [
+    {
+      "id": 2,
+      "name": "dani okafor",
+      "username": "dani",
+      "city": "new york",
+      "timezone": "America/New_York",
+      "mood": "rough",
+      "signal_days": 2,
+      "here_now": false,
+      "has_new": true
+    },
+    {
+      "id": 3,
+      "name": "em castillo",
+      "username": "em",
+      "city": "austin",
+      "timezone": "America/Chicago",
+      "mood": "quiet",
+      "signal_days": 14,
+      "here_now": false,
+      "has_new": false
+    },
+    {
+      "id": 4,
+      "name": "maya chen",
+      "username": "maya",
+      "city": "berkeley",
+      "timezone": "America/Los_Angeles",
+      "mood": "good",
+      "signal_days": 0,
+      "here_now": true,
+      "has_new": false
+    },
+    {
+      "id": 5,
+      "name": "theo park",
+      "username": "theo",
+      "city": "ann arbor",
+      "timezone": "America/Detroit",
+      "mood": "okay",
+      "signal_days": 1,
+      "here_now": false,
+      "has_new": false
+    },
+    {
+      "id": 6,
+      "name": "priya shah",
+      "username": "priya",
+      "city": "boston",
+      "timezone": "America/New_York",
+      "mood": "good",
+      "signal_days": 5,
+      "here_now": false,
+      "has_new": true
+    },
+    {
+      "id": 7,
+      "name": "jules moreau",
+      "username": "jules",
+      "city": "montreal",
+      "timezone": "America/Toronto",
+      "mood": "okay",
+      "signal_days": 7,
+      "here_now": false,
+      "has_new": false
+    },
+    {
+      "id": 8,
+      "name": "sam rivera",
+      "username": "sam",
+      "city": "chicago",
+      "timezone": "America/Chicago",
+      "mood": "good",
+      "signal_days": 11,
+      "here_now": false,
+      "has_new": false
+    },
+    {
+      "id": 9,
+      "name": "noor haddad",
+      "username": "noor",
+      "city": null,
+      "timezone": null,
+      "mood": null,
+      "signal_days": null,
+      "here_now": false,
+      "has_new": false
+    }
+  ],
+  "requests": [
+    {
+      "id": 41,
+      "sender": {
+        "id": 10,
+        "name": "zach lam",
+        "username": "zach"
+      }
+    }
+  ]
+}

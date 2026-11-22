@@ -1,0 +1,14 @@
+{
+  "user": {
+    "id": 1,
+    "name": "ana monsalve",
+    "username": "ana",
+    "college": "cornell",
+    "city": "ithaca",
+    "timezone": "America/New_York",
+    "mood": "good"
+  },
+  "session_token": "mock-session-token",
+  "session_expiration": 1798761600,
+  "refresh_token": "mock-refresh-token"
+}

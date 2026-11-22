@@ -1,0 +1,15 @@
+{
+  "id": 41,
+  "sender": {
+    "id": 10,
+    "name": "zach lam",
+    "username": "zach"
+  },
+  "receiver": {
+    "id": 1,
+    "name": "ana monsalve",
+    "username": "ana"
+  },
+  "accepted": true,
+  "timestamp": 1795392000
+}
