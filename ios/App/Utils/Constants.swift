@@ -44,6 +44,7 @@ enum Constants {
     enum Padding {
 
         static let screenHorizontal: CGFloat = 16
+        static let screenTop: CGFloat = 48
         static let stackSpacing: CGFloat = 12
 
     }

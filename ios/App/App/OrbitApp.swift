@@ -13,6 +13,7 @@ struct OrbitApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(SessionStore.shared)
         }
     }
 

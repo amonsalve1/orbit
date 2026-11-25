@@ -9,14 +9,23 @@ import SwiftUI
 
 struct RootView: View {
 
+    // MARK: - Properties
+
+    @Environment(SessionStore.self) private var sessionStore
+
     // MARK: - UI
 
     var body: some View {
-        Text("orbit")
+        if sessionStore.session == nil {
+            LoginView()
+        } else {
+            Text("orbit")
+        }
     }
 
 }
 
 #Preview {
     RootView()
+        .environment(SessionStore.shared)
 }
