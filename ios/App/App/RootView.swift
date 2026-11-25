@@ -19,7 +19,7 @@ struct RootView: View {
         if sessionStore.session == nil {
             LoginView()
         } else {
-            Text("orbit")
+            TabShellView()
         }
     }
 
