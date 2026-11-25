@@ -13,6 +13,7 @@ protocol APIService {
 
     func register(name: String, username: String, password: String) async throws -> Session
     func login(username: String, password: String) async throws -> Session
+    func refreshSession(refreshToken: String) async throws -> Session
 
     // MARK: - Friends
 

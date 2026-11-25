@@ -11,28 +11,33 @@ final class LiveAPIService: APIService {
 
     // MARK: - Properties
 
-    var sessionToken: String?
-
     private let decoder = JSONDecoder.orbit
+    private let sessionStore = SessionStore.shared
+
+    private var refreshTask: Task<Session, Error>?
 
     // MARK: - Auth
 
     func register(name: String, username: String, password: String) async throws -> Session {
-        try await request(
+        try await send(
             .post,
             "/api/register/",
             body: ["name": name, "username": username, "password": password],
-            authorized: false
+            token: nil
         )
     }
 
     func login(username: String, password: String) async throws -> Session {
-        try await request(
+        try await send(
             .post,
             "/api/login/",
             body: ["username": username, "password": password],
-            authorized: false
+            token: nil
         )
+    }
+
+    func refreshSession(refreshToken: String) async throws -> Session {
+        try await send(.post, "/api/session/", token: refreshToken)
     }
 
     // MARK: - Friends
@@ -58,8 +63,46 @@ final class LiveAPIService: APIService {
     private func request<Response: Decodable>(
         _ method: HTTPMethod,
         _ path: String,
+        body: [String: Any]? = nil
+    ) async throws -> Response {
+        do {
+            return try await send(method, path, body: body, token: sessionStore.session?.sessionToken)
+        } catch let error as APIError where error.statusCode == 401 {
+            return try await send(method, path, body: body, token: renewSession())
+        }
+    }
+
+    private func renewSession() async throws -> String {
+        if let refreshTask {
+            return try await refreshTask.value.sessionToken
+        }
+
+        guard let refreshToken = sessionStore.session?.refreshToken else {
+            sessionStore.logOut()
+            throw APIError(statusCode: 401, data: Data())
+        }
+
+        let task = Task {
+            do {
+                let session = try await refreshSession(refreshToken: refreshToken)
+                sessionStore.save(session)
+                return session
+            } catch {
+                sessionStore.logOut()
+                throw error
+            }
+        }
+        refreshTask = task
+        defer { refreshTask = nil }
+
+        return try await task.value.sessionToken
+    }
+
+    private func send<Response: Decodable>(
+        _ method: HTTPMethod,
+        _ path: String,
         body: [String: Any]? = nil,
-        authorized: Bool = true
+        token: String?
     ) async throws -> Response {
         var request = URLRequest(url: URL(string: Config.baseURL + path)!)
         request.httpMethod = method.rawValue
@@ -69,8 +112,8 @@ final class LiveAPIService: APIService {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
-        if authorized, let sessionToken {
-            request.setValue("Bearer \(sessionToken)", forHTTPHeaderField: "Authorization")
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
 
         let (data, response) = try await URLSession.shared.data(for: request)

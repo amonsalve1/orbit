@@ -24,6 +24,10 @@ final class MockAPIService: APIService {
         try await fixture("session")
     }
 
+    func refreshSession(refreshToken: String) async throws -> Session {
+        try await fixture("session")
+    }
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse {
