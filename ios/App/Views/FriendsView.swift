@@ -24,8 +24,16 @@ struct FriendsView: View {
     var body: some View {
         content
             .navigationTitle(title)
+            .toolbar {
+                addButton
+            }
             .task {
                 await viewModel.fetchFriends()
+            }
+            .sheet(isPresented: $viewModel.isAddingFriend) {
+                AddFriendSheet {
+                    Task { await viewModel.fetchFriends() }
+                }
             }
             .confirmationDialog(
                 removeTitle,
@@ -54,6 +62,15 @@ struct FriendsView: View {
         } else {
             LoadingView()
         }
+    }
+
+    private var addButton: some View {
+        Button {
+            viewModel.isAddingFriend = true
+        } label: {
+            Image(systemName: "plus")
+        }
+        .tint(Constants.Colors.accent)
     }
 
     private var friendList: some View {

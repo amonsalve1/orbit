@@ -18,6 +18,7 @@ extension FriendsView {
         var friends: FriendsResponse?
         var errorMessage: String?
         var alertMessage: String?
+        var isAddingFriend = false
         var friendToRemove: Friend?
 
         private let api: APIService
