@@ -24,3 +24,6 @@ local.properties
 *.iml
 captures/
 .cxx/
+
+# Orbit
+uploads/
