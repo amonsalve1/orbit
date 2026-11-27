@@ -24,6 +24,7 @@ enum Constants {
         static let moodOkay = Color.yellow
         static let moodQuiet = Color.gray
         static let moodRough = Color.orange
+        static let moodUnknown = Color(uiColor: .systemGray4)
 
     }
 
@@ -46,6 +47,14 @@ enum Constants {
         static let screenHorizontal: CGFloat = 16
         static let screenTop: CGFloat = 48
         static let stackSpacing: CGFloat = 12
+
+    }
+
+    // MARK: - Sizes
+
+    enum Sizes {
+
+        static let moodDot: CGFloat = 10
 
     }
 
