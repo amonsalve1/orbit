@@ -1,0 +1,42 @@
+package com.appdev.app.data.remote
+
+import com.appdev.app.data.model.AnswerBody
+import com.appdev.app.data.model.FriendRequestBody
+import com.appdev.app.data.model.Friendship
+import com.appdev.app.data.model.FriendsResponse
+import com.appdev.app.data.model.LoginBody
+import com.appdev.app.data.model.OrbitResponse
+import com.appdev.app.data.model.RegisterBody
+import com.appdev.app.data.model.Session
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Path
+
+interface OrbitApiService {
+
+    @POST("api/register/")
+    suspend fun register(@Body body: RegisterBody): Session
+
+    @POST("api/login/")
+    suspend fun login(@Body body: LoginBody): Session
+
+    @GET("api/orbit/")
+    suspend fun getOrbit(): OrbitResponse
+
+    @GET("api/friends/")
+    suspend fun getFriends(): FriendsResponse
+
+    @POST("api/friends/")
+    suspend fun sendFriendRequest(@Body body: FriendRequestBody): Friendship
+
+    @POST("api/friends/{id}/")
+    suspend fun answerFriendRequest(
+        @Path("id") friendshipId: Int,
+        @Body body: AnswerBody
+    ): Friendship
+
+    @DELETE("api/friends/{id}/")
+    suspend fun removeFriend(@Path("id") userId: Int): Friendship
+}
