@@ -1,6 +1,7 @@
 package com.appdev.app.di
 
 import com.appdev.app.BuildConfig
+import com.appdev.app.data.remote.AuthInterceptor
 import com.appdev.app.data.remote.OrbitApiService
 import dagger.Module
 import dagger.Provides
@@ -30,8 +31,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
         return OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
             .addInterceptor(
                 HttpLoggingInterceptor().apply {
                     level = HttpLoggingInterceptor.Level.BODY
