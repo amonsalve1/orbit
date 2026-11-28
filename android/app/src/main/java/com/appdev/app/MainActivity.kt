@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HomePlaceholder(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("orbit", style = MaterialTheme.typography.headlineLarge)
+        Text("orbit", style = MaterialTheme.typography.titleLarge)
     }
 }
 
