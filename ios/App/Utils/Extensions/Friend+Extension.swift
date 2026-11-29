@@ -13,6 +13,10 @@ extension Friend {
         mood?.color ?? Constants.Colors.moodUnknown
     }
 
+    var ring: Ring {
+        Ring(signalDays: signalDays)
+    }
+
     var signalText: String {
         guard let signalDays else { return "no signal yet" }
 
