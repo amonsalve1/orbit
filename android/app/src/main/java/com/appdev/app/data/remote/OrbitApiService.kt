@@ -1,6 +1,7 @@
 package com.appdev.app.data.remote
 
 import com.appdev.app.data.model.AnswerBody
+import com.appdev.app.data.model.FeedResponse
 import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
@@ -39,4 +40,10 @@ interface OrbitApiService {
 
     @DELETE("api/friends/{id}/")
     suspend fun removeFriend(@Path("id") userId: Int): Friendship
+
+    @GET("api/feed/")
+    suspend fun getFeed(): FeedResponse
+
+    @POST("api/feed/seen/")
+    suspend fun markFeedSeen()
 }

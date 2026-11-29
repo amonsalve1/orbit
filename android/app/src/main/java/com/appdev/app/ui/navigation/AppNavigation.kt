@@ -42,7 +42,8 @@ fun AppNavigation() {
             composable<Screen.System> {
                 SystemScreen(
                     onFriendClick = {},
-                    onYouClick = { openTab(Tab.PROFILE) }
+                    onYouClick = { openTab(Tab.PROFILE) },
+                    onIncomingClick = {}
                 )
             }
             composable<Screen.Plans> { EmptyStateView(message = "plans") }

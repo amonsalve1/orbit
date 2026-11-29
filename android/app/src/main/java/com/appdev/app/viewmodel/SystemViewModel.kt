@@ -7,6 +7,7 @@ import com.appdev.app.data.model.Ring
 import com.appdev.app.data.model.User
 import com.appdev.app.data.model.ring
 import com.appdev.app.data.repository.AuthRepository
+import com.appdev.app.data.repository.FeedRepository
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.util.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -21,6 +22,7 @@ data class SystemUiState(
     val me: User? = null,
     val friends: List<OrbitFriend>? = null,
     val online: Set<Int> = emptySet(),
+    val incoming: Int = 0,
     val error: String? = null
 ) {
     val fading: OrbitFriend?
@@ -32,7 +34,8 @@ data class SystemUiState(
 @HiltViewModel
 class SystemViewModel @Inject constructor(
     authRepository: AuthRepository,
-    private val friendRepository: FriendRepository
+    private val friendRepository: FriendRepository,
+    private val feedRepository: FeedRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SystemUiState(me = authRepository.session.value?.user))
     val uiState = _uiState.asStateFlow()
@@ -54,6 +57,7 @@ class SystemViewModel @Inject constructor(
 
             val orbit = async { friendRepository.getOrbit() }
             val friends = async { friendRepository.getFriends() }
+            val feed = async { feedRepository.getFeed() }
 
             orbit.await()
                 .onSuccess { list -> _uiState.update { it.copy(friends = list, error = null) } }
@@ -63,6 +67,10 @@ class SystemViewModel @Inject constructor(
                 _uiState.update { state ->
                     state.copy(online = response.friends.filter { it.hereNow }.map { it.id }.toSet())
                 }
+            }
+
+            feed.await().onSuccess { entries ->
+                _uiState.update { it.copy(incoming = entries.size) }
             }
         }
     }

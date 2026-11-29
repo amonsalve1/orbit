@@ -24,6 +24,7 @@ import com.appdev.app.ui.components.EmptyStateView
 import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.IconCircleButton
+import com.appdev.app.ui.components.IncomingButton
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.OrbitMap
 import com.appdev.app.ui.components.ScreenTitle
@@ -39,6 +40,7 @@ import com.appdev.app.viewmodel.SystemViewModel
 fun SystemScreen(
     onFriendClick: (Int) -> Unit,
     onYouClick: () -> Unit,
+    onIncomingClick: () -> Unit,
     systemViewModel: SystemViewModel = hiltViewModel()
 ) {
     val uiState by systemViewModel.uiState.collectAsStateWithLifecycle()
@@ -48,7 +50,8 @@ fun SystemScreen(
         onRetry = systemViewModel::load,
         onFriendClick = { onFriendClick(it.friendId) },
         onFriendHold = {},
-        onYouClick = onYouClick
+        onYouClick = onYouClick,
+        onIncomingClick = onIncomingClick
     )
 }
 
@@ -58,7 +61,8 @@ private fun SystemScreenContent(
     onRetry: () -> Unit,
     onFriendClick: (OrbitFriend) -> Unit,
     onFriendHold: (OrbitFriend) -> Unit,
-    onYouClick: () -> Unit
+    onYouClick: () -> Unit,
+    onIncomingClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -99,7 +103,7 @@ private fun SystemScreenContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = Padding.navClearance),
+                .padding(bottom = Padding.navClearance - Padding.medium),
             verticalAlignment = Alignment.Bottom
         ) {
             Text(
@@ -108,6 +112,7 @@ private fun SystemScreenContent(
                 color = TextMuted,
                 modifier = Modifier.weight(1f)
             )
+            IncomingButton(count = uiState.incoming, onClick = onIncomingClick)
         }
     }
 }
@@ -149,7 +154,8 @@ private fun SystemScreenPreview() {
             onRetry = {},
             onFriendClick = {},
             onFriendHold = {},
-            onYouClick = {}
+            onYouClick = {},
+            onIncomingClick = {}
         )
     }
 }
