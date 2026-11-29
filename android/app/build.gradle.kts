@@ -65,6 +65,10 @@ dependencies {
     implementation(libs.converter.kotlinx.serialization)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
+    // sockets
+    implementation(libs.socket.io.client) {
+        exclude(group = "org.json", module = "json")
+    }
     // coil
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
