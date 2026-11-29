@@ -1,6 +1,11 @@
 package com.appdev.app.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,9 +28,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -45,7 +50,9 @@ import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Sizes
 import com.appdev.app.ui.theme.TextMain
 import com.appdev.app.ui.theme.TextMuted
+import com.appdev.app.util.rememberReduceMotion
 import com.appdev.app.viewmodel.SystemUiState
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
@@ -66,6 +73,8 @@ fun OrbitMap(
     onYouClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reduceMotion = rememberReduceMotion()
+
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -113,16 +122,20 @@ fun OrbitMap(
             modifier = Modifier.combinedClickable(onClick = onYouClick)
         )
 
+        var order = 0
         Ring.entries.forEach { ring ->
             val friends = uiState.friendsIn(ring)
             val r = RingRadii.getValue(ring) * scale
             friends.forEachIndexed { index, friend ->
+                val delayMs = 60 * order++
                 val angle = slotAngle(index, friends.size, ring)
                 PlanetSlot(
                     friend = friend,
                     online = friend.friendId in uiState.online,
                     pulsing = friend.friendId == uiState.pulsing,
                     pulsedBack = friend.friendId == uiState.pulsedBack,
+                    delayMs = delayMs,
+                    reduceMotion = reduceMotion,
                     x = (r * cos(angle)).toFloat().dp,
                     y = (r * sin(angle)).toFloat().dp,
                     onClick = { onFriendClick(friend) },
@@ -140,6 +153,8 @@ private fun PlanetSlot(
     online: Boolean,
     pulsing: Boolean,
     pulsedBack: Boolean,
+    delayMs: Int,
+    reduceMotion: Boolean,
     x: Dp,
     y: Dp,
     onClick: () -> Unit,
@@ -147,6 +162,27 @@ private fun PlanetSlot(
 ) {
     val outer = friend.daysSince >= 10
     val haptics = LocalHapticFeedback.current
+
+    val pop = remember { Animatable(if (reduceMotion) 1f else 0.4f) }
+    val appeared = remember { Animatable(if (reduceMotion) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (reduceMotion) return@LaunchedEffect
+        delay(delayMs.toLong())
+        appeared.snapTo(1f)
+        pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f))
+    }
+
+    val wobble = if (outer && !reduceMotion) {
+        val transition = rememberInfiniteTransition(label = "wobble")
+        transition.animateFloat(
+            initialValue = -0.04f,
+            targetValue = 0.04f,
+            animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse),
+            label = "squash"
+        ).value
+    } else {
+        0f
+    }
 
     Box(
         modifier = Modifier.offset(x = x, y = y),
@@ -157,7 +193,11 @@ private fun PlanetSlot(
         Box(
             modifier = Modifier
                 .size(Sizes.planet)
-                .alpha(if (outer) 0.6f else 1f)
+                .graphicsLayer {
+                    scaleX = pop.value * (1f + wobble)
+                    scaleY = pop.value * (1f - wobble)
+                    alpha = appeared.value * (if (outer) 0.6f else 1f)
+                }
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = {

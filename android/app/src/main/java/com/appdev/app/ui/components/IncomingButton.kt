@@ -37,6 +37,7 @@ import com.appdev.app.ui.theme.Background
 import com.appdev.app.ui.theme.Mint
 import com.appdev.app.ui.theme.OnLight
 import com.appdev.app.ui.theme.OrbitTheme
+import com.appdev.app.util.rememberReduceMotion
 
 @Composable
 fun IncomingButton(
@@ -44,13 +45,15 @@ fun IncomingButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reduceMotion = rememberReduceMotion()
     val transition = rememberInfiniteTransition(label = "incoming")
-    val angle by transition.animateFloat(
+    val spin by transition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Restart),
         label = "wedge"
     )
+    val angle = if (reduceMotion) 135f else spin
 
     Column(
         modifier = modifier,
