@@ -1,23 +1,36 @@
 package com.appdev.app.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -25,6 +38,9 @@ import com.appdev.app.data.model.Mood
 import com.appdev.app.data.model.OrbitFriend
 import com.appdev.app.data.model.Ring
 import com.appdev.app.data.model.initials
+import com.appdev.app.ui.theme.Background
+import com.appdev.app.ui.theme.Line
+import com.appdev.app.ui.theme.Mint
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Sizes
 import com.appdev.app.ui.theme.TextMain
@@ -105,6 +121,8 @@ fun OrbitMap(
                 PlanetSlot(
                     friend = friend,
                     online = friend.friendId in uiState.online,
+                    pulsing = friend.friendId == uiState.pulsing,
+                    pulsedBack = friend.friendId == uiState.pulsedBack,
                     x = (r * cos(angle)).toFloat().dp,
                     y = (r * sin(angle)).toFloat().dp,
                     onClick = { onFriendClick(friend) },
@@ -120,24 +138,89 @@ fun OrbitMap(
 private fun PlanetSlot(
     friend: OrbitFriend,
     online: Boolean,
+    pulsing: Boolean,
+    pulsedBack: Boolean,
     x: Dp,
     y: Dp,
     onClick: () -> Unit,
     onHold: () -> Unit
 ) {
     val outer = friend.daysSince >= 10
+    val haptics = LocalHapticFeedback.current
+
     Box(
-        modifier = Modifier
-            .offset(x = x, y = y)
-            .size(Sizes.planet)
-            .alpha(if (outer) 0.6f else 1f)
-            .combinedClickable(onClick = onClick, onLongClick = onHold)
+        modifier = Modifier.offset(x = x, y = y),
+        contentAlignment = Alignment.Center
     ) {
-        Planet(
-            mood = Mood.from(friend.mood),
-            size = Sizes.planet,
-            initials = friend.initials,
-            online = online
+        if (pulsing) PulseRing(color = Mood.from(friend.mood).color)
+
+        Box(
+            modifier = Modifier
+                .size(Sizes.planet)
+                .alpha(if (outer) 0.6f else 1f)
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onHold()
+                    }
+                )
+        ) {
+            Planet(
+                mood = Mood.from(friend.mood),
+                size = Sizes.planet,
+                initials = friend.initials,
+                online = online
+            )
+        }
+
+        if (pulsedBack) {
+            PulsedBackTag(
+                name = friend.name.substringBefore(" "),
+                modifier = Modifier.offset(y = Sizes.planet / 2 + 14.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PulseRing(color: Color) {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        progress.animateTo(1f, tween(1100))
+    }
+    Canvas(modifier = Modifier.size(Sizes.planet * 3)) {
+        val p = progress.value
+        drawCircle(
+            color = color.copy(alpha = (1f - p) * 0.8f),
+            radius = Sizes.planet.toPx() / 2 * (1f + p * 2f),
+            style = Stroke(width = 2.dp.toPx())
+        )
+    }
+}
+
+@Composable
+private fun PulsedBackTag(name: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Background)
+            .border(1.dp, Line, CircleShape)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Mint)
+        )
+        Text(
+            text = "$name, pulsed back",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMain,
+            maxLines = 1
         )
     }
 }

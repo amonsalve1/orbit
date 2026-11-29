@@ -29,6 +29,7 @@ import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.OrbitMap
 import com.appdev.app.ui.components.ScreenTitle
 import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.components.Toast
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.Peach
@@ -49,10 +50,20 @@ fun SystemScreen(
         uiState = uiState,
         onRetry = systemViewModel::load,
         onFriendClick = { onFriendClick(it.friendId) },
-        onFriendHold = {},
+        onFriendHold = systemViewModel::pulse,
         onYouClick = onYouClick,
         onIncomingClick = onIncomingClick
     )
+
+    Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Toast(
+            message = uiState.toast,
+            onDone = systemViewModel::clearToast,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = Padding.small)
+        )
+    }
 }
 
 @Composable

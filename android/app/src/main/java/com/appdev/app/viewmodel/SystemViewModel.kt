@@ -6,12 +6,14 @@ import com.appdev.app.data.model.OrbitFriend
 import com.appdev.app.data.model.Ring
 import com.appdev.app.data.model.User
 import com.appdev.app.data.model.ring
+import com.appdev.app.data.remote.PulseSocket
 import com.appdev.app.data.repository.AuthRepository
 import com.appdev.app.data.repository.FeedRepository
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.util.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -23,6 +25,9 @@ data class SystemUiState(
     val friends: List<OrbitFriend>? = null,
     val online: Set<Int> = emptySet(),
     val incoming: Int = 0,
+    val pulsing: Int? = null,
+    val pulsedBack: Int? = null,
+    val toast: String? = null,
     val error: String? = null
 ) {
     val fading: OrbitFriend?
@@ -35,7 +40,8 @@ data class SystemUiState(
 class SystemViewModel @Inject constructor(
     authRepository: AuthRepository,
     private val friendRepository: FriendRepository,
-    private val feedRepository: FeedRepository
+    private val feedRepository: FeedRepository,
+    private val pulseSocket: PulseSocket
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SystemUiState(me = authRepository.session.value?.user))
     val uiState = _uiState.asStateFlow()
@@ -43,10 +49,37 @@ class SystemViewModel @Inject constructor(
     init {
         load()
         viewModelScope.launch {
+            pulseSocket.here.collect { here ->
+                _uiState.update { it.copy(online = it.online + here) }
+            }
+        }
+        viewModelScope.launch {
+            pulseSocket.pulses.collect { from ->
+                _uiState.update { it.copy(pulsedBack = from.id) }
+                delay(4000)
+                _uiState.update { if (it.pulsedBack == from.id) it.copy(pulsedBack = null) else it }
+            }
+        }
+        viewModelScope.launch {
             authRepository.session.collect { session ->
                 _uiState.update { it.copy(me = session?.user) }
             }
         }
+    }
+
+    fun pulse(friend: OrbitFriend) {
+        pulseSocket.pulse(friend.friendId)
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(pulsing = friend.friendId, toast = "pulse sent to ${friend.name.substringBefore(" ")}")
+            }
+            delay(1200)
+            _uiState.update { it.copy(pulsing = null) }
+        }
+    }
+
+    fun clearToast() {
+        _uiState.update { it.copy(toast = null) }
     }
 
     fun load() {
