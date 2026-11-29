@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.appdev.app.ui.components.BottomNav
 import com.appdev.app.ui.components.EmptyStateView
 import com.appdev.app.ui.components.OrbitBackground
+import com.appdev.app.ui.screens.SystemScreen
 
 @Composable
 fun AppNavigation() {
@@ -38,7 +39,12 @@ fun AppNavigation() {
             startDestination = Screen.System,
             modifier = Modifier.fillMaxSize()
         ) {
-            composable<Screen.System> { EmptyStateView(message = "system") }
+            composable<Screen.System> {
+                SystemScreen(
+                    onFriendClick = {},
+                    onYouClick = { openTab(Tab.PROFILE) }
+                )
+            }
             composable<Screen.Plans> { EmptyStateView(message = "plans") }
             composable<Screen.Friends> { EmptyStateView(message = "friends") }
             composable<Screen.Groups> { EmptyStateView(message = "groups") }

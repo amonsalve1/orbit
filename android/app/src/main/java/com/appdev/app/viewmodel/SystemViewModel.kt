@@ -23,6 +23,9 @@ data class SystemUiState(
     val online: Set<Int> = emptySet(),
     val error: String? = null
 ) {
+    val fading: OrbitFriend?
+        get() = friends.orEmpty().filter { it.ring == Ring.OUTER }.maxByOrNull { it.daysSince }
+
     fun friendsIn(ring: Ring): List<OrbitFriend> = friends.orEmpty().filter { it.ring == ring }
 }
 
