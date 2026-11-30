@@ -58,6 +58,16 @@ final class LiveAPIService: APIService {
         try await request(.delete, "/api/friends/\(userId)/")
     }
 
+    // MARK: - Friend Page
+
+    func fetchFriendPage(userId: Int) async throws -> FriendPage {
+        try await request(.get, "/api/users/\(userId)/")
+    }
+
+    func sendReply(itemId: Int, text: String) async throws -> Reply {
+        try await request(.post, "/api/items/\(itemId)/replies/", body: ["text": text])
+    }
+
     // MARK: - Helpers
 
     private func request<Response: Decodable>(

@@ -1,0 +1,128 @@
+{
+  "id": 2,
+  "name": "dani okafor",
+  "city": "new york",
+  "timezone": "America/New_York",
+  "mood": "rough",
+  "signal_days": 2,
+  "here_now": false,
+  "overlap": {
+    "start": "2026-12-27",
+    "end": "2027-01-08",
+    "days": 13
+  },
+  "shelf": [
+    {
+      "id": 31,
+      "shelf": "lately",
+      "item": {
+        "id": 101,
+        "kind": "music",
+        "title": "Blonde",
+        "subtitle": "Frank Ocean",
+        "image_url": null
+      },
+      "timestamp": 1796200000,
+      "you_both": true
+    },
+    {
+      "id": 32,
+      "shelf": "lately",
+      "item": {
+        "id": 102,
+        "kind": "book",
+        "title": "Tomorrow, and Tomorrow, and Tomorrow",
+        "subtitle": "Gabrielle Zevin",
+        "image_url": null
+      },
+      "timestamp": 1796100000,
+      "you_both": false
+    },
+    {
+      "id": 33,
+      "shelf": "lately",
+      "item": {
+        "id": 103,
+        "kind": "show",
+        "title": "The Bear",
+        "subtitle": "FX",
+        "image_url": null
+      },
+      "timestamp": 1796000000,
+      "you_both": false
+    }
+  ],
+  "sends": [
+    {
+      "id": 51,
+      "sender": {
+        "id": 2,
+        "name": "dani okafor",
+        "username": "dani"
+      },
+      "receiver": {
+        "id": 1,
+        "name": "ana monsalve",
+        "username": "ana"
+      },
+      "item": {
+        "id": 104,
+        "kind": "game",
+        "title": "Hades",
+        "subtitle": "Supergiant Games",
+        "image_url": null
+      },
+      "note": null,
+      "locked": true,
+      "verdict": null,
+      "timestamp": 1796150000
+    },
+    {
+      "id": 52,
+      "sender": {
+        "id": 2,
+        "name": "dani okafor",
+        "username": "dani"
+      },
+      "receiver": {
+        "id": 1,
+        "name": "ana monsalve",
+        "username": "ana"
+      },
+      "item": {
+        "id": 105,
+        "kind": "music",
+        "title": "Stick Season",
+        "subtitle": "Noah Kahan",
+        "image_url": null
+      },
+      "note": "this got me through finals last year",
+      "locked": false,
+      "verdict": "on repeat now",
+      "timestamp": 1795900000
+    }
+  ],
+  "question": {
+    "id": 61,
+    "text": "what would you bring to a desert island?",
+    "mine": null,
+    "theirs": null
+  },
+  "moons": [
+    {
+      "kind": "plan",
+      "title": "hot pot night",
+      "timestamp": 1796180000
+    },
+    {
+      "kind": "verdict",
+      "title": "Stick Season",
+      "timestamp": 1795950000
+    },
+    {
+      "kind": "music",
+      "title": "Blonde",
+      "timestamp": 1795800000
+    }
+  ]
+}

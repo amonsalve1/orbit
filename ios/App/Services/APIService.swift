@@ -22,4 +22,9 @@ protocol APIService {
     func answerFriendRequest(friendshipId: Int, accepted: Bool) async throws -> Friendship
     func removeFriend(userId: Int) async throws -> Friendship
 
+    // MARK: - Friend Page
+
+    func fetchFriendPage(userId: Int) async throws -> FriendPage
+    func sendReply(itemId: Int, text: String) async throws -> Reply
+
 }

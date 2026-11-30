@@ -46,6 +46,16 @@ final class MockAPIService: APIService {
         try await fixture("friendship")
     }
 
+    // MARK: - Friend Page
+
+    func fetchFriendPage(userId: Int) async throws -> FriendPage {
+        try await fixture("friend_page")
+    }
+
+    func sendReply(itemId: Int, text: String) async throws -> Reply {
+        try await fixture("reply")
+    }
+
     // MARK: - Helpers
 
     private func fixture<Response: Decodable>(_ name: String) async throws -> Response {
