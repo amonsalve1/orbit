@@ -1,0 +1,157 @@
+package com.appdev.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBackIos
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.appdev.app.data.model.FriendPage
+import com.appdev.app.ui.components.BigPlanet
+import com.appdev.app.ui.components.ErrorStateView
+import com.appdev.app.ui.components.IconCircleButton
+import com.appdev.app.ui.components.LoadingView
+import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.theme.Mint
+import com.appdev.app.ui.theme.OrbitTheme
+import com.appdev.app.ui.theme.Padding
+import com.appdev.app.ui.theme.TextMuted
+import com.appdev.app.util.mediaUrl
+import com.appdev.app.viewmodel.FriendPageUiState
+import com.appdev.app.viewmodel.FriendPageViewModel
+
+@Composable
+fun FriendPageScreen(
+    onBack: () -> Unit,
+    friendPageViewModel: FriendPageViewModel = hiltViewModel()
+) {
+    val uiState by friendPageViewModel.uiState.collectAsStateWithLifecycle()
+
+    FriendPageContent(
+        uiState = uiState,
+        onBack = onBack,
+        onRetry = friendPageViewModel::load,
+        onFlip = friendPageViewModel::flip
+    )
+}
+
+@Composable
+private fun FriendPageContent(
+    uiState: FriendPageUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onFlip: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
+        when {
+            uiState.page != null -> PageBody(uiState, uiState.page, onFlip)
+            uiState.error != null -> ErrorStateView(message = uiState.error, onRetry = onRetry)
+            else -> LoadingView()
+        }
+
+        IconCircleButton(
+            icon = Icons.AutoMirrored.Outlined.ArrowBackIos,
+            contentDescription = "back",
+            onClick = onBack,
+            modifier = Modifier.padding(Padding.screen)
+        )
+    }
+}
+
+@Composable
+private fun PageBody(
+    uiState: FriendPageUiState,
+    page: FriendPage,
+    onFlip: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Padding.screen)
+            .padding(bottom = Padding.section),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        BigPlanet(
+            mood = uiState.mood,
+            photoUrl = mediaUrl(page.avatarUrl),
+            flipped = uiState.flipped,
+            onClick = onFlip
+        )
+
+        Text(
+            text = page.name,
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = uiState.detailText,
+            style = MaterialTheme.typography.bodyLarge,
+            color = TextMuted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp)
+        )
+        if (page.hereNow) {
+            Row(
+                modifier = Modifier.padding(top = Padding.small),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(Mint)
+                )
+                SectionLabel("online now", color = Mint)
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun FriendPagePreview() {
+    OrbitTheme {
+        FriendPageContent(
+            uiState = FriendPageUiState(
+                page = FriendPage(
+                    id = 2,
+                    name = "Kai Park",
+                    city = "New York NY",
+                    timezone = "America/New_York",
+                    mood = "swamped",
+                    hereNow = true
+                )
+            ),
+            onBack = {},
+            onRetry = {},
+            onFlip = {}
+        )
+    }
+}

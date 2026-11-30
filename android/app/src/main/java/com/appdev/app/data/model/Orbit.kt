@@ -1,5 +1,6 @@
 package com.appdev.app.data.model
 
+import com.appdev.app.util.initials
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -62,4 +63,4 @@ val OrbitFriend.ring: Ring
     get() = Ring.from(daysSince)
 
 val OrbitFriend.initials: String
-    get() = com.appdev.app.util.initials(name)
+    get() = initials(name)

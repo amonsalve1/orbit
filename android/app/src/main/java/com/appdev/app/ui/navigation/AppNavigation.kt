@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import com.appdev.app.ui.components.BottomNav
 import com.appdev.app.ui.components.EmptyStateView
 import com.appdev.app.ui.components.OrbitBackground
+import com.appdev.app.ui.screens.FriendPageScreen
 import com.appdev.app.ui.screens.SystemScreen
 
 @Composable
@@ -50,6 +51,9 @@ fun AppNavigation() {
             composable<Screen.Friends> { EmptyStateView(message = "friends") }
             composable<Screen.Groups> { EmptyStateView(message = "groups") }
             composable<Screen.Profile> { EmptyStateView(message = "profile") }
+            composable<Screen.FriendPage> {
+                FriendPageScreen(onBack = navController::popBackStack)
+            }
         }
 
         if (currentTab != null) {

@@ -24,3 +24,5 @@ val LayerListening = Color(0xFFE7A8D6)
 val LayerPlaying = Color(0xFFF2A987)
 val LayerWatching = Color(0xFF9FD8D3)
 val LayerReading = Color(0xFFBCC2F6)
+
+val GlowMoons = listOf(Color(0xFFF2A987), Color(0xFFB9B2F5), Color(0xFF8E9BFF), Color(0xFFF2A987))
