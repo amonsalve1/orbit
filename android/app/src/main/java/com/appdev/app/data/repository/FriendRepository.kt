@@ -1,6 +1,7 @@
 package com.appdev.app.data.repository
 
 import com.appdev.app.data.model.AnswerBody
+import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
@@ -31,5 +32,9 @@ class FriendRepository @Inject constructor(
 
     suspend fun removeFriend(userId: Int): Result<Friendship> = runCatching {
         api.removeFriend(userId)
+    }
+
+    suspend fun getFriendPage(userId: Int): Result<FriendPage> = runCatching {
+        api.getFriendPage(userId)
     }
 }

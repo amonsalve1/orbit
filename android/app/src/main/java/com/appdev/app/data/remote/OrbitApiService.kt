@@ -2,6 +2,7 @@ package com.appdev.app.data.remote
 
 import com.appdev.app.data.model.AnswerBody
 import com.appdev.app.data.model.FeedResponse
+import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
@@ -46,4 +47,7 @@ interface OrbitApiService {
 
     @POST("api/feed/seen/")
     suspend fun markFeedSeen()
+
+    @GET("api/users/{id}/")
+    suspend fun getFriendPage(@Path("id") userId: Int): FriendPage
 }

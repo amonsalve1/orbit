@@ -62,4 +62,4 @@ val OrbitFriend.ring: Ring
     get() = Ring.from(daysSince)
 
 val OrbitFriend.initials: String
-    get() = name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
+    get() = com.appdev.app.util.initials(name)
