@@ -31,6 +31,7 @@ import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.firstName
 import com.appdev.app.util.timeAgo
+import com.appdev.app.viewmodel.SearchResults
 import com.appdev.app.viewmodel.SearchViewModel
 
 @Composable
@@ -55,10 +56,30 @@ fun SearchSheet(
                 value = uiState.query,
                 onValueChange = searchViewModel::setQuery,
                 placeholder = "search ${uiState.kind.value}",
-                leading = { Icon(Icons.Outlined.Search, contentDescription = null, tint = TextMuted) }
+                leading = { Icon(Icons.Outlined.Search, contentDescription = null, tint = TextMuted) },
+                trailing = {
+                    if (uiState.query.isNotEmpty()) {
+                        Text(
+                            text = "x",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextMuted,
+                            modifier = Modifier.clickable { searchViewModel.setQuery("") }
+                        )
+                    }
+                }
             )
 
             KindTabs(selected = uiState.kind, onSelect = searchViewModel::setKind)
+
+            if (uiState.results != SearchResults.Idle) {
+                SearchResultsList(
+                    results = uiState.results,
+                    query = uiState.query.trim(),
+                    kind = uiState.kind,
+                    onPick = onPick
+                )
+                return@Column
+            }
 
             if (uiState.myShelf.isNotEmpty()) {
                 SectionLabel("on your shelf", modifier = Modifier.padding(top = Padding.small))
