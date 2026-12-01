@@ -42,7 +42,7 @@ fun AppNavigation() {
         ) {
             composable<Screen.System> {
                 SystemScreen(
-                    onFriendClick = {},
+                    onFriendClick = { navController.navigate(Screen.FriendPage(it)) },
                     onYouClick = { openTab(Tab.PROFILE) },
                     onIncomingClick = {}
                 )

@@ -1,5 +1,6 @@
 package com.appdev.app.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -84,7 +85,11 @@ private fun SystemScreenContent(
         ScreenTitle("orbit")
 
         uiState.fading?.let { friend ->
-            FadingBanner(friend = friend, onPulse = { onFriendHold(friend) })
+            FadingBanner(
+                friend = friend,
+                onOpen = { onFriendClick(friend) },
+                onPulse = { onFriendHold(friend) }
+            )
         }
 
         Box(
@@ -129,10 +134,14 @@ private fun SystemScreenContent(
 }
 
 @Composable
-private fun FadingBanner(friend: OrbitFriend, onPulse: () -> Unit) {
+private fun FadingBanner(friend: OrbitFriend, onOpen: () -> Unit, onPulse: () -> Unit) {
     GlassCard(borderColor = Peach.copy(alpha = 0.6f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOpen)
+            ) {
                 SectionLabel("signal fading", color = Peach)
                 Text(
                     text = "${friend.name.substringBefore(" ")}, ${friend.daysSince} days since last contact",
