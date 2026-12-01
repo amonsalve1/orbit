@@ -12,13 +12,20 @@ import com.appdev.app.data.model.LoginBody
 import com.appdev.app.data.model.OrbitResponse
 import com.appdev.app.data.model.Question
 import com.appdev.app.data.model.RegisterBody
+import com.appdev.app.data.model.SearchResponse
+import com.appdev.app.data.model.Send
+import com.appdev.app.data.model.SendBody
 import com.appdev.app.data.model.Session
+import com.appdev.app.data.model.ShelfBody
+import com.appdev.app.data.model.ShelfItem
+import com.appdev.app.data.model.ShelfResponse
 import com.appdev.app.data.model.TextBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface OrbitApiService {
 
@@ -63,4 +70,19 @@ interface OrbitApiService {
         @Path("id") questionId: Int,
         @Body body: TextBody
     ): Question
+
+    @GET("api/search/")
+    suspend fun search(
+        @Query("kind") kind: String,
+        @Query("q") query: String
+    ): SearchResponse
+
+    @GET("api/shelf/")
+    suspend fun getShelf(): ShelfResponse
+
+    @POST("api/shelf/")
+    suspend fun addToShelf(@Body body: ShelfBody): ShelfItem
+
+    @POST("api/sends/")
+    suspend fun send(@Body body: SendBody): Send
 }
