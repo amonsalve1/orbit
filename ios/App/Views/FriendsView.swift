@@ -104,13 +104,17 @@ struct FriendsView: View {
         if !friends.isEmpty {
             Section(title) {
                 ForEach(friends) { friend in
-                    FriendRow(friend: friend)
-                        .swipeActions {
-                            Button(removeTitle, role: .destructive) {
-                                viewModel.friendToRemove = friend
-                            }
-                            .tint(Constants.Colors.error)
+                    NavigationLink {
+                        FriendPageView(friendId: friend.id)
+                    } label: {
+                        FriendRow(friend: friend)
+                    }
+                    .swipeActions {
+                        Button(removeTitle, role: .destructive) {
+                            viewModel.friendToRemove = friend
                         }
+                        .tint(Constants.Colors.error)
+                    }
                 }
             }
         }

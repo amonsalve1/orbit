@@ -64,10 +64,13 @@ struct OrbitMapView: View {
 
         return ForEach(Array(friends.enumerated()), id: \.element.id) { index, friend in
             PlanetView(friend: friend)
-                .position(position(index: index, count: friends.count, ring: ring, center: center, radius: radius))
+                .onTapGesture {
+                    viewModel.selectedFriend = friend
+                }
                 .onLongPressGesture {
                     Task { await viewModel.sendPulse(to: friend) }
                 }
+                .position(position(index: index, count: friends.count, ring: ring, center: center, radius: radius))
         }
     }
 

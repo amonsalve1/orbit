@@ -18,6 +18,7 @@ extension OrbitView {
         var friends: [Friend]?
         var errorMessage: String?
         var pulseMessage: String?
+        var selectedFriend: Friend?
 
         private let api: APIService
         private let pulseDuration = Duration.seconds(2)

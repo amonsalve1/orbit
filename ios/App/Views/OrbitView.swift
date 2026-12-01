@@ -30,6 +30,9 @@ struct OrbitView: View {
             .overlay(alignment: .bottom) {
                 pulseBanner
             }
+            .navigationDestination(item: $viewModel.selectedFriend) { friend in
+                FriendPageView(friendId: friend.id)
+            }
             .task {
                 await viewModel.fetchFriends()
             }
@@ -65,12 +68,16 @@ struct OrbitView: View {
     @ViewBuilder
     private var signalPill: some View {
         if let signalText = viewModel.signalText {
-            Text(signalText)
-                .font(Constants.Fonts.caption)
-                .foregroundStyle(Constants.Colors.textPrimary)
-                .padding(.horizontal, Constants.Padding.pillHorizontal)
-                .padding(.vertical, Constants.Padding.pillVertical)
-                .background(Constants.Colors.secondaryBackground, in: Capsule())
+            Button {
+                viewModel.selectedFriend = viewModel.signalFriend
+            } label: {
+                Text(signalText)
+                    .font(Constants.Fonts.caption)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+                    .padding(.horizontal, Constants.Padding.pillHorizontal)
+                    .padding(.vertical, Constants.Padding.pillVertical)
+                    .background(Constants.Colors.secondaryBackground, in: Capsule())
+            }
         }
     }
 
