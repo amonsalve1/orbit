@@ -1,6 +1,7 @@
 package com.appdev.app.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -23,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.appdev.app.data.model.FriendPage
+import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.ui.components.ActionRow
 import com.appdev.app.ui.components.BigPlanet
 import com.appdev.app.ui.components.CardDivider
@@ -35,6 +39,8 @@ import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
+import com.appdev.app.ui.components.MoonRow
+import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
 import com.appdev.app.ui.theme.Mint
 import com.appdev.app.ui.theme.OrbitTheme
@@ -58,7 +64,10 @@ fun FriendPageScreen(
         onFlip = friendPageViewModel::flip,
         onSend = {},
         onLog = {},
-        onPlan = {}
+        onPlan = {},
+        onToggleMoons = friendPageViewModel::toggleMoons,
+        onShelfItem = {},
+        onQuestion = {}
     )
 }
 
@@ -70,7 +79,10 @@ private fun FriendPageContent(
     onFlip: () -> Unit,
     onSend: () -> Unit,
     onLog: () -> Unit,
-    onPlan: () -> Unit
+    onPlan: () -> Unit,
+    onToggleMoons: () -> Unit,
+    onShelfItem: (ShelfItem) -> Unit,
+    onQuestion: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -78,7 +90,7 @@ private fun FriendPageContent(
             .statusBarsPadding()
     ) {
         when {
-            uiState.page != null -> PageBody(uiState, uiState.page, onFlip, onSend, onLog, onPlan)
+            uiState.page != null -> PageBody(uiState, uiState.page, onFlip, onSend, onLog, onPlan, onToggleMoons, onShelfItem, onQuestion)
             uiState.error != null -> ErrorStateView(message = uiState.error, onRetry = onRetry)
             else -> LoadingView()
         }
@@ -99,7 +111,10 @@ private fun PageBody(
     onFlip: () -> Unit,
     onSend: () -> Unit,
     onLog: () -> Unit,
-    onPlan: () -> Unit
+    onPlan: () -> Unit,
+    onToggleMoons: () -> Unit,
+    onShelfItem: (ShelfItem) -> Unit,
+    onQuestion: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -151,6 +166,71 @@ private fun PageBody(
             CardDivider()
             ActionRow(label = "both home", value = uiState.homeText, action = "plan", onAction = onPlan)
         }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Padding.section, bottom = Padding.large),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SectionLabel("you both", modifier = Modifier.weight(1f))
+            SecondaryButton(text = "shared moons", onClick = onToggleMoons)
+        }
+
+        if (uiState.youBoth.isEmpty()) {
+            Text(
+                text = "nothing in common on your shelves yet",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextMuted,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            MoonRow(items = uiState.youBoth, onClick = onShelfItem)
+        }
+
+        if (uiState.showMoons) {
+            GlassCard(modifier = Modifier.padding(top = Padding.large)) {
+                page.moons.forEachIndexed { index, moon ->
+                    if (index > 0) CardDivider()
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionLabel(moon.kind, modifier = Modifier.width(72.dp))
+                        Text(
+                            text = moon.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                if (page.moons.isEmpty()) {
+                    Text(text = "no shared moons yet", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+                }
+            }
+        }
+
+        page.question?.let { question ->
+            GlassCard(
+                modifier = Modifier
+                    .padding(top = Padding.section)
+                    .clickable(onClick = onQuestion)
+            ) {
+                SectionLabel("pair question")
+                Text(
+                    text = uiState.questionText,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                question.theirs?.let {
+                    Text(
+                        text = "${uiState.firstName.lowercase()}: $it",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextMuted,
+                        modifier = Modifier.padding(top = Padding.small)
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -174,7 +254,10 @@ private fun FriendPagePreview() {
             onFlip = {},
             onSend = {},
             onLog = {},
-            onPlan = {}
+            onPlan = {},
+            onToggleMoons = {},
+            onShelfItem = {},
+            onQuestion = {}
         )
     }
 }

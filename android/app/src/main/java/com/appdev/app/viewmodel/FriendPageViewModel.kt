@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.Mood
+import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.ui.navigation.Screen
 import com.appdev.app.util.daysAgo
@@ -23,6 +24,7 @@ import javax.inject.Inject
 data class FriendPageUiState(
     val page: FriendPage? = null,
     val flipped: Boolean = false,
+    val showMoons: Boolean = false,
     val error: String? = null
 ) {
     val mood: Mood
@@ -46,6 +48,15 @@ data class FriendPageUiState(
 
     val homeText: String
         get() = page?.overlap?.let { "${shortDate(it.start)} to ${shortDate(it.end)}" } ?: "no overlap yet"
+
+    val youBoth: List<ShelfItem>
+        get() = page?.shelf.orEmpty().filter { it.youBoth == true }.take(3)
+
+    val questionText: String
+        get() {
+            val question = page?.question ?: return ""
+            return if (question.mine == null) "answer to see ${firstName.lowercase()}'s response" else question.text
+        }
 
     val detailText: String
         get() = listOfNotNull("feeling ${mood.label}", localTime(page?.timezone), page?.city).joinToString(", ")
@@ -75,6 +86,10 @@ class FriendPageViewModel @Inject constructor(
                 .onSuccess { page -> _uiState.update { it.copy(page = page, error = null) } }
                 .onFailure { e -> _uiState.update { it.copy(error = e.userMessage()) } }
         }
+    }
+
+    fun toggleMoons() {
+        _uiState.update { it.copy(showMoons = !it.showMoons) }
     }
 
     fun flip() {
