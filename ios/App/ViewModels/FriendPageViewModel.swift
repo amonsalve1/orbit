@@ -17,7 +17,7 @@ extension FriendPageView {
 
         var page: FriendPage?
         var errorMessage: String?
-        var replyItem: ShelfItem?
+        var sheet: Sheet?
 
         private let friendId: Int
         private let api: APIService
@@ -82,6 +82,22 @@ extension FriendPageView {
 
         func dateText(for moon: Moon) -> String {
             DateFormatter.shortDate.string(from: moon.timestamp).lowercased()
+        }
+
+    }
+
+    enum Sheet: Identifiable {
+
+        case checkIn
+        case reply(ShelfItem)
+
+        var id: String {
+            switch self {
+            case .checkIn:
+                "checkIn"
+            case .reply(let shelfItem):
+                "reply-\(shelfItem.id)"
+            }
         }
 
     }

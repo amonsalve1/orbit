@@ -16,6 +16,7 @@ struct FriendPageView: View {
     // MARK: - Constants
 
     private let latelyTitle = "lately"
+    private let logTitle = "log"
 
     // MARK: - Init
 
@@ -31,10 +32,8 @@ struct FriendPageView: View {
             .task {
                 await viewModel.fetchPage()
             }
-            .sheet(item: $viewModel.replyItem) { shelfItem in
-                ReplySheet(shelfItem: shelfItem) {
-                    Task { await viewModel.fetchPage() }
-                }
+            .sheet(item: $viewModel.sheet) { sheet in
+                sheetContent(sheet)
             }
     }
 
@@ -89,6 +88,12 @@ struct FriendPageView: View {
         HStack(spacing: Constants.Padding.stackSpacing) {
             readout(viewModel.signalText)
 
+            Button(logTitle) {
+                viewModel.sheet = .checkIn
+            }
+            .font(Constants.Fonts.caption)
+            .tint(Constants.Colors.accent)
+
             if let overlapText = viewModel.overlapText {
                 readout(overlapText)
             }
@@ -114,7 +119,7 @@ struct FriendPageView: View {
                     HStack(spacing: Constants.Padding.stackSpacing) {
                         ForEach(shelf) { shelfItem in
                             Button {
-                                viewModel.replyItem = shelfItem
+                                viewModel.sheet = .reply(shelfItem)
                             } label: {
                                 ShelfItemCard(shelfItem: shelfItem)
                             }
@@ -154,6 +159,20 @@ struct FriendPageView: View {
             Text(viewModel.dateText(for: moon))
                 .font(Constants.Fonts.caption)
                 .foregroundStyle(Constants.Colors.textSecondary)
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .checkIn:
+            CheckInSheet(friendId: viewModel.page?.id ?? 0, name: viewModel.firstName) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .reply(let shelfItem):
+            ReplySheet(shelfItem: shelfItem) {
+                Task { await viewModel.fetchPage() }
+            }
         }
     }
 

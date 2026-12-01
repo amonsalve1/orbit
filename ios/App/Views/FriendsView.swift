@@ -30,10 +30,8 @@ struct FriendsView: View {
             .task {
                 await viewModel.fetchFriends()
             }
-            .sheet(isPresented: $viewModel.isAddingFriend) {
-                AddFriendSheet {
-                    Task { await viewModel.fetchFriends() }
-                }
+            .sheet(item: $viewModel.sheet) { sheet in
+                sheetContent(sheet)
             }
             .confirmationDialog(
                 removeTitle,
@@ -66,7 +64,7 @@ struct FriendsView: View {
 
     private var addButton: some View {
         Button {
-            viewModel.isAddingFriend = true
+            viewModel.sheet = .addFriend
         } label: {
             Image(systemName: "plus")
         }
@@ -100,6 +98,20 @@ struct FriendsView: View {
     // MARK: - Supporting
 
     @ViewBuilder
+    private func sheetContent(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .addFriend:
+            AddFriendSheet {
+                Task { await viewModel.fetchFriends() }
+            }
+        case .checkIn(let friend):
+            CheckInSheet(friendId: friend.id, name: friend.name) {
+                Task { await viewModel.fetchFriends() }
+            }
+        }
+    }
+
+    @ViewBuilder
     private func friendSection(_ title: String, friends: [Friend]) -> some View {
         if !friends.isEmpty {
             Section(title) {
@@ -107,7 +119,9 @@ struct FriendsView: View {
                     NavigationLink {
                         FriendPageView(friendId: friend.id)
                     } label: {
-                        FriendRow(friend: friend)
+                        FriendRow(friend: friend) {
+                            viewModel.sheet = .checkIn(friend)
+                        }
                     }
                     .swipeActions {
                         Button(removeTitle, role: .destructive) {
