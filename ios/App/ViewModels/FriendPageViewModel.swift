@@ -17,6 +17,7 @@ extension FriendPageView {
 
         var page: FriendPage?
         var errorMessage: String?
+        var replyItem: ShelfItem?
 
         private let friendId: Int
         private let api: APIService

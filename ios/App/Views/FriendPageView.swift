@@ -31,6 +31,11 @@ struct FriendPageView: View {
             .task {
                 await viewModel.fetchPage()
             }
+            .sheet(item: $viewModel.replyItem) { shelfItem in
+                ReplySheet(shelfItem: shelfItem) {
+                    Task { await viewModel.fetchPage() }
+                }
+            }
     }
 
     @ViewBuilder
@@ -108,7 +113,12 @@ struct FriendPageView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Constants.Padding.stackSpacing) {
                         ForEach(shelf) { shelfItem in
-                            ShelfItemCard(shelfItem: shelfItem)
+                            Button {
+                                viewModel.replyItem = shelfItem
+                            } label: {
+                                ShelfItemCard(shelfItem: shelfItem)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
