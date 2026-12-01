@@ -8,7 +8,10 @@ import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.Mood
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.ui.navigation.Screen
+import com.appdev.app.util.daysAgo
+import com.appdev.app.util.firstName
 import com.appdev.app.util.localTime
+import com.appdev.app.util.shortDate
 import com.appdev.app.util.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +27,25 @@ data class FriendPageUiState(
 ) {
     val mood: Mood
         get() = Mood.from(page?.mood)
+
+    val firstName: String
+        get() = page?.name?.let(::firstName).orEmpty()
+
+    val sendText: String
+        get() {
+            val page = page ?: return ""
+            val mine = page.sends.firstOrNull { it.receiver.id == page.id } ?: return "nothing sent yet"
+            return when (val verdict = mine.verdict) {
+                null -> "${mine.item.title}, in transit"
+                else -> "${mine.item.title}, $verdict"
+            }
+        }
+
+    val contactText: String
+        get() = daysAgo(page?.signalDays)
+
+    val homeText: String
+        get() = page?.overlap?.let { "${shortDate(it.start)} to ${shortDate(it.end)}" } ?: "no overlap yet"
 
     val detailText: String
         get() = listOfNotNull("feeling ${mood.label}", localTime(page?.timezone), page?.city).joinToString(", ")

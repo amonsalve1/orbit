@@ -28,8 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.appdev.app.data.model.FriendPage
+import com.appdev.app.ui.components.ActionRow
 import com.appdev.app.ui.components.BigPlanet
+import com.appdev.app.ui.components.CardDivider
 import com.appdev.app.ui.components.ErrorStateView
+import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.SectionLabel
@@ -52,7 +55,10 @@ fun FriendPageScreen(
         uiState = uiState,
         onBack = onBack,
         onRetry = friendPageViewModel::load,
-        onFlip = friendPageViewModel::flip
+        onFlip = friendPageViewModel::flip,
+        onSend = {},
+        onLog = {},
+        onPlan = {}
     )
 }
 
@@ -61,7 +67,10 @@ private fun FriendPageContent(
     uiState: FriendPageUiState,
     onBack: () -> Unit,
     onRetry: () -> Unit,
-    onFlip: () -> Unit
+    onFlip: () -> Unit,
+    onSend: () -> Unit,
+    onLog: () -> Unit,
+    onPlan: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -69,7 +78,7 @@ private fun FriendPageContent(
             .statusBarsPadding()
     ) {
         when {
-            uiState.page != null -> PageBody(uiState, uiState.page, onFlip)
+            uiState.page != null -> PageBody(uiState, uiState.page, onFlip, onSend, onLog, onPlan)
             uiState.error != null -> ErrorStateView(message = uiState.error, onRetry = onRetry)
             else -> LoadingView()
         }
@@ -87,7 +96,10 @@ private fun FriendPageContent(
 private fun PageBody(
     uiState: FriendPageUiState,
     page: FriendPage,
-    onFlip: () -> Unit
+    onFlip: () -> Unit,
+    onSend: () -> Unit,
+    onLog: () -> Unit,
+    onPlan: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -131,6 +143,14 @@ private fun PageBody(
                 SectionLabel("online now", color = Mint)
             }
         }
+
+        GlassCard(modifier = Modifier.padding(top = Padding.section)) {
+            ActionRow(label = "send a capsule", value = uiState.sendText, action = "send", onAction = onSend, primary = true)
+            CardDivider()
+            ActionRow(label = "last contact", value = uiState.contactText, action = "log", onAction = onLog)
+            CardDivider()
+            ActionRow(label = "both home", value = uiState.homeText, action = "plan", onAction = onPlan)
+        }
     }
 }
 
@@ -151,7 +171,10 @@ private fun FriendPagePreview() {
             ),
             onBack = {},
             onRetry = {},
-            onFlip = {}
+            onFlip = {},
+            onSend = {},
+            onLog = {},
+            onPlan = {}
         )
     }
 }
