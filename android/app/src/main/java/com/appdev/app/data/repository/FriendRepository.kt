@@ -9,6 +9,8 @@ import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
 import com.appdev.app.data.model.OrbitFriend
+import com.appdev.app.data.model.Question
+import com.appdev.app.data.model.TextBody
 import com.appdev.app.data.remote.OrbitApiService
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,5 +45,9 @@ class FriendRepository @Inject constructor(
 
     suspend fun checkIn(friendId: Int, how: CheckInMethod): Result<CheckInResult> = runCatching {
         api.checkIn(CheckInBody(friendId, how.value))
+    }
+
+    suspend fun answerQuestion(questionId: Int, text: String): Result<Question> = runCatching {
+        api.answerQuestion(questionId, TextBody(text))
     }
 }

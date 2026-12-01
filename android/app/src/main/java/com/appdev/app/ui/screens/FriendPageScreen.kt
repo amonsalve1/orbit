@@ -41,6 +41,7 @@ import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.LogSheet
 import com.appdev.app.ui.components.MoonRow
+import com.appdev.app.ui.components.QuestionSheet
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
 import com.appdev.app.ui.theme.Mint
@@ -69,7 +70,7 @@ fun FriendPageScreen(
         onPlan = {},
         onToggleMoons = friendPageViewModel::toggleMoons,
         onShelfItem = {},
-        onQuestion = {}
+        onQuestion = { friendPageViewModel.showSheet(FriendSheet.Question) }
     )
 
     val page = uiState.page ?: return
@@ -80,6 +81,15 @@ fun FriendPageScreen(
             onDismiss = { friendPageViewModel.showSheet(null) },
             onLogged = friendPageViewModel::onSheetDone
         )
+
+        FriendSheet.Question -> page.question?.let { question ->
+            QuestionSheet(
+                question = question,
+                name = uiState.firstName,
+                onDismiss = { friendPageViewModel.showSheet(null) },
+                onAnswered = friendPageViewModel::onSheetDone
+            )
+        }
 
         null -> Unit
     }

@@ -23,6 +23,7 @@ import javax.inject.Inject
 
 sealed class FriendSheet {
     data object Log : FriendSheet()
+    data object Question : FriendSheet()
 }
 
 data class FriendPageUiState(

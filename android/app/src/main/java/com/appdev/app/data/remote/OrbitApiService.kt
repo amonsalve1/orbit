@@ -10,8 +10,10 @@ import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
 import com.appdev.app.data.model.LoginBody
 import com.appdev.app.data.model.OrbitResponse
+import com.appdev.app.data.model.Question
 import com.appdev.app.data.model.RegisterBody
 import com.appdev.app.data.model.Session
+import com.appdev.app.data.model.TextBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -55,4 +57,10 @@ interface OrbitApiService {
 
     @POST("api/checkins/")
     suspend fun checkIn(@Body body: CheckInBody): CheckInResult
+
+    @POST("api/questions/{id}/answer/")
+    suspend fun answerQuestion(
+        @Path("id") questionId: Int,
+        @Body body: TextBody
+    ): Question
 }

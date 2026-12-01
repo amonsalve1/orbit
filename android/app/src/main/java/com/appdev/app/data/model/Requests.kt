@@ -35,3 +35,9 @@ data class AnswerBody(
     @SerialName("accepted")
     val accepted: Boolean
 )
+
+@Serializable
+data class TextBody(
+    @SerialName("text")
+    val text: String
+)
