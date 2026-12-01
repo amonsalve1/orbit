@@ -68,6 +68,12 @@ final class LiveAPIService: APIService {
         try await request(.post, "/api/items/\(itemId)/replies/", body: ["text": text])
     }
 
+    // MARK: - Check-ins
+
+    func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {
+        try await request(.post, "/api/checkins/", body: ["friend_id": friendId, "how": how.rawValue])
+    }
+
     // MARK: - Helpers
 
     private func request<Response: Decodable>(

@@ -56,6 +56,12 @@ final class MockAPIService: APIService {
         try await fixture("reply")
     }
 
+    // MARK: - Check-ins
+
+    func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {
+        try await fixture("check_in")
+    }
+
     // MARK: - Helpers
 
     private func fixture<Response: Decodable>(_ name: String) async throws -> Response {
