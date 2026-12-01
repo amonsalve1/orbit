@@ -42,6 +42,7 @@ import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.LogSheet
 import com.appdev.app.ui.components.MoonRow
 import com.appdev.app.ui.components.QuestionSheet
+import com.appdev.app.ui.components.SearchSheet
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
 import com.appdev.app.ui.theme.Mint
@@ -65,7 +66,7 @@ fun FriendPageScreen(
         onBack = onBack,
         onRetry = friendPageViewModel::load,
         onFlip = friendPageViewModel::flip,
-        onSend = {},
+        onSend = { friendPageViewModel.showSheet(FriendSheet.Send) },
         onLog = { friendPageViewModel.showSheet(FriendSheet.Log) },
         onPlan = {},
         onToggleMoons = friendPageViewModel::toggleMoons,
@@ -80,6 +81,12 @@ fun FriendPageScreen(
             name = uiState.firstName,
             onDismiss = { friendPageViewModel.showSheet(null) },
             onLogged = friendPageViewModel::onSheetDone
+        )
+
+        FriendSheet.Send -> SearchSheet(
+            title = "send ${uiState.firstName.lowercase()} a capsule",
+            onDismiss = { friendPageViewModel.showSheet(null) },
+            onPick = {}
         )
 
         FriendSheet.Question -> page.question?.let { question ->
