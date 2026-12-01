@@ -1,6 +1,9 @@
 package com.appdev.app.data.repository
 
 import com.appdev.app.data.model.AnswerBody
+import com.appdev.app.data.model.CheckInBody
+import com.appdev.app.data.model.CheckInMethod
+import com.appdev.app.data.model.CheckInResult
 import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
@@ -36,5 +39,9 @@ class FriendRepository @Inject constructor(
 
     suspend fun getFriendPage(userId: Int): Result<FriendPage> = runCatching {
         api.getFriendPage(userId)
+    }
+
+    suspend fun checkIn(friendId: Int, how: CheckInMethod): Result<CheckInResult> = runCatching {
+        api.checkIn(CheckInBody(friendId, how.value))
     }
 }

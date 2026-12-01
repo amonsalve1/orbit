@@ -21,10 +21,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+sealed class FriendSheet {
+    data object Log : FriendSheet()
+}
+
 data class FriendPageUiState(
     val page: FriendPage? = null,
     val flipped: Boolean = false,
     val showMoons: Boolean = false,
+    val sheet: FriendSheet? = null,
     val error: String? = null
 ) {
     val mood: Mood
@@ -86,6 +91,15 @@ class FriendPageViewModel @Inject constructor(
                 .onSuccess { page -> _uiState.update { it.copy(page = page, error = null) } }
                 .onFailure { e -> _uiState.update { it.copy(error = e.userMessage()) } }
         }
+    }
+
+    fun showSheet(sheet: FriendSheet?) {
+        _uiState.update { it.copy(sheet = sheet) }
+    }
+
+    fun onSheetDone() {
+        _uiState.update { it.copy(sheet = null) }
+        load()
     }
 
     fun toggleMoons() {

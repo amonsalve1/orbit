@@ -39,6 +39,7 @@ import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
+import com.appdev.app.ui.components.LogSheet
 import com.appdev.app.ui.components.MoonRow
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
@@ -48,6 +49,7 @@ import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.mediaUrl
 import com.appdev.app.viewmodel.FriendPageUiState
+import com.appdev.app.viewmodel.FriendSheet
 import com.appdev.app.viewmodel.FriendPageViewModel
 
 @Composable
@@ -63,12 +65,24 @@ fun FriendPageScreen(
         onRetry = friendPageViewModel::load,
         onFlip = friendPageViewModel::flip,
         onSend = {},
-        onLog = {},
+        onLog = { friendPageViewModel.showSheet(FriendSheet.Log) },
         onPlan = {},
         onToggleMoons = friendPageViewModel::toggleMoons,
         onShelfItem = {},
         onQuestion = {}
     )
+
+    val page = uiState.page ?: return
+    when (uiState.sheet) {
+        FriendSheet.Log -> LogSheet(
+            friendId = page.id,
+            name = uiState.firstName,
+            onDismiss = { friendPageViewModel.showSheet(null) },
+            onLogged = friendPageViewModel::onSheetDone
+        )
+
+        null -> Unit
+    }
 }
 
 @Composable

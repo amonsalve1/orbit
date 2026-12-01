@@ -1,6 +1,8 @@
 package com.appdev.app.data.remote
 
 import com.appdev.app.data.model.AnswerBody
+import com.appdev.app.data.model.CheckInBody
+import com.appdev.app.data.model.CheckInResult
 import com.appdev.app.data.model.FeedResponse
 import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.FriendRequestBody
@@ -50,4 +52,7 @@ interface OrbitApiService {
 
     @GET("api/users/{id}/")
     suspend fun getFriendPage(@Path("id") userId: Int): FriendPage
+
+    @POST("api/checkins/")
+    suspend fun checkIn(@Body body: CheckInBody): CheckInResult
 }
