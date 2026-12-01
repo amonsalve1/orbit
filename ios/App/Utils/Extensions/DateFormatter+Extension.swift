@@ -22,10 +22,4 @@ extension DateFormatter {
         return formatter
     }()
 
-    static let time: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "h:mm a"
-        return formatter
-    }()
-
 }
