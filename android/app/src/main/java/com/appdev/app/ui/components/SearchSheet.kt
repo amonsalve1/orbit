@@ -27,23 +27,47 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.appdev.app.data.model.CatalogItem
+import com.appdev.app.data.model.SearchKind
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.firstName
 import com.appdev.app.util.timeAgo
 import com.appdev.app.viewmodel.SearchResults
+import com.appdev.app.viewmodel.SearchTarget
 import com.appdev.app.viewmodel.SearchViewModel
 
 @Composable
 fun SearchSheet(
     title: String,
+    target: SearchTarget,
     onDismiss: () -> Unit,
-    onPick: (CatalogItem) -> Unit,
+    onDone: () -> Unit,
     searchViewModel: SearchViewModel = hiltViewModel()
 ) {
     val uiState by searchViewModel.uiState.collectAsStateWithLifecycle()
+    val onPick: (CatalogItem) -> Unit = searchViewModel::pick
 
     OrbitSheet(onDismiss = onDismiss) {
+        uiState.picked?.let { item ->
+            val sending = target is SearchTarget.Send
+            ConfirmPick(
+                title = title,
+                item = item,
+                sending = sending,
+                note = uiState.note,
+                onNoteChange = searchViewModel::setNote,
+                action = when (target) {
+                    is SearchTarget.Send -> "send to ${target.name.lowercase()}"
+                    SearchTarget.Add -> "add to ${SearchKind.from(item.kind).layer}"
+                },
+                enabled = !uiState.isSubmitting,
+                error = uiState.error,
+                onBack = { searchViewModel.pick(null) },
+                onConfirm = { searchViewModel.submit(target, onDone) }
+            )
+            return@OrbitSheet
+        }
+
         Column(
             modifier = Modifier
                 .heightIn(min = 560.dp)

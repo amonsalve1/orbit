@@ -52,6 +52,7 @@ import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.mediaUrl
 import com.appdev.app.viewmodel.FriendPageUiState
 import com.appdev.app.viewmodel.FriendSheet
+import com.appdev.app.viewmodel.SearchTarget
 import com.appdev.app.viewmodel.FriendPageViewModel
 
 @Composable
@@ -85,8 +86,9 @@ fun FriendPageScreen(
 
         FriendSheet.Send -> SearchSheet(
             title = "send ${uiState.firstName.lowercase()} a capsule",
+            target = SearchTarget.Send(page.id, uiState.firstName),
             onDismiss = { friendPageViewModel.showSheet(null) },
-            onPick = {}
+            onDone = friendPageViewModel::onSheetDone
         )
 
         FriendSheet.Question -> page.question?.let { question ->
