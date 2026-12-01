@@ -42,6 +42,7 @@ import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.LogSheet
 import com.appdev.app.ui.components.MoonRow
 import com.appdev.app.ui.components.QuestionSheet
+import com.appdev.app.ui.components.ReplySheet
 import com.appdev.app.ui.components.SearchSheet
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
@@ -71,12 +72,19 @@ fun FriendPageScreen(
         onLog = { friendPageViewModel.showSheet(FriendSheet.Log) },
         onPlan = {},
         onToggleMoons = friendPageViewModel::toggleMoons,
-        onShelfItem = {},
+        onShelfItem = { friendPageViewModel.showSheet(FriendSheet.Reply(it)) },
         onQuestion = { friendPageViewModel.showSheet(FriendSheet.Question) }
     )
 
     val page = uiState.page ?: return
-    when (uiState.sheet) {
+    when (val sheet = uiState.sheet) {
+        is FriendSheet.Reply -> ReplySheet(
+            shelfItem = sheet.shelfItem,
+            name = uiState.firstName,
+            onDismiss = { friendPageViewModel.showSheet(null) },
+            onSent = friendPageViewModel::onSheetDone
+        )
+
         FriendSheet.Log -> LogSheet(
             friendId = page.id,
             name = uiState.firstName,

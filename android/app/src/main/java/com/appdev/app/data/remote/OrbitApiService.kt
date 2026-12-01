@@ -12,6 +12,7 @@ import com.appdev.app.data.model.LoginBody
 import com.appdev.app.data.model.OrbitResponse
 import com.appdev.app.data.model.Question
 import com.appdev.app.data.model.RegisterBody
+import com.appdev.app.data.model.Reply
 import com.appdev.app.data.model.SearchResponse
 import com.appdev.app.data.model.Send
 import com.appdev.app.data.model.SendBody
@@ -85,4 +86,10 @@ interface OrbitApiService {
 
     @POST("api/sends/")
     suspend fun send(@Body body: SendBody): Send
+
+    @POST("api/shelf/{id}/replies/")
+    suspend fun reply(
+        @Path("id") itemId: Int,
+        @Body body: TextBody
+    ): Reply
 }

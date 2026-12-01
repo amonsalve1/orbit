@@ -1,11 +1,13 @@
 package com.appdev.app.data.repository
 
 import com.appdev.app.data.model.CatalogItem
+import com.appdev.app.data.model.Reply
 import com.appdev.app.data.model.SearchKind
 import com.appdev.app.data.model.Send
 import com.appdev.app.data.model.SendBody
 import com.appdev.app.data.model.ShelfBody
 import com.appdev.app.data.model.ShelfItem
+import com.appdev.app.data.model.TextBody
 import com.appdev.app.data.remote.OrbitApiService
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,5 +30,9 @@ class ShelfRepository @Inject constructor(
 
     suspend fun send(receiverId: Int, catalogId: Int, note: String): Result<Send> = runCatching {
         api.send(SendBody(receiverId, catalogId, note))
+    }
+
+    suspend fun reply(itemId: Int, text: String): Result<Reply> = runCatching {
+        api.reply(itemId, TextBody(text))
     }
 }
