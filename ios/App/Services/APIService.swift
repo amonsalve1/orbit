@@ -31,4 +31,12 @@ protocol APIService {
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult
 
+    // MARK: - Plans
+
+    func addHomeDates(start: Date, end: Date) async throws -> HomeDate
+    func fetchOverlaps() async throws -> OverlapsResponse
+    func createPlan(friendId: Int, title: String, date: Date) async throws -> Plan
+    func fetchPlans() async throws -> PlansResponse
+    func cancelPlan(id: Int) async throws -> Plan
+
 }

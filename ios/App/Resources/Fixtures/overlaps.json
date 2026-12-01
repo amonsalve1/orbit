@@ -1,0 +1,24 @@
+{
+  "overlaps": [
+    {
+      "friend": {
+        "id": 3,
+        "name": "em castillo",
+        "username": "em"
+      },
+      "start": "2026-12-27",
+      "end": "2027-01-08",
+      "days": 13
+    },
+    {
+      "friend": {
+        "id": 2,
+        "name": "dani okafor",
+        "username": "dani"
+      },
+      "start": "2026-12-21",
+      "end": "2026-12-28",
+      "days": 8
+    }
+  ]
+}

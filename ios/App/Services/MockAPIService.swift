@@ -62,6 +62,28 @@ final class MockAPIService: APIService {
         try await fixture("check_in")
     }
 
+    // MARK: - Plans
+
+    func addHomeDates(start: Date, end: Date) async throws -> HomeDate {
+        try await fixture("home_date")
+    }
+
+    func fetchOverlaps() async throws -> OverlapsResponse {
+        try await fixture("overlaps")
+    }
+
+    func createPlan(friendId: Int, title: String, date: Date) async throws -> Plan {
+        try await fixture("plan")
+    }
+
+    func fetchPlans() async throws -> PlansResponse {
+        try await fixture("plans")
+    }
+
+    func cancelPlan(id: Int) async throws -> Plan {
+        try await fixture("plan")
+    }
+
     // MARK: - Helpers
 
     private func fixture<Response: Decodable>(_ name: String) async throws -> Response {

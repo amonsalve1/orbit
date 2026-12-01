@@ -1,0 +1,19 @@
+{
+  "plans": [
+    {
+      "id": 21,
+      "creator": {
+        "id": 1,
+        "name": "ana monsalve",
+        "username": "ana"
+      },
+      "friend": {
+        "id": 2,
+        "name": "dani okafor",
+        "username": "dani"
+      },
+      "title": "hot pot night",
+      "date": "2026-12-23"
+    }
+  ]
+}
