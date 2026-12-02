@@ -18,6 +18,7 @@ struct PlansView: View {
     private let title = "plans"
     private let noOverlapsMessage = "no one overlaps with you yet"
     private let cancelTitle = "cancel plan"
+    private let editTitle = "edit"
 
     // MARK: - UI
 
@@ -35,6 +36,9 @@ struct PlansView: View {
                 Button("\(cancelTitle) \(plan.title)", role: .destructive) {
                     Task { await viewModel.cancel(plan) }
                 }
+            }
+            .sheet(item: $viewModel.sheet) { sheet in
+                sheetContent(sheet)
             }
             .alert(viewModel.alertMessage ?? "", isPresented: $viewModel.isShowingAlert) {}
     }
@@ -65,9 +69,20 @@ struct PlansView: View {
 
     private var homeSection: some View {
         Section("you're home") {
-            Text(viewModel.homeText)
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textPrimary)
+            HStack {
+                Text(viewModel.homeText)
+                    .font(Constants.Fonts.body)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+
+                Spacer()
+
+                Button(editTitle) {
+                    viewModel.sheet = .homeDates
+                }
+                .font(Constants.Fonts.caption)
+                .tint(Constants.Colors.accent)
+                .buttonStyle(.borderless)
+            }
         }
     }
 
@@ -97,6 +112,16 @@ struct PlansView: View {
     }
 
     // MARK: - Supporting
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .homeDates:
+            HomeDatesSheet { homeDate in
+                Task { await viewModel.saveHomeDate(homeDate) }
+            }
+        }
+    }
 
     private func overlapRow(_ overlap: OverlapEntry) -> some View {
         VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing) {

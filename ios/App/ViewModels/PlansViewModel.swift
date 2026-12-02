@@ -21,6 +21,7 @@ extension PlansView {
         var errorMessage: String?
         var alertMessage: String?
         var planToCancel: Plan?
+        var sheet: Sheet?
 
         private let api: APIService
 
@@ -77,6 +78,11 @@ extension PlansView {
             } catch {}
         }
 
+        func saveHomeDate(_ homeDate: HomeDate) async {
+            self.homeDate = homeDate
+            await fetch()
+        }
+
         func cancel(_ plan: Plan) async {
             do {
                 _ = try await api.cancelPlan(id: plan.id)
@@ -98,6 +104,19 @@ extension PlansView {
 
         func dateText(for plan: Plan) -> String {
             plan.date?.shortDate ?? "no date yet"
+        }
+
+    }
+
+    enum Sheet: Identifiable {
+
+        case homeDates
+
+        var id: String {
+            switch self {
+            case .homeDates:
+                "homeDates"
+            }
         }
 
     }
