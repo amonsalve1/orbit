@@ -41,3 +41,9 @@ data class TextBody(
     @SerialName("text")
     val text: String
 )
+
+@Serializable
+data class MoodBody(
+    @SerialName("mood")
+    val mood: String
+)

@@ -9,6 +9,7 @@ import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
 import com.appdev.app.data.model.LoginBody
+import com.appdev.app.data.model.MoodBody
 import com.appdev.app.data.model.OrbitResponse
 import com.appdev.app.data.model.Question
 import com.appdev.app.data.model.RegisterBody
@@ -21,6 +22,7 @@ import com.appdev.app.data.model.ShelfBody
 import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.data.model.ShelfResponse
 import com.appdev.app.data.model.TextBody
+import com.appdev.app.data.model.User
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -92,4 +94,10 @@ interface OrbitApiService {
         @Path("id") itemId: Int,
         @Body body: TextBody
     ): Reply
+
+    @GET("api/me/")
+    suspend fun getMe(): User
+
+    @POST("api/me/mood/")
+    suspend fun setMood(@Body body: MoodBody): User
 }
