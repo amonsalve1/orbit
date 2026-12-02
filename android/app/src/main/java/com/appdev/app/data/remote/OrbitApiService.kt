@@ -23,10 +23,13 @@ import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.data.model.ShelfResponse
 import com.appdev.app.data.model.TextBody
 import com.appdev.app.data.model.User
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -100,4 +103,8 @@ interface OrbitApiService {
 
     @POST("api/me/mood/")
     suspend fun setMood(@Body body: MoodBody): User
+
+    @Multipart
+    @POST("api/me/photo/")
+    suspend fun uploadPhoto(@Part photo: MultipartBody.Part): User
 }

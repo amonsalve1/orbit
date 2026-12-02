@@ -1,7 +1,12 @@
 package com.appdev.app.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +38,7 @@ import com.appdev.app.ui.components.Planet
 import com.appdev.app.ui.components.SearchSheet
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.components.Toast
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMain
@@ -47,13 +53,27 @@ fun ProfileScreen(
     profileViewModel: ProfileViewModel = hiltViewModel()
 ) {
     val uiState by profileViewModel.uiState.collectAsStateWithLifecycle()
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let(profileViewModel::uploadPhoto)
+    }
 
     ProfileScreenContent(
         uiState = uiState,
+        onPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         onChangeMood = { profileViewModel.showSheet(ProfileSheet.Mood) },
         onAdd = { profileViewModel.showSheet(ProfileSheet.Add) },
         onLogOut = profileViewModel::logOut
     )
+
+    Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Toast(
+            message = uiState.toast,
+            onDone = profileViewModel::clearToast,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = Padding.small)
+        )
+    }
 
     when (uiState.sheet) {
         ProfileSheet.Mood -> MoodSheet(
@@ -76,6 +96,7 @@ fun ProfileScreen(
 @Composable
 private fun ProfileScreenContent(
     uiState: ProfileUiState,
+    onPhoto: () -> Unit,
     onChangeMood: () -> Unit,
     onAdd: () -> Unit,
     onLogOut: () -> Unit
@@ -101,6 +122,7 @@ private fun ProfileScreenContent(
                 modifier = Modifier
                     .dropShadow(CircleShape, Shadow(radius = 40.dp, color = uiState.mood.color.copy(alpha = 0.35f)))
                     .border(3.dp, TextMain, CircleShape)
+                    .clickable(onClick = onPhoto)
             )
 
             Text(
@@ -170,6 +192,7 @@ private fun ProfileScreenPreview() {
                 friendCount = 6,
                 fadingCount = 2
             ),
+            onPhoto = {},
             onChangeMood = {},
             onAdd = {},
             onLogOut = {}

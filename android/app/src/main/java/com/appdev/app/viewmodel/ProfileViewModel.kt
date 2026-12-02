@@ -1,5 +1,6 @@
 package com.appdev.app.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.appdev.app.data.model.Mood
@@ -11,6 +12,7 @@ import com.appdev.app.data.repository.AuthRepository
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.data.repository.ProfileRepository
 import com.appdev.app.data.repository.ShelfRepository
+import com.appdev.app.util.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +30,8 @@ data class ProfileUiState(
     val sheet: ProfileSheet? = null,
     val friendCount: Int = 0,
     val fadingCount: Int = 0,
-    val shelf: List<ShelfItem> = emptyList()
+    val shelf: List<ShelfItem> = emptyList(),
+    val toast: String? = null
 ) {
     val layers: List<Pair<String, List<ShelfItem>>>
         get() = listOf("listening", "playing", "watching", "reading")
@@ -79,6 +82,18 @@ class ProfileViewModel @Inject constructor(
 
     fun showSheet(sheet: ProfileSheet?) {
         _uiState.update { it.copy(sheet = sheet) }
+    }
+
+    fun uploadPhoto(uri: Uri) {
+        viewModelScope.launch {
+            profileRepository.uploadPhoto(uri)
+                .onSuccess { _uiState.update { it.copy(toast = "photo updated") } }
+                .onFailure { e -> _uiState.update { it.copy(toast = e.userMessage()) } }
+        }
+    }
+
+    fun clearToast() {
+        _uiState.update { it.copy(toast = null) }
     }
 
     fun onAdded() {
