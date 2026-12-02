@@ -18,6 +18,7 @@ struct FriendPageView: View {
     private let latelyTitle = "lately"
     private let logTitle = "log"
     private let planTitle = "plan"
+    private let sendTitle = "send"
 
     // MARK: - Init
 
@@ -30,6 +31,11 @@ struct FriendPageView: View {
     var body: some View {
         content
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if viewModel.page != nil {
+                    sendButton
+                }
+            }
             .task {
                 await viewModel.fetchPage()
             }
@@ -49,6 +55,13 @@ struct FriendPageView: View {
         } else {
             LoadingView()
         }
+    }
+
+    private var sendButton: some View {
+        Button(sendTitle) {
+            viewModel.sheet = .send
+        }
+        .tint(Constants.Colors.accent)
     }
 
     // MARK: - Supporting
@@ -187,6 +200,10 @@ struct FriendPageView: View {
             }
         case .reply(let shelfItem):
             ReplySheet(shelfItem: shelfItem) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .send:
+            SendSheet(receiverId: viewModel.page?.id ?? 0, name: viewModel.firstName) {
                 Task { await viewModel.fetchPage() }
             }
         }

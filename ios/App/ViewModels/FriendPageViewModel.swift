@@ -91,6 +91,7 @@ extension FriendPageView {
         case checkIn
         case plan(Overlap)
         case reply(ShelfItem)
+        case send
 
         var id: String {
             switch self {
@@ -100,6 +101,8 @@ extension FriendPageView {
                 "plan"
             case .reply(let shelfItem):
                 "reply-\(shelfItem.id)"
+            case .send:
+                "send"
             }
         }
 
