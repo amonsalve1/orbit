@@ -50,6 +50,11 @@ extension FriendPageView {
             return "both home \(overlap.start.shortDate) to \(overlap.end.shortDate)"
         }
 
+        var sentToYou: [Send] {
+            guard let page else { return [] }
+            return page.sends.filter { $0.sender.id == page.id }
+        }
+
         var moons: [Moon] {
             page?.moons.sorted { $0.timestamp > $1.timestamp } ?? []
         }
@@ -92,6 +97,7 @@ extension FriendPageView {
         case plan(Overlap)
         case reply(ShelfItem)
         case send
+        case verdict(Send)
 
         var id: String {
             switch self {
@@ -103,6 +109,8 @@ extension FriendPageView {
                 "reply-\(shelfItem.id)"
             case .send:
                 "send"
+            case .verdict(let send):
+                "verdict-\(send.id)"
             }
         }
 
