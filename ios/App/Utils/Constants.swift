@@ -63,6 +63,8 @@ enum Constants {
 
         static let moodDot: CGFloat = 10
         static let newDot: CGFloat = 10
+        static let overlapBar: CGFloat = 6
+        static let overlapBarScale: CGFloat = 0.8
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 40
         static let shelfCard: CGFloat = 140
