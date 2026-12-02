@@ -111,11 +111,14 @@ extension PlansView {
     enum Sheet: Identifiable {
 
         case homeDates
+        case plan(OverlapEntry)
 
         var id: String {
             switch self {
             case .homeDates:
                 "homeDates"
+            case .plan(let overlap):
+                "plan-\(overlap.id)"
             }
         }
 

@@ -89,12 +89,15 @@ extension FriendPageView {
     enum Sheet: Identifiable {
 
         case checkIn
+        case plan(Overlap)
         case reply(ShelfItem)
 
         var id: String {
             switch self {
             case .checkIn:
                 "checkIn"
+            case .plan:
+                "plan"
             case .reply(let shelfItem):
                 "reply-\(shelfItem.id)"
             }

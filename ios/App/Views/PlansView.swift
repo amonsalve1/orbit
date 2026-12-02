@@ -19,6 +19,7 @@ struct PlansView: View {
     private let noOverlapsMessage = "no one overlaps with you yet"
     private let cancelTitle = "cancel plan"
     private let editTitle = "edit"
+    private let planTitle = "plan"
 
     // MARK: - UI
 
@@ -120,6 +121,10 @@ struct PlansView: View {
             HomeDatesSheet { homeDate in
                 Task { await viewModel.saveHomeDate(homeDate) }
             }
+        case .plan(let overlap):
+            PlanSheet(friendId: overlap.friend.id, name: overlap.friend.name, start: overlap.start, end: overlap.end) {
+                Task { await viewModel.fetch() }
+            }
         }
     }
 
@@ -135,6 +140,13 @@ struct PlansView: View {
                 Text(viewModel.rangeText(for: overlap))
                     .font(Constants.Fonts.caption)
                     .foregroundStyle(Constants.Colors.textSecondary)
+
+                Button(planTitle) {
+                    viewModel.sheet = .plan(overlap)
+                }
+                .font(Constants.Fonts.caption)
+                .tint(Constants.Colors.accent)
+                .buttonStyle(.borderless)
             }
 
             Rectangle()

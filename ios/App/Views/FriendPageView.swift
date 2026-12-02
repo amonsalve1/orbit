@@ -17,6 +17,7 @@ struct FriendPageView: View {
 
     private let latelyTitle = "lately"
     private let logTitle = "log"
+    private let planTitle = "plan"
 
     // MARK: - Init
 
@@ -94,8 +95,14 @@ struct FriendPageView: View {
             .font(Constants.Fonts.caption)
             .tint(Constants.Colors.accent)
 
-            if let overlapText = viewModel.overlapText {
+            if let overlap = viewModel.page?.overlap, let overlapText = viewModel.overlapText {
                 readout(overlapText)
+
+                Button(planTitle) {
+                    viewModel.sheet = .plan(overlap)
+                }
+                .font(Constants.Fonts.caption)
+                .tint(Constants.Colors.accent)
             }
         }
     }
@@ -167,6 +174,15 @@ struct FriendPageView: View {
         switch sheet {
         case .checkIn:
             CheckInSheet(friendId: viewModel.page?.id ?? 0, name: viewModel.firstName) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .plan(let overlap):
+            PlanSheet(
+                friendId: viewModel.page?.id ?? 0,
+                name: viewModel.firstName,
+                start: overlap.start,
+                end: overlap.end
+            ) {
                 Task { await viewModel.fetchPage() }
             }
         case .reply(let shelfItem):
