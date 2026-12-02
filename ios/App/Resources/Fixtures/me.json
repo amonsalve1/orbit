@@ -1,0 +1,78 @@
+{
+  "user": {
+    "id": 1,
+    "name": "ana monsalve",
+    "username": "ana",
+    "college": "cornell",
+    "city": "ithaca",
+    "timezone": "America/New_York",
+    "mood": "good"
+  },
+  "shelf": [
+    {
+      "id": 41,
+      "shelf": "lately",
+      "item": {
+        "id": 201,
+        "kind": "music",
+        "title": "Blonde",
+        "subtitle": "Frank Ocean",
+        "image_url": null
+      },
+      "timestamp": 1796300000,
+      "you_both": null
+    },
+    {
+      "id": 42,
+      "shelf": "lately",
+      "item": {
+        "id": 106,
+        "kind": "show",
+        "title": "Severance",
+        "subtitle": "Apple TV+",
+        "image_url": null
+      },
+      "timestamp": 1796250000,
+      "you_both": null
+    },
+    {
+      "id": 43,
+      "shelf": "favorites",
+      "item": {
+        "id": 107,
+        "kind": "game",
+        "title": "Stardew Valley",
+        "subtitle": "ConcernedApe",
+        "image_url": null
+      },
+      "timestamp": 1796000000,
+      "you_both": null
+    }
+  ],
+  "sends": [
+    {
+      "id": 53,
+      "sender": {
+        "id": 7,
+        "name": "maya chen",
+        "username": "maya"
+      },
+      "receiver": {
+        "id": 1,
+        "name": "ana monsalve",
+        "username": "ana"
+      },
+      "item": {
+        "id": 108,
+        "kind": "book",
+        "title": "Piranesi",
+        "subtitle": "Susanna Clarke",
+        "image_url": null
+      },
+      "note": null,
+      "locked": true,
+      "verdict": null,
+      "timestamp": 1796280000
+    }
+  ]
+}

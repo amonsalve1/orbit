@@ -28,6 +28,20 @@ final class MockAPIService: APIService {
         try await fixture("session")
     }
 
+    // MARK: - Me
+
+    func fetchMe() async throws -> MeResponse {
+        try await fixture("me")
+    }
+
+    func addShelfItem(shelf: String, catalogId: Int) async throws -> ShelfItem {
+        try await fixture("shelf_item")
+    }
+
+    func removeShelfItem(id: Int) async throws -> ShelfItem {
+        try await fixture("shelf_item")
+    }
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse {

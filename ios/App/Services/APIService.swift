@@ -15,6 +15,12 @@ protocol APIService {
     func login(username: String, password: String) async throws -> Session
     func refreshSession(refreshToken: String) async throws -> Session
 
+    // MARK: - Me
+
+    func fetchMe() async throws -> MeResponse
+    func addShelfItem(shelf: String, catalogId: Int) async throws -> ShelfItem
+    func removeShelfItem(id: Int) async throws -> ShelfItem
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse

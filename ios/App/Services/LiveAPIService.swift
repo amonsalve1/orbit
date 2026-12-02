@@ -40,6 +40,20 @@ final class LiveAPIService: APIService {
         try await send(.post, "/api/session/", token: refreshToken)
     }
 
+    // MARK: - Me
+
+    func fetchMe() async throws -> MeResponse {
+        try await request(.get, "/api/me/")
+    }
+
+    func addShelfItem(shelf: String, catalogId: Int) async throws -> ShelfItem {
+        try await request(.post, "/api/items/", body: ["shelf": shelf, "catalog_id": catalogId])
+    }
+
+    func removeShelfItem(id: Int) async throws -> ShelfItem {
+        try await request(.delete, "/api/items/\(id)/")
+    }
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse {
