@@ -33,6 +33,10 @@ protocol APIService {
     func createSend(receiverId: Int, catalogId: Int, note: String) async throws -> Send
     func setVerdict(sendId: Int, verdict: String) async throws -> Send
 
+    // MARK: - Questions
+
+    func answerQuestion(id: Int, text: String) async throws -> Question
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult

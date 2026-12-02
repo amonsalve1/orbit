@@ -92,6 +92,12 @@ final class LiveAPIService: APIService {
         try await request(.post, "/api/sends/\(sendId)/verdict/", body: ["verdict": verdict])
     }
 
+    // MARK: - Questions
+
+    func answerQuestion(id: Int, text: String) async throws -> Question {
+        try await request(.post, "/api/questions/\(id)/answer/", body: ["text": text])
+    }
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {
