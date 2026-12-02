@@ -16,8 +16,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+sealed class ProfileSheet {
+    data object Mood : ProfileSheet()
+}
+
 data class ProfileUiState(
     val user: User? = null,
+    val sheet: ProfileSheet? = null,
     val friendCount: Int = 0,
     val fadingCount: Int = 0
 ) {
@@ -57,6 +62,10 @@ class ProfileViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun showSheet(sheet: ProfileSheet?) {
+        _uiState.update { it.copy(sheet = sheet) }
     }
 
     fun logOut() {

@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.appdev.app.data.model.User
 import com.appdev.app.ui.components.Avatar
 import com.appdev.app.ui.components.GlassCard
+import com.appdev.app.ui.components.MoodSheet
 import com.appdev.app.ui.components.Planet
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
@@ -34,6 +35,7 @@ import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMain
 import com.appdev.app.ui.theme.TextMuted
+import com.appdev.app.viewmodel.ProfileSheet
 import com.appdev.app.viewmodel.ProfileUiState
 import com.appdev.app.viewmodel.ProfileViewModel
 
@@ -45,9 +47,19 @@ fun ProfileScreen(
 
     ProfileScreenContent(
         uiState = uiState,
-        onChangeMood = {},
+        onChangeMood = { profileViewModel.showSheet(ProfileSheet.Mood) },
         onLogOut = profileViewModel::logOut
     )
+
+    when (uiState.sheet) {
+        ProfileSheet.Mood -> MoodSheet(
+            current = uiState.mood,
+            onDismiss = { profileViewModel.showSheet(null) },
+            onSaved = { profileViewModel.showSheet(null) }
+        )
+
+        null -> Unit
+    }
 }
 
 @Composable
