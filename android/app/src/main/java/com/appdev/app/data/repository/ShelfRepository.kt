@@ -8,6 +8,7 @@ import com.appdev.app.data.model.SendBody
 import com.appdev.app.data.model.ShelfBody
 import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.data.model.TextBody
+import com.appdev.app.data.model.VerdictBody
 import com.appdev.app.data.remote.OrbitApiService
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,5 +35,9 @@ class ShelfRepository @Inject constructor(
 
     suspend fun reply(itemId: Int, text: String): Result<Reply> = runCatching {
         api.reply(itemId, TextBody(text))
+    }
+
+    suspend fun setVerdict(sendId: Int, verdict: String): Result<Send> = runCatching {
+        api.setVerdict(sendId, VerdictBody(verdict))
     }
 }

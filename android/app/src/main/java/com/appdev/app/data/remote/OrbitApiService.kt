@@ -23,6 +23,7 @@ import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.data.model.ShelfResponse
 import com.appdev.app.data.model.TextBody
 import com.appdev.app.data.model.User
+import com.appdev.app.data.model.VerdictBody
 import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -107,4 +108,10 @@ interface OrbitApiService {
     @Multipart
     @POST("api/me/photo/")
     suspend fun uploadPhoto(@Part photo: MultipartBody.Part): User
+
+    @POST("api/sends/{id}/verdict/")
+    suspend fun setVerdict(
+        @Path("id") sendId: Int,
+        @Body body: VerdictBody
+    ): Send
 }

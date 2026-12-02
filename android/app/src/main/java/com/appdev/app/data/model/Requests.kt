@@ -47,3 +47,9 @@ data class MoodBody(
     @SerialName("mood")
     val mood: String
 )
+
+@Serializable
+data class VerdictBody(
+    @SerialName("verdict")
+    val verdict: String
+)

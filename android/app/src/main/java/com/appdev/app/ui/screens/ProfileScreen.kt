@@ -29,12 +29,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.appdev.app.data.model.Send
 import com.appdev.app.data.model.User
 import com.appdev.app.ui.components.AtmosphereRow
 import com.appdev.app.ui.components.Avatar
+import com.appdev.app.ui.components.CapsuleSheet
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.MoodSheet
 import com.appdev.app.ui.components.Planet
+import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.SearchSheet
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
@@ -43,6 +46,7 @@ import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMain
 import com.appdev.app.ui.theme.TextMuted
+import com.appdev.app.util.firstName
 import com.appdev.app.viewmodel.ProfileSheet
 import com.appdev.app.viewmodel.ProfileUiState
 import com.appdev.app.viewmodel.ProfileViewModel
@@ -60,6 +64,7 @@ fun ProfileScreen(
     ProfileScreenContent(
         uiState = uiState,
         onPhoto = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onOpenCapsule = { profileViewModel.showSheet(ProfileSheet.Capsule(it)) },
         onChangeMood = { profileViewModel.showSheet(ProfileSheet.Mood) },
         onAdd = { profileViewModel.showSheet(ProfileSheet.Add) },
         onLogOut = profileViewModel::logOut
@@ -75,7 +80,9 @@ fun ProfileScreen(
         )
     }
 
-    when (uiState.sheet) {
+    when (val sheet = uiState.sheet) {
+        is ProfileSheet.Capsule -> CapsuleSheet(send = sheet.send, onDismiss = profileViewModel::closeCapsule)
+
         ProfileSheet.Mood -> MoodSheet(
             current = uiState.mood,
             onDismiss = { profileViewModel.showSheet(null) },
@@ -97,6 +104,7 @@ fun ProfileScreen(
 private fun ProfileScreenContent(
     uiState: ProfileUiState,
     onPhoto: () -> Unit,
+    onOpenCapsule: (Send) -> Unit,
     onChangeMood: () -> Unit,
     onAdd: () -> Unit,
     onLogOut: () -> Unit
@@ -115,6 +123,22 @@ private fun ProfileScreenContent(
             modifier = Modifier.padding(horizontal = Padding.screen),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            uiState.capsule?.let { send ->
+                GlassCard(modifier = Modifier.padding(bottom = Padding.section)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            SectionLabel("${firstName(send.sender.name)} sent you a capsule")
+                            Text(
+                                text = send.item.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                        PrimaryButton(text = "open", onClick = { onOpenCapsule(send) })
+                    }
+                }
+            }
+
             Avatar(
                 name = user.name,
                 url = user.avatarUrl,
@@ -193,6 +217,7 @@ private fun ProfileScreenPreview() {
                 fadingCount = 2
             ),
             onPhoto = {},
+            onOpenCapsule = {},
             onChangeMood = {},
             onAdd = {},
             onLogOut = {}
