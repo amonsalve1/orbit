@@ -20,6 +20,7 @@ struct FriendPageView: View {
     private let planTitle = "plan"
     private let sendTitle = "send"
     private let sentTitle = "sent to you"
+    private let questionTitle = "question"
 
     // MARK: - Init
 
@@ -74,6 +75,7 @@ struct FriendPageView: View {
                 readouts
                 lately(page.shelf)
                 sentToYou
+                question(page.question)
                 history
             }
             .padding(.horizontal, Constants.Padding.screenHorizontal)
@@ -169,6 +171,19 @@ struct FriendPageView: View {
     }
 
     @ViewBuilder
+    private func question(_ question: Question?) -> some View {
+        if let question {
+            VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
+                sectionTitle(questionTitle)
+
+                QuestionCard(question: question, name: viewModel.firstName) {
+                    viewModel.sheet = .answer(question)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
     private var history: some View {
         if !viewModel.moons.isEmpty {
             VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
@@ -221,6 +236,10 @@ struct FriendPageView: View {
             }
         case .send:
             SendSheet(receiverId: viewModel.page?.id ?? 0, name: viewModel.firstName) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .answer(let question):
+            AnswerSheet(question: question, name: viewModel.firstName) {
                 Task { await viewModel.fetchPage() }
             }
         case .verdict(let send):
