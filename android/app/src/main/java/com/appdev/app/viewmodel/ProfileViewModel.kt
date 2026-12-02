@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.appdev.app.data.model.Mood
 import com.appdev.app.data.model.Ring
+import com.appdev.app.data.model.ShelfItem
 import com.appdev.app.data.model.User
 import com.appdev.app.data.model.ring
 import com.appdev.app.data.repository.AuthRepository
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.data.repository.ProfileRepository
+import com.appdev.app.data.repository.ShelfRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,14 +20,21 @@ import javax.inject.Inject
 
 sealed class ProfileSheet {
     data object Mood : ProfileSheet()
+    data object Add : ProfileSheet()
 }
 
 data class ProfileUiState(
     val user: User? = null,
     val sheet: ProfileSheet? = null,
     val friendCount: Int = 0,
-    val fadingCount: Int = 0
+    val fadingCount: Int = 0,
+    val shelf: List<ShelfItem> = emptyList()
 ) {
+    val layers: List<Pair<String, List<ShelfItem>>>
+        get() = listOf("listening", "playing", "watching", "reading")
+            .map { layer -> layer to shelf.filter { it.shelf == layer } }
+            .filter { it.second.isNotEmpty() }
+
     val mood: Mood
         get() = Mood.from(user?.mood)
 
@@ -41,7 +50,8 @@ data class ProfileUiState(
 class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val profileRepository: ProfileRepository,
-    private val friendRepository: FriendRepository
+    private val friendRepository: FriendRepository,
+    private val shelfRepository: ShelfRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState(user = authRepository.session.value?.user))
     val uiState = _uiState.asStateFlow()
@@ -56,6 +66,9 @@ class ProfileViewModel @Inject constructor(
     fun load() {
         viewModelScope.launch { profileRepository.refreshMe() }
         viewModelScope.launch {
+            shelfRepository.getShelf().onSuccess { items -> _uiState.update { it.copy(shelf = items) } }
+        }
+        viewModelScope.launch {
             friendRepository.getOrbit().onSuccess { friends ->
                 _uiState.update {
                     it.copy(friendCount = friends.size, fadingCount = friends.count { f -> f.ring == Ring.OUTER })
@@ -66,6 +79,11 @@ class ProfileViewModel @Inject constructor(
 
     fun showSheet(sheet: ProfileSheet?) {
         _uiState.update { it.copy(sheet = sheet) }
+    }
+
+    fun onAdded() {
+        showSheet(null)
+        load()
     }
 
     fun logOut() {
