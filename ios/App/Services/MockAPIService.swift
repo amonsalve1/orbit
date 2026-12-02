@@ -56,6 +56,20 @@ final class MockAPIService: APIService {
         try await fixture("reply")
     }
 
+    // MARK: - Sends
+
+    func search(kind: CatalogKind, query: String) async throws -> SearchResponse {
+        try await fixture("search")
+    }
+
+    func createSend(receiverId: Int, catalogId: Int, note: String) async throws -> Send {
+        try await fixture("send")
+    }
+
+    func setVerdict(sendId: Int, verdict: String) async throws -> Send {
+        try await fixture("send")
+    }
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {

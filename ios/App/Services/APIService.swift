@@ -27,6 +27,12 @@ protocol APIService {
     func fetchFriendPage(userId: Int) async throws -> FriendPage
     func sendReply(itemId: Int, text: String) async throws -> Reply
 
+    // MARK: - Sends
+
+    func search(kind: CatalogKind, query: String) async throws -> SearchResponse
+    func createSend(receiverId: Int, catalogId: Int, note: String) async throws -> Send
+    func setVerdict(sendId: Int, verdict: String) async throws -> Send
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult

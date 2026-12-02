@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "id": 201,
+      "kind": "music",
+      "title": "Blonde",
+      "subtitle": "Frank Ocean",
+      "image_url": null
+    },
+    {
+      "id": 202,
+      "kind": "music",
+      "title": "Channel Orange",
+      "subtitle": "Frank Ocean",
+      "image_url": null
+    },
+    {
+      "id": 203,
+      "kind": "music",
+      "title": "Endless",
+      "subtitle": "Frank Ocean",
+      "image_url": null
+    }
+  ]
+}

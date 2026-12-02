@@ -68,6 +68,30 @@ final class LiveAPIService: APIService {
         try await request(.post, "/api/items/\(itemId)/replies/", body: ["text": text])
     }
 
+    // MARK: - Sends
+
+    func search(kind: CatalogKind, query: String) async throws -> SearchResponse {
+        var components = URLComponents()
+        components.queryItems = [
+            URLQueryItem(name: "kind", value: kind.rawValue),
+            URLQueryItem(name: "q", value: query)
+        ]
+        let queryString = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B") ?? ""
+        return try await request(.get, "/api/search/?\(queryString)")
+    }
+
+    func createSend(receiverId: Int, catalogId: Int, note: String) async throws -> Send {
+        try await request(
+            .post,
+            "/api/sends/",
+            body: ["receiver_id": receiverId, "catalog_id": catalogId, "note": note]
+        )
+    }
+
+    func setVerdict(sendId: Int, verdict: String) async throws -> Send {
+        try await request(.post, "/api/sends/\(sendId)/verdict/", body: ["verdict": verdict])
+    }
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {
