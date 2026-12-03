@@ -100,7 +100,7 @@ struct YouView: View {
     }
 
     private func shelf(_ shelf: [ShelfItem]) -> some View {
-        Section(shelfTitle) {
+        Section {
             if shelf.isEmpty {
                 Text(emptyShelfMessage)
                     .font(Constants.Fonts.body)
@@ -110,6 +110,23 @@ struct YouView: View {
             ForEach(shelf) { shelfItem in
                 shelfRow(shelfItem)
             }
+        } header: {
+            shelfHeader
+        }
+    }
+
+    private var shelfHeader: some View {
+        HStack {
+            Text(shelfTitle)
+
+            Spacer()
+
+            Button {
+                viewModel.sheet = .addItem
+            } label: {
+                Image(systemName: "plus")
+            }
+            .tint(Constants.Colors.accent)
         }
     }
 
@@ -138,6 +155,10 @@ struct YouView: View {
     @ViewBuilder
     private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
+        case .addItem:
+            AddShelfSheet {
+                Task { await viewModel.fetch() }
+            }
         case .verdict(let send):
             VerdictSheet(send: send) {
                 Task { await viewModel.fetch() }
