@@ -1,12 +1,17 @@
 package com.appdev.app.data.remote
 
+import com.appdev.app.data.model.Answer
 import com.appdev.app.data.model.AnswerBody
 import com.appdev.app.data.model.CheckInBody
 import com.appdev.app.data.model.CheckInResult
+import com.appdev.app.data.model.EpisodesResponse
 import com.appdev.app.data.model.FeedResponse
 import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
+import com.appdev.app.data.model.Group
+import com.appdev.app.data.model.GroupBody
+import com.appdev.app.data.model.GroupsResponse
 import com.appdev.app.data.model.FriendsResponse
 import com.appdev.app.data.model.HomeDate
 import com.appdev.app.data.model.HomeDateBody
@@ -18,6 +23,8 @@ import com.appdev.app.data.model.OverlapsResponse
 import com.appdev.app.data.model.Plan
 import com.appdev.app.data.model.PlanBody
 import com.appdev.app.data.model.PlansResponse
+import com.appdev.app.data.model.Prompt
+import com.appdev.app.data.model.PromptsResponse
 import com.appdev.app.data.model.Question
 import com.appdev.app.data.model.RegisterBody
 import com.appdev.app.data.model.Reply
@@ -146,4 +153,36 @@ interface OrbitApiService {
 
     @DELETE("api/plans/{id}/")
     suspend fun cancelPlan(@Path("id") id: Int): Plan
+
+    @GET("api/groups/")
+    suspend fun getGroups(): GroupsResponse
+
+    @POST("api/groups/")
+    suspend fun createGroup(@Body body: GroupBody): Group
+
+    @POST("api/groups/{id}/members/")
+    suspend fun addMember(
+        @Path("id") groupId: Int,
+        @Body body: FriendRequestBody
+    ): Group
+
+    @GET("api/groups/{id}/prompts/")
+    suspend fun getPrompts(@Path("id") groupId: Int): PromptsResponse
+
+    @POST("api/groups/{id}/prompts/")
+    suspend fun createPrompt(
+        @Path("id") groupId: Int,
+        @Body body: TextBody
+    ): Prompt
+
+    @Multipart
+    @POST("api/prompts/{id}/answers/")
+    suspend fun answerPrompt(
+        @Path("id") promptId: Int,
+        @Part photo: MultipartBody.Part?,
+        @Part audio: MultipartBody.Part?
+    ): Answer
+
+    @GET("api/groups/{id}/episodes/")
+    suspend fun getEpisodes(@Path("id") groupId: Int): EpisodesResponse
 }
