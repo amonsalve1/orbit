@@ -96,12 +96,15 @@ extension YouView {
     enum Sheet: Identifiable {
 
         case addItem
+        case editProfile(User)
         case verdict(Send)
 
         var id: String {
             switch self {
             case .addItem:
                 "addItem"
+            case .editProfile:
+                "editProfile"
             case .verdict(let send):
                 "verdict-\(send.id)"
             }

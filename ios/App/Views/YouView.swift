@@ -17,6 +17,7 @@ struct YouView: View {
 
     private let title = "you"
     private let logOutTitle = "log out"
+    private let editTitle = "edit"
     private let removeTitle = "remove"
     private let sentTitle = "sent to you"
     private let shelfTitle = "your shelf"
@@ -74,9 +75,20 @@ struct YouView: View {
     private func header(_ user: User) -> some View {
         Section {
             VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing) {
-                Text(user.name)
-                    .font(Constants.Fonts.title)
-                    .foregroundStyle(Constants.Colors.textPrimary)
+                HStack {
+                    Text(user.name)
+                        .font(Constants.Fonts.title)
+                        .foregroundStyle(Constants.Colors.textPrimary)
+
+                    Spacer()
+
+                    Button(editTitle) {
+                        viewModel.sheet = .editProfile(user)
+                    }
+                    .font(Constants.Fonts.caption)
+                    .tint(Constants.Colors.accent)
+                    .buttonStyle(.borderless)
+                }
 
                 Text(viewModel.detailText)
                     .font(Constants.Fonts.caption)
@@ -193,6 +205,10 @@ struct YouView: View {
         switch sheet {
         case .addItem:
             AddShelfSheet {
+                Task { await viewModel.fetch() }
+            }
+        case .editProfile(let user):
+            EditProfileSheet(user: user) {
                 Task { await viewModel.fetch() }
             }
         case .verdict(let send):
