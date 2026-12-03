@@ -54,6 +54,18 @@ final class LiveAPIService: APIService {
         try await request(.delete, "/api/items/\(id)/")
     }
 
+    func setMood(_ mood: Mood) async throws -> User {
+        try await request(.post, "/api/me/mood/", body: ["mood": mood.rawValue])
+    }
+
+    func updateProfile(name: String, college: String, city: String, timezone: String) async throws -> User {
+        try await request(
+            .post,
+            "/api/me/",
+            body: ["name": name, "college": college, "city": city, "timezone": timezone]
+        )
+    }
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse {

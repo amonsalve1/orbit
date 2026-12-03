@@ -16,6 +16,7 @@ extension YouView {
         // MARK: - Properties
 
         var me: MeResponse?
+        var mood: Mood?
         var errorMessage: String?
         var alertMessage: String?
         var sheet: Sheet?
@@ -51,7 +52,9 @@ extension YouView {
             }
 
             do {
-                me = try await api.fetchMe()
+                let fetched = try await api.fetchMe()
+                me = fetched
+                mood = fetched.user.mood
             } catch where !error.isCancellation {
                 if me == nil {
                     errorMessage = error.localizedDescription
@@ -59,6 +62,18 @@ extension YouView {
                     alertMessage = error.localizedDescription
                 }
             } catch {}
+        }
+
+        func setMood(_ newMood: Mood) async {
+            let previous = mood
+            mood = newMood
+
+            do {
+                _ = try await api.setMood(newMood)
+            } catch {
+                mood = previous
+                alertMessage = error.localizedDescription
+            }
         }
 
         func remove(_ shelfItem: ShelfItem) async {

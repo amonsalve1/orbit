@@ -81,8 +81,44 @@ struct YouView: View {
                 Text(viewModel.detailText)
                     .font(Constants.Fonts.caption)
                     .foregroundStyle(Constants.Colors.textSecondary)
+
+                moodPicker
             }
         }
+    }
+
+    private var moodPicker: some View {
+        HStack(spacing: Constants.Padding.cardSpacing) {
+            ForEach(Mood.allCases, id: \.self) { mood in
+                moodButton(mood)
+            }
+        }
+        .padding(.top, Constants.Padding.cardSpacing)
+    }
+
+    private func moodButton(_ mood: Mood) -> some View {
+        let isSelected = viewModel.mood == mood
+
+        return Button {
+            Task { await viewModel.setMood(mood) }
+        } label: {
+            HStack(spacing: Constants.Padding.planetLabel) {
+                Circle()
+                    .fill(mood.color)
+                    .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
+
+                Text(mood.rawValue)
+                    .font(Constants.Fonts.caption)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+            }
+            .padding(.horizontal, Constants.Padding.pillHorizontal)
+            .padding(.vertical, Constants.Padding.pillVertical)
+            .background(
+                isSelected ? Constants.Colors.secondaryBackground : Constants.Colors.background,
+                in: Capsule()
+            )
+        }
+        .buttonStyle(.borderless)
     }
 
     @ViewBuilder

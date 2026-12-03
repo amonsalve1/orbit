@@ -42,6 +42,14 @@ final class MockAPIService: APIService {
         try await fixture("shelf_item")
     }
 
+    func setMood(_ mood: Mood) async throws -> User {
+        try await fixture("user")
+    }
+
+    func updateProfile(name: String, college: String, city: String, timezone: String) async throws -> User {
+        try await fixture("user")
+    }
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse {
