@@ -36,6 +36,7 @@ import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.ScreenTitle
 import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.components.Timeline
 import com.appdev.app.ui.theme.JetBrainsMono
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
@@ -84,6 +85,11 @@ private fun PlansScreenContent(
                     .padding(bottom = Padding.navClearance)
             ) {
                 HomeCard(uiState, onEditDates)
+
+                uiState.home?.let { home ->
+                    SectionLabel("launch windows", modifier = Modifier.padding(top = Padding.section, bottom = Padding.medium))
+                    Timeline(home = home, overlaps = uiState.overlaps)
+                }
 
                 SectionLabel("you overlap with", modifier = Modifier.padding(top = Padding.section, bottom = Padding.medium))
                 if (uiState.overlaps.isEmpty()) {
