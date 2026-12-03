@@ -1,6 +1,7 @@
 package com.appdev.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,12 +33,16 @@ import com.appdev.app.data.model.Answer
 import com.appdev.app.data.model.Group
 import com.appdev.app.ui.components.AnswerSheet
 import com.appdev.app.ui.components.Chip
-import com.appdev.app.ui.components.EmptyStateView
 import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.LoadingView
+import com.appdev.app.ui.components.OrbitSheet
+import com.appdev.app.ui.components.OrbitTextField
+import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.ScreenTitle
 import com.appdev.app.ui.components.SecondaryButton
+import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.components.Toast
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMuted
@@ -57,8 +62,48 @@ fun GroupsScreen(
         uiState = uiState,
         onRetry = groupsViewModel::load,
         onSelect = groupsViewModel::select,
-        onAnswer = { groupsViewModel.showSheet(GroupsSheet.Answer) }
+        onAnswer = { groupsViewModel.showSheet(GroupsSheet.Answer) },
+        onNew = { groupsViewModel.showSheet(GroupsSheet.New) },
+        onDraftChange = groupsViewModel::setDraft,
+        onSetPrompt = groupsViewModel::setPrompt
     )
+
+    if (uiState.sheet == GroupsSheet.New) {
+        OrbitSheet(onDismiss = { groupsViewModel.showSheet(null) }) {
+            SectionLabel("new group")
+            OrbitTextField(
+                value = uiState.newName,
+                onValueChange = groupsViewModel::setNewName,
+                placeholder = "home crew, swim team...",
+                modifier = Modifier.padding(top = Padding.small)
+            )
+            SectionLabel("friends to add", modifier = Modifier.padding(top = Padding.large))
+            OrbitTextField(
+                value = uiState.newMember,
+                onValueChange = groupsViewModel::setNewMember,
+                placeholder = "@maya, @kai",
+                modifier = Modifier.padding(top = Padding.small)
+            )
+            PrimaryButton(
+                text = "create group",
+                onClick = groupsViewModel::createGroup,
+                enabled = uiState.newName.isNotBlank(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Padding.section)
+            )
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Toast(
+            message = uiState.toast,
+            onDone = groupsViewModel::clearToast,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = Padding.small)
+        )
+    }
 
     val prompt = uiState.current
     val group = uiState.selected
@@ -78,7 +123,10 @@ private fun GroupsScreenContent(
     uiState: GroupsUiState,
     onRetry: () -> Unit,
     onSelect: (Group) -> Unit,
-    onAnswer: () -> Unit
+    onAnswer: () -> Unit,
+    onNew: () -> Unit,
+    onDraftChange: (String) -> Unit,
+    onSetPrompt: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -89,7 +137,14 @@ private fun GroupsScreenContent(
         ScreenTitle("groups")
 
         when {
-            uiState.groups?.isEmpty() == true -> EmptyStateView(message = "no groups yet")
+            uiState.groups?.isEmpty() == true -> Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = "no groups yet", style = MaterialTheme.typography.bodyLarge, color = TextMuted)
+                PrimaryButton(text = "start a group", onClick = onNew, modifier = Modifier.padding(top = Padding.large))
+            }
             uiState.groups != null -> Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
@@ -99,16 +154,34 @@ private fun GroupsScreenContent(
                     uiState.groups.forEach { group ->
                         Chip(text = group.name, selected = group.id == uiState.selectedId, onClick = { onSelect(group) })
                     }
+                    Chip(text = "new", selected = false, onClick = onNew)
                 }
 
                 GlassCard(modifier = Modifier.padding(top = Padding.medium)) {
-                    Text(
-                        text = uiState.current?.text ?: "no prompt this week yet",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(bottom = Padding.section)
-                    )
-                    if (uiState.current != null && !uiState.answered) {
-                        SecondaryButton(text = "answer", onClick = onAnswer, modifier = Modifier.fillMaxWidth())
+                    val current = uiState.current
+                    if (current == null) {
+                        SectionLabel("this week's prompt")
+                        OrbitTextField(
+                            value = uiState.draft,
+                            onValueChange = onDraftChange,
+                            placeholder = "show your desk during finals",
+                            modifier = Modifier.padding(vertical = Padding.medium)
+                        )
+                        SecondaryButton(
+                            text = "set prompt",
+                            onClick = onSetPrompt,
+                            enabled = uiState.draft.isNotBlank(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        Text(
+                            text = current.text,
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(bottom = Padding.section)
+                        )
+                        if (!uiState.answered) {
+                            SecondaryButton(text = "answer", onClick = onAnswer, modifier = Modifier.fillMaxWidth())
+                        }
                     }
                 }
 
@@ -176,7 +249,10 @@ private fun GroupsScreenPreview() {
             uiState = GroupsUiState(groups = listOf(Group(1, "home crew"), Group(2, "swim team")), selectedId = 1),
             onRetry = {},
             onSelect = {},
-            onAnswer = {}
+            onAnswer = {},
+            onNew = {},
+            onDraftChange = {},
+            onSetPrompt = {}
         )
     }
 }

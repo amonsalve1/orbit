@@ -19,6 +19,7 @@ import javax.inject.Inject
 
 sealed class GroupsSheet {
     data object Answer : GroupsSheet()
+    data object New : GroupsSheet()
 }
 
 data class GroupsUiState(
@@ -27,6 +28,10 @@ data class GroupsUiState(
     val groups: List<Group>? = null,
     val selectedId: Int? = null,
     val prompts: List<Prompt> = emptyList(),
+    val draft: String = "",
+    val newName: String = "",
+    val newMember: String = "",
+    val toast: String? = null,
     val error: String? = null
 ) {
     val selected: Group?
@@ -73,6 +78,46 @@ class GroupsViewModel @Inject constructor(
     fun select(group: Group) {
         _uiState.update { it.copy(selectedId = group.id, prompts = emptyList()) }
         loadGroup(group.id)
+    }
+
+    fun setDraft(text: String) = _uiState.update { it.copy(draft = text) }
+
+    fun setNewName(text: String) = _uiState.update { it.copy(newName = text) }
+
+    fun setNewMember(text: String) = _uiState.update { it.copy(newMember = text) }
+
+    fun clearToast() = _uiState.update { it.copy(toast = null) }
+
+    fun setPrompt() {
+        val groupId = _uiState.value.selectedId ?: return
+        val text = _uiState.value.draft.trim()
+        if (text.isEmpty()) return
+
+        viewModelScope.launch {
+            groupRepository.createPrompt(groupId, text)
+                .onSuccess {
+                    _uiState.update { it.copy(draft = "") }
+                    loadGroup(groupId)
+                }
+                .onFailure { e -> _uiState.update { it.copy(toast = e.userMessage()) } }
+        }
+    }
+
+    fun createGroup() {
+        val state = _uiState.value
+        val name = state.newName.trim()
+        if (name.isEmpty()) return
+
+        viewModelScope.launch {
+            groupRepository.createGroup(name)
+                .onSuccess { group ->
+                    val members = state.newMember.split(",", " ").map { it.trim().removePrefix("@") }.filter { it.isNotEmpty() }
+                    members.forEach { groupRepository.addMember(group.id, it) }
+                    _uiState.update { it.copy(selectedId = group.id, newName = "", newMember = "", sheet = null) }
+                    load()
+                }
+                .onFailure { e -> _uiState.update { it.copy(toast = e.userMessage()) } }
+        }
     }
 
     fun showSheet(sheet: GroupsSheet?) {
