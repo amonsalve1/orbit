@@ -15,6 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,17 +30,25 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.appdev.app.data.model.Friend
+import com.appdev.app.data.model.FriendRequest
 import com.appdev.app.data.model.FriendsResponse
 import com.appdev.app.ui.components.Avatar
 import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.FriendRow
+import com.appdev.app.ui.components.GlassCard
+import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.OrbitTextField
+import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.ScreenTitle
+import com.appdev.app.ui.components.SecondaryButton
 import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.components.Toast
 import com.appdev.app.ui.theme.Mint
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
+import com.appdev.app.ui.theme.Sheet
+import com.appdev.app.ui.theme.Sizes
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.firstName
 import com.appdev.app.viewmodel.FriendsUiState
@@ -56,8 +67,31 @@ fun FriendsScreen(
         onRetry = friendsViewModel::load,
         onFriendClick = { onFriendClick(it.id) },
         onMessage = {},
-        onCall = {}
+        onCall = {},
+        onAnswer = friendsViewModel::answer,
+        onAdd = friendsViewModel::add,
+        onRemove = friendsViewModel::confirmRemove
     )
+
+    uiState.toRemove?.let { friend ->
+        AlertDialog(
+            onDismissRequest = { friendsViewModel.confirmRemove(null) },
+            containerColor = Sheet,
+            text = { Text("remove ${firstName(friend.name)} from your orbit?", style = MaterialTheme.typography.bodyLarge) },
+            confirmButton = { SecondaryButton(text = "remove", onClick = { friendsViewModel.remove(friend) }) },
+            dismissButton = { SecondaryButton(text = "keep", onClick = { friendsViewModel.confirmRemove(null) }) }
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Toast(
+            message = uiState.toast,
+            onDone = friendsViewModel::clearToast,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = Padding.small)
+        )
+    }
 }
 
 @Composable
@@ -67,7 +101,10 @@ private fun FriendsScreenContent(
     onRetry: () -> Unit,
     onFriendClick: (Friend) -> Unit,
     onMessage: (Friend) -> Unit,
-    onCall: (Friend) -> Unit
+    onCall: (Friend) -> Unit,
+    onAnswer: (FriendRequest, Boolean) -> Unit,
+    onAdd: (String) -> Unit,
+    onRemove: (Friend) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -87,6 +124,28 @@ private fun FriendsScreenContent(
                 contentPadding = PaddingValues(top = Padding.section, bottom = Padding.navClearance),
                 verticalArrangement = Arrangement.spacedBy(Padding.small)
             ) {
+                uiState.handle?.let { handle ->
+                    item {
+                        GlassCard {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "@$handle isn't in your orbit",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                PrimaryButton(text = "add", onClick = { onAdd(handle) })
+                            }
+                        }
+                    }
+                }
+
+                if (uiState.requests.isNotEmpty()) {
+                    item { SectionLabel("friend request", color = Mint) }
+                    items(uiState.requests, key = { "request-${it.id}" }) { request ->
+                        RequestCard(request = request, onAnswer = { onAnswer(request, it) })
+                    }
+                }
+
                 if (uiState.hereNow.isNotEmpty()) {
                     item { SectionLabel("here now") }
                     item {
@@ -113,13 +172,32 @@ private fun FriendsScreenContent(
                         friend = friend,
                         onClick = { onFriendClick(friend) },
                         onMessage = { onMessage(friend) },
-                        onCall = { onCall(friend) }
+                        onCall = { onCall(friend) },
+                        onLongClick = { onRemove(friend) }
                     )
                 }
             }
 
             uiState.error != null -> ErrorStateView(message = uiState.error, onRetry = onRetry)
             else -> LoadingView()
+        }
+    }
+}
+
+@Composable
+private fun RequestCard(request: FriendRequest, onAnswer: (Boolean) -> Unit) {
+    GlassCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Padding.medium)
+        ) {
+            Avatar(user = request.sender, size = Sizes.avatar)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = request.sender.name, style = MaterialTheme.typography.titleMedium)
+                Text(text = "@${request.sender.username}", style = MaterialTheme.typography.bodyMedium, color = TextMuted)
+            }
+            PrimaryButton(text = "accept", onClick = { onAnswer(true) })
+            IconCircleButton(icon = Icons.Outlined.Close, contentDescription = "dismiss", onClick = { onAnswer(false) })
         }
     }
 }
@@ -164,7 +242,10 @@ private fun FriendsScreenPreview() {
             onRetry = {},
             onFriendClick = {},
             onMessage = {},
-            onCall = {}
+            onCall = {},
+            onAnswer = { _, _ -> },
+            onAdd = {},
+            onRemove = {}
         )
     }
 }

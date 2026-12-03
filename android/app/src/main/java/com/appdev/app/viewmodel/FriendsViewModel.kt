@@ -3,6 +3,7 @@ package com.appdev.app.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.appdev.app.data.model.Friend
+import com.appdev.app.data.model.FriendRequest
 import com.appdev.app.data.model.FriendsResponse
 import com.appdev.app.data.repository.FriendRepository
 import com.appdev.app.util.userMessage
@@ -16,8 +17,19 @@ import javax.inject.Inject
 data class FriendsUiState(
     val friends: FriendsResponse? = null,
     val query: String = "",
+    val toRemove: Friend? = null,
+    val toast: String? = null,
     val error: String? = null
 ) {
+    val requests: List<FriendRequest>
+        get() = friends?.requests.orEmpty()
+
+    val handle: String?
+        get() {
+            val q = query.trim().removePrefix("@")
+            return if (query.trim().startsWith("@") && q.isNotEmpty() && all.isEmpty()) q else null
+        }
+
     private val matches: List<Friend>
         get() {
             val q = query.trim().removePrefix("@").lowercase()
@@ -54,6 +66,35 @@ class FriendsViewModel @Inject constructor(
                 .onFailure { e -> _uiState.update { it.copy(error = e.userMessage()) } }
         }
     }
+
+    fun answer(request: FriendRequest, accepted: Boolean) {
+        viewModelScope.launch {
+            friendRepository.answerFriendRequest(request.id, accepted)
+                .onSuccess { load() }
+                .onFailure { e -> _uiState.update { it.copy(toast = e.userMessage()) } }
+        }
+    }
+
+    fun add(username: String) {
+        viewModelScope.launch {
+            friendRepository.sendFriendRequest(username)
+                .onSuccess { _uiState.update { it.copy(query = "", toast = "request sent to @$username") } }
+                .onFailure { e -> _uiState.update { it.copy(toast = e.userMessage()) } }
+        }
+    }
+
+    fun confirmRemove(friend: Friend?) = _uiState.update { it.copy(toRemove = friend) }
+
+    fun remove(friend: Friend) {
+        _uiState.update { it.copy(toRemove = null) }
+        viewModelScope.launch {
+            friendRepository.removeFriend(friend.id)
+                .onSuccess { load() }
+                .onFailure { e -> _uiState.update { it.copy(toast = e.userMessage()) } }
+        }
+    }
+
+    fun clearToast() = _uiState.update { it.copy(toast = null) }
 
     fun setQuery(query: String) = _uiState.update { it.copy(query = query) }
 }
