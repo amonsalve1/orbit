@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.appdev.app.data.model.Answer
 import com.appdev.app.data.model.Group
+import com.appdev.app.ui.components.AnswerSheet
 import com.appdev.app.ui.components.Chip
 import com.appdev.app.ui.components.EmptyStateView
 import com.appdev.app.ui.components.ErrorStateView
@@ -42,6 +43,7 @@ import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.firstName
 import com.appdev.app.util.mediaUrl
+import com.appdev.app.viewmodel.GroupsSheet
 import com.appdev.app.viewmodel.GroupsUiState
 import com.appdev.app.viewmodel.GroupsViewModel
 
@@ -55,8 +57,19 @@ fun GroupsScreen(
         uiState = uiState,
         onRetry = groupsViewModel::load,
         onSelect = groupsViewModel::select,
-        onAnswer = {}
+        onAnswer = { groupsViewModel.showSheet(GroupsSheet.Answer) }
     )
+
+    val prompt = uiState.current
+    val group = uiState.selected
+    if (uiState.sheet == GroupsSheet.Answer && prompt != null && group != null) {
+        AnswerSheet(
+            prompt = prompt,
+            groupName = group.name,
+            onDismiss = { groupsViewModel.showSheet(null) },
+            onAnswered = groupsViewModel::onAnswered
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

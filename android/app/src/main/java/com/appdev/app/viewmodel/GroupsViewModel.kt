@@ -17,8 +17,13 @@ import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
+sealed class GroupsSheet {
+    data object Answer : GroupsSheet()
+}
+
 data class GroupsUiState(
     val me: Int? = null,
+    val sheet: GroupsSheet? = null,
     val groups: List<Group>? = null,
     val selectedId: Int? = null,
     val prompts: List<Prompt> = emptyList(),
@@ -68,6 +73,15 @@ class GroupsViewModel @Inject constructor(
     fun select(group: Group) {
         _uiState.update { it.copy(selectedId = group.id, prompts = emptyList()) }
         loadGroup(group.id)
+    }
+
+    fun showSheet(sheet: GroupsSheet?) {
+        _uiState.update { it.copy(sheet = sheet) }
+    }
+
+    fun onAnswered() {
+        showSheet(null)
+        _uiState.value.selectedId?.let(::loadGroup)
     }
 
     private fun loadGroup(groupId: Int) {
