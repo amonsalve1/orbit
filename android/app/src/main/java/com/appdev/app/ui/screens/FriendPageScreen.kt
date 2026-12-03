@@ -32,6 +32,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.ShelfItem
+import com.appdev.app.data.model.UserSummary
 import com.appdev.app.ui.components.ActionRow
 import com.appdev.app.ui.components.BigPlanet
 import com.appdev.app.ui.components.CardDivider
@@ -41,6 +42,7 @@ import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.LogSheet
 import com.appdev.app.ui.components.MoonRow
+import com.appdev.app.ui.components.PlanSheet
 import com.appdev.app.ui.components.QuestionSheet
 import com.appdev.app.ui.components.ReplySheet
 import com.appdev.app.ui.components.SearchSheet
@@ -70,7 +72,7 @@ fun FriendPageScreen(
         onFlip = friendPageViewModel::flip,
         onSend = { friendPageViewModel.showSheet(FriendSheet.Send) },
         onLog = { friendPageViewModel.showSheet(FriendSheet.Log) },
-        onPlan = {},
+        onPlan = { friendPageViewModel.showSheet(FriendSheet.Plan) },
         onToggleMoons = friendPageViewModel::toggleMoons,
         onShelfItem = { friendPageViewModel.showSheet(FriendSheet.Reply(it)) },
         onQuestion = { friendPageViewModel.showSheet(FriendSheet.Question) }
@@ -84,6 +86,16 @@ fun FriendPageScreen(
             onDismiss = { friendPageViewModel.showSheet(null) },
             onSent = friendPageViewModel::onSheetDone
         )
+
+        FriendSheet.Plan -> page.overlap?.let { overlap ->
+            PlanSheet(
+                friend = UserSummary(page.id, page.name, "", page.avatarUrl),
+                start = overlap.start,
+                end = overlap.end,
+                onDismiss = { friendPageViewModel.showSheet(null) },
+                onPlanned = friendPageViewModel::onSheetDone
+            )
+        }
 
         FriendSheet.Log -> LogSheet(
             friendId = page.id,

@@ -26,6 +26,7 @@ sealed class FriendSheet {
     data object Question : FriendSheet()
     data object Send : FriendSheet()
     data class Reply(val shelfItem: ShelfItem) : FriendSheet()
+    data object Plan : FriendSheet()
 }
 
 data class FriendPageUiState(

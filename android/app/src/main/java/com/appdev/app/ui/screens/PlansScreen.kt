@@ -33,6 +33,7 @@ import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.HomeArc
 import com.appdev.app.ui.components.HomeDatesSheet
 import com.appdev.app.ui.components.LoadingView
+import com.appdev.app.ui.components.PlanSheet
 import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.ScreenTitle
 import com.appdev.app.ui.components.SecondaryButton
@@ -59,11 +60,19 @@ fun PlansScreen(
         uiState = uiState,
         onRetry = plansViewModel::load,
         onEditDates = { plansViewModel.showSheet(PlansSheet.Dates) },
-        onPlan = {},
+        onPlan = { plansViewModel.showSheet(PlansSheet.Plan(it)) },
         onCancel = plansViewModel::cancel
     )
 
-    when (uiState.sheet) {
+    when (val sheet = uiState.sheet) {
+        is PlansSheet.Plan -> PlanSheet(
+            friend = sheet.overlap.friend,
+            start = sheet.overlap.startDate,
+            end = sheet.overlap.endDate,
+            onDismiss = { plansViewModel.showSheet(null) },
+            onPlanned = plansViewModel::onSheetDone
+        )
+
         PlansSheet.Dates -> HomeDatesSheet(
             existing = uiState.home,
             onDismiss = { plansViewModel.showSheet(null) },

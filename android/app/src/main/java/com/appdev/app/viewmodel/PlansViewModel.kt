@@ -19,6 +19,7 @@ import javax.inject.Inject
 
 sealed class PlansSheet {
     data object Dates : PlansSheet()
+    data class Plan(val overlap: OverlapEntry) : PlansSheet()
 }
 
 data class PlansUiState(
