@@ -17,6 +17,7 @@ import com.appdev.app.ui.components.BottomNav
 import com.appdev.app.ui.components.EmptyStateView
 import com.appdev.app.ui.components.OrbitBackground
 import com.appdev.app.ui.screens.FriendPageScreen
+import com.appdev.app.ui.screens.FriendsScreen
 import com.appdev.app.ui.screens.ProfileScreen
 import com.appdev.app.ui.screens.SystemScreen
 
@@ -49,7 +50,9 @@ fun AppNavigation() {
                 )
             }
             composable<Screen.Plans> { EmptyStateView(message = "plans") }
-            composable<Screen.Friends> { EmptyStateView(message = "friends") }
+            composable<Screen.Friends> {
+                FriendsScreen(onFriendClick = { navController.navigate(Screen.FriendPage(it)) })
+            }
             composable<Screen.Groups> { EmptyStateView(message = "groups") }
             composable<Screen.Profile> { ProfileScreen() }
             composable<Screen.FriendPage> {
