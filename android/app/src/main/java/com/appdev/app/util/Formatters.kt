@@ -2,6 +2,7 @@ package com.appdev.app.util
 
 import androidx.compose.ui.graphics.Color
 import com.appdev.app.BuildConfig
+import com.appdev.app.data.model.FeedEntry
 import com.appdev.app.ui.theme.LayerListening
 import com.appdev.app.ui.theme.LayerPlaying
 import com.appdev.app.ui.theme.LayerReading
@@ -46,6 +47,14 @@ fun timeAgo(epochSeconds: Long): String {
 fun localTime(timezone: String?): String? {
     val zone = timezone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: return null
     return ZonedDateTime.now(zone).format(timeFormatter)
+}
+
+fun FeedEntry.describe(): String {
+    return when (kind) {
+        "send" -> if (send?.locked == true) "sent a capsule with a note inside" else "sent you ${send?.item?.title}"
+        "reply" -> "replied to your ${item?.item?.title}: ${reply?.text}"
+        else -> "added ${item?.item?.title} to their atmosphere"
+    }
 }
 
 fun firstName(name: String): String = name.substringBefore(" ")

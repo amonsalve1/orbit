@@ -29,6 +29,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.appdev.app.data.model.CheckInMethod
+import com.appdev.app.data.model.FeedEntry
 import com.appdev.app.data.model.Friend
 import com.appdev.app.data.model.FriendRequest
 import com.appdev.app.data.model.FriendsResponse
@@ -38,6 +40,7 @@ import com.appdev.app.ui.components.FriendRow
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
+import com.appdev.app.ui.components.MoonBall
 import com.appdev.app.ui.components.OrbitTextField
 import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.ScreenTitle
@@ -50,7 +53,11 @@ import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.Sheet
 import com.appdev.app.ui.theme.Sizes
 import com.appdev.app.ui.theme.TextMuted
+import com.appdev.app.util.describe
 import com.appdev.app.util.firstName
+import com.appdev.app.util.layerColor
+import com.appdev.app.util.layerFor
+import com.appdev.app.util.timeAgo
 import com.appdev.app.viewmodel.FriendsUiState
 import com.appdev.app.viewmodel.FriendsViewModel
 
@@ -66,11 +73,12 @@ fun FriendsScreen(
         onQueryChange = friendsViewModel::setQuery,
         onRetry = friendsViewModel::load,
         onFriendClick = { onFriendClick(it.id) },
-        onMessage = {},
-        onCall = {},
+        onMessage = { friendsViewModel.quickLog(it, CheckInMethod.TEXT) },
+        onCall = { friendsViewModel.quickLog(it, CheckInMethod.CALL) },
         onAnswer = friendsViewModel::answer,
         onAdd = friendsViewModel::add,
-        onRemove = friendsViewModel::confirmRemove
+        onRemove = friendsViewModel::confirmRemove,
+        onOpenUser = onFriendClick
     )
 
     uiState.toRemove?.let { friend ->
@@ -104,7 +112,8 @@ private fun FriendsScreenContent(
     onCall: (Friend) -> Unit,
     onAnswer: (FriendRequest, Boolean) -> Unit,
     onAdd: (String) -> Unit,
-    onRemove: (Friend) -> Unit
+    onRemove: (Friend) -> Unit,
+    onOpenUser: (Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -157,6 +166,13 @@ private fun FriendsScreenContent(
                     }
                 }
 
+                if (uiState.feed.isNotEmpty()) {
+                    item { SectionLabel("new", modifier = Modifier.padding(top = Padding.medium)) }
+                    items(uiState.feed, key = { "${it.kind}-${it.timestamp}" }) { entry ->
+                        FeedCard(entry = entry, onClick = { entry.from?.let { onOpenUser(it.id) } })
+                    }
+                }
+
                 item { SectionLabel("all friends", modifier = Modifier.padding(top = Padding.medium)) }
                 if (uiState.all.isEmpty()) {
                     item {
@@ -180,6 +196,28 @@ private fun FriendsScreenContent(
 
             uiState.error != null -> ErrorStateView(message = uiState.error, onRetry = onRetry)
             else -> LoadingView()
+        }
+    }
+}
+
+@Composable
+private fun FeedCard(entry: FeedEntry, onClick: () -> Unit) {
+    val from = entry.from ?: return
+    val layer = layerFor(entry.item?.item?.kind ?: entry.send?.item?.kind.orEmpty())
+    GlassCard(modifier = Modifier.clickable(onClick = onClick)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Padding.medium)
+        ) {
+            Avatar(user = from, size = Sizes.avatar)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${firstName(from.name)}, ${timeAgo(entry.timestamp).removeSuffix(" ago")}",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(text = entry.describe(), style = MaterialTheme.typography.bodyMedium, color = TextMuted, maxLines = 2)
+            }
+            MoonBall(color = layerColor(layer), size = 26.dp)
         }
     }
 }
@@ -245,7 +283,8 @@ private fun FriendsScreenPreview() {
             onCall = {},
             onAnswer = { _, _ -> },
             onAdd = {},
-            onRemove = {}
+            onRemove = {},
+            onOpenUser = {}
         )
     }
 }
