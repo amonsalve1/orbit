@@ -5,22 +5,63 @@
 ```bash
 cd backend
 pip install -r requirements.txt
-python3 seed.py      # optional: demo users (password "orbit123")
 python3 app.py       # runs on http://localhost:8000
 ```
 
-Run the tests from the `backend` folder:
+Run the tests from the `backend` folder. They use their own in-memory database and never touch yours.
 
 ```bash
 python3 -m unittest discover tests -v
 ```
+
+## Database
+
+By default the app uses SQLite at `backend/instance/orbit.db`. If the `DATABASE_URL` environment variable is set, it uses that database instead.
+
+### Fresh local database
+
+- **Empty database:** run `python3 app.py`. On startup, `db.create_all()` creates any tables that don't exist yet.
+- **Demo data:** run `python3 seed.py`. ⚠️ **This deletes every table and all data first**, so only run it on a database you don't need. All demo users have the password `orbit123`. Log in as `sam` to see:
+  - **Orbit:** dani (2 days ago), ava (new friend, no interactions), theo and sofia are `on_track`. maya (11 days) and kenji (25 days, 30-day goal) are `due_soon`. jordan (21 days) and priya (35 days) are `drifting`.
+  - **Upcoming plans:** dinner with dani in 5 days, and movie night with maya with no date. A past coffee with priya is hidden from the dashboard.
+  - **Overlaps:** with dani and jordan. zach also overlaps but is left out, because his request is still pending.
+  - **Pending requests:** one, from zach.
+
+  All dates are relative to the day you run the seed.
+
+### Updating an existing database (keeps your data)
+
+The orbit and check-in features changed the schema:
+
+| Change | Applied automatically? |
+|---|---|
+| New table `interactions` | ✅ Yes. `db.create_all()` creates missing tables the next time the app starts. |
+| New column `friendships.check_in_days` (`INTEGER`, can be empty) | ❌ No. `db.create_all()` never changes tables that already exist. |
+
+If your database was created before these features, the app fails with `no such column: friendships.check_in_days` until you add the column:
+
+1. Stop the server and back up the database:
+   ```bash
+   cp instance/orbit.db instance/orbit.db.backup
+   ```
+2. Add the column. This only adds an empty column and changes no existing rows.
+   ```bash
+   # SQLite (the default)
+   sqlite3 instance/orbit.db "ALTER TABLE friendships ADD COLUMN check_in_days INTEGER;"
+   # Postgres (if you use DATABASE_URL)
+   psql "$DATABASE_URL" -c "ALTER TABLE friendships ADD COLUMN check_in_days INTEGER;"
+   ```
+3. Start the app again. The `interactions` table is created automatically.
+
+Existing friendships start with an empty `check_in_days`, which means the default 14-day goal. Don't run `seed.py` to "fix" an existing database, because it deletes everything.
 
 ## API specification
 
 ### Conventions
 
 - **Auth:** every endpoint below needs `Authorization: Bearer <session_token>`. You get the token from `POST /api/login/` or `POST /api/register/`. A missing or expired token returns `401`.
-- **Bodies:** request and response bodies are JSON.
+- **Bodies:** request and response bodies are JSON. A POST or PATCH body must be a JSON object (`{...}`). An empty or malformed body, or one that's a list, string or number, returns `400`.
+- **IDs** in request bodies (`catalog_id`, `friend_id`) must be positive whole numbers. `true`, `"1"` and `1.0` are rejected with `400`.
 - **Dates:** ISO 8601 `YYYY-MM-DD` strings, for example `"2026-12-20"`.
 - **Errors:** every error looks like `{"error": "<message>"}`.
 
@@ -64,7 +105,7 @@ A shelf item links you to a row in the shared catalog. Find catalog items with `
 ```
 
 Response `201`: the shelf item, in the same shape as above.
-Errors: `400` missing `catalog_id` or `shelf` · `404` catalog item not found · `409` already on your shelf.
+Errors: `400` missing or invalid `catalog_id`, or missing `shelf` · `404` catalog item not found · `409` already on your shelf.
 
 #### Move a shelf item
 `PATCH /api/shelf/<item_id>/`
@@ -113,7 +154,7 @@ A plan is shared between you and one accepted friend. Either person can view, ed
 ```
 
 Response `201`: the plan.
-Errors: `400` missing `friend_id` or `title`, or an invalid `date` · `403` not accepted friends · `404` user not found.
+Errors: `400` missing or invalid `friend_id`, missing `title`, or an invalid `date` · `403` not accepted friends · `404` user not found.
 
 #### Update a plan
 `PATCH /api/plans/<plan_id>/`. Send only the fields you want to change. `"date": null` clears the date.
@@ -257,7 +298,7 @@ Response `200`:
 { "id": 4, "sender": { "id": 1, "name": "sam rivera", "username": "sam" }, "receiver": { "id": 3, "name": "maya chen", "username": "maya" }, "accepted": true, "timestamp": 1764000000, "check_in_days": 7 }
 ```
 
-Errors: `400` not a positive whole number · `403` not your friendship, or not accepted yet · `404` not found.
+Errors: `400` not a whole number from 1 to 365 · `403` not your friendship, or not accepted yet · `404` not found.
 
 ---
 
@@ -328,6 +369,8 @@ Errors: `403` someone else logged it · `404` not found.
 ---
 
 ### Example Postman flow
+
+This uses the demo users from `seed.py`, so run it against a database you don't need first (see [Database](#database)). Book search uses Open Library and needs no API key.
 
 1. `POST http://localhost:8000/api/login/` with body `{"username": "sam", "password": "orbit123"}`. Copy `session_token` from the response.
 2. In Postman's **Authorization** tab, choose **Bearer Token** and paste the token.
