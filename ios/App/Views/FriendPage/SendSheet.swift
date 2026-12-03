@@ -19,9 +19,7 @@ struct SendSheet: View {
 
     // MARK: - Constants
 
-    private let searchPrompt = "search"
     private let notePrompt = "why they'd like it"
-    private let noResultsMessage = "nothing came up"
     private let sendTitle = "send"
     private let cancelTitle = "cancel"
 
@@ -62,47 +60,8 @@ struct SendSheet: View {
     }
 
     private var searchList: some View {
-        List {
-            kindPicker
-            results
-        }
-        .searchable(
-            text: $viewModel.query,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: searchPrompt
-        )
-        .task(id: viewModel.searchKey) {
-            await viewModel.search()
-        }
-    }
-
-    private var kindPicker: some View {
-        Picker("", selection: $viewModel.kind) {
-            ForEach(CatalogKind.allCases, id: \.self) { kind in
-                Image(systemName: kind.symbol)
-                    .tag(kind)
-            }
-        }
-        .pickerStyle(.segmented)
-        .listRowBackground(Color.clear)
-    }
-
-    @ViewBuilder
-    private var results: some View {
-        if let message = viewModel.searchMessage {
-            messageRow(message)
-        } else if let results = viewModel.results {
-            if results.isEmpty {
-                messageRow(noResultsMessage)
-            } else {
-                ForEach(results) { item in
-                    Button {
-                        viewModel.selectedItem = item
-                    } label: {
-                        itemRow(item)
-                    }
-                }
-            }
+        CatalogSearchList { item in
+            viewModel.selectedItem = item
         }
     }
 
@@ -134,7 +93,7 @@ struct SendSheet: View {
                 Button {
                     viewModel.selectedItem = nil
                 } label: {
-                    itemRow(item)
+                    CatalogItemRow(item: item)
                 }
             }
 
@@ -149,26 +108,6 @@ struct SendSheet: View {
                     .foregroundStyle(Constants.Colors.error)
             }
         }
-    }
-
-    private func itemRow(_ item: CatalogItem) -> some View {
-        VStack(alignment: .leading) {
-            Text(item.title)
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textPrimary)
-
-            if let subtitle = item.subtitle {
-                Text(subtitle)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.textSecondary)
-            }
-        }
-    }
-
-    private func messageRow(_ message: String) -> some View {
-        Text(message)
-            .font(Constants.Fonts.body)
-            .foregroundStyle(Constants.Colors.textSecondary)
     }
 
 }
