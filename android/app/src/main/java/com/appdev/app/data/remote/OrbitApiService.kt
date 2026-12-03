@@ -8,9 +8,16 @@ import com.appdev.app.data.model.FriendPage
 import com.appdev.app.data.model.FriendRequestBody
 import com.appdev.app.data.model.Friendship
 import com.appdev.app.data.model.FriendsResponse
+import com.appdev.app.data.model.HomeDate
+import com.appdev.app.data.model.HomeDateBody
+import com.appdev.app.data.model.HomeDatesResponse
 import com.appdev.app.data.model.LoginBody
 import com.appdev.app.data.model.MoodBody
 import com.appdev.app.data.model.OrbitResponse
+import com.appdev.app.data.model.OverlapsResponse
+import com.appdev.app.data.model.Plan
+import com.appdev.app.data.model.PlanBody
+import com.appdev.app.data.model.PlansResponse
 import com.appdev.app.data.model.Question
 import com.appdev.app.data.model.RegisterBody
 import com.appdev.app.data.model.Reply
@@ -29,6 +36,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Path
@@ -114,4 +122,28 @@ interface OrbitApiService {
         @Path("id") sendId: Int,
         @Body body: VerdictBody
     ): Send
+
+    @GET("api/home-dates/")
+    suspend fun getHomeDates(): HomeDatesResponse
+
+    @POST("api/home-dates/")
+    suspend fun addHomeDates(@Body body: HomeDateBody): HomeDate
+
+    @PATCH("api/home-dates/{id}/")
+    suspend fun updateHomeDates(
+        @Path("id") id: Int,
+        @Body body: HomeDateBody
+    ): HomeDate
+
+    @GET("api/overlaps/")
+    suspend fun getOverlaps(): OverlapsResponse
+
+    @GET("api/plans/")
+    suspend fun getPlans(): PlansResponse
+
+    @POST("api/plans/")
+    suspend fun createPlan(@Body body: PlanBody): Plan
+
+    @DELETE("api/plans/{id}/")
+    suspend fun cancelPlan(@Path("id") id: Int): Plan
 }
