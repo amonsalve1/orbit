@@ -17,8 +17,13 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
+sealed class PlansSheet {
+    data object Dates : PlansSheet()
+}
+
 data class PlansUiState(
     val homeDates: List<HomeDate>? = null,
+    val sheet: PlansSheet? = null,
     val overlaps: List<OverlapEntry> = emptyList(),
     val plans: List<Plan> = emptyList(),
     val error: String? = null
@@ -64,6 +69,15 @@ class PlansViewModel @Inject constructor(
             overlaps.await().onSuccess { list -> _uiState.update { it.copy(overlaps = list) } }
             plans.await().onSuccess { list -> _uiState.update { it.copy(plans = list) } }
         }
+    }
+
+    fun showSheet(sheet: PlansSheet?) {
+        _uiState.update { it.copy(sheet = sheet) }
+    }
+
+    fun onSheetDone() {
+        showSheet(null)
+        load()
     }
 
     fun cancel(plan: Plan) {

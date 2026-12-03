@@ -31,6 +31,7 @@ import com.appdev.app.ui.components.Avatar
 import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.HomeArc
+import com.appdev.app.ui.components.HomeDatesSheet
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.PrimaryButton
 import com.appdev.app.ui.components.ScreenTitle
@@ -44,6 +45,7 @@ import com.appdev.app.ui.theme.Sizes
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.firstName
 import com.appdev.app.util.shortDate
+import com.appdev.app.viewmodel.PlansSheet
 import com.appdev.app.viewmodel.PlansUiState
 import com.appdev.app.viewmodel.PlansViewModel
 
@@ -56,10 +58,20 @@ fun PlansScreen(
     PlansScreenContent(
         uiState = uiState,
         onRetry = plansViewModel::load,
-        onEditDates = {},
+        onEditDates = { plansViewModel.showSheet(PlansSheet.Dates) },
         onPlan = {},
         onCancel = plansViewModel::cancel
     )
+
+    when (uiState.sheet) {
+        PlansSheet.Dates -> HomeDatesSheet(
+            existing = uiState.home,
+            onDismiss = { plansViewModel.showSheet(null) },
+            onSaved = plansViewModel::onSheetDone
+        )
+
+        null -> Unit
+    }
 }
 
 @Composable
