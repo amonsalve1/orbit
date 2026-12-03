@@ -194,6 +194,139 @@ How it's calculated: for each pair of ranges, `start = max(my_start, their_start
 
 ---
 
+### Orbit (drifting friends)
+
+Each accepted friend gets a "how long since we really connected" score. The app uses it to place friends closer or farther away.
+
+**What counts as connecting:**
+- A manually logged interaction (see below).
+- A friend giving a verdict on something one of you sent.
+- A pair question that **both** of you have answered.
+
+Creating or editing plans, pulses and being online don't count. This is separate from the friends list's `signal_days`, which still counts any activity.
+
+**How it's calculated** (whole days):
+- `days_since = (now - last_connected) // 1 day`
+- `overdue_by = max(0, days_since - check_in_days)`
+- `drift_score = days_since / check_in_days`, rounded to 2 decimals
+
+**Status** (default goal is 14 days):
+
+| Status | When |
+|---|---|
+| `on_track` | Less than 75% of the goal has passed |
+| `due_soon` | 75% to 100% of the goal has passed |
+| `drifting` | More than the goal has passed |
+
+If you've never connected, `has_interacted` is `false` and `last_connected` is when the friend request was sent. Timestamps are returned in UTC.
+
+#### Get my orbit
+`GET /api/orbit/`. Accepted friends only, sorted by `drift_score` with the most drifted first.
+
+```json
+{
+  "friends": [
+    {
+      "friendship_id": 4,
+      "friend_id": 3,
+      "name": "maya chen",
+      "username": "maya",
+      "mood": "good",
+      "last_connected": "2026-11-26T12:00:00+00:00",
+      "has_interacted": true,
+      "days_since": 7,
+      "check_in_days": 14,
+      "overdue_by": 0,
+      "drift_score": 0.5,
+      "status": "on_track"
+    }
+  ]
+}
+```
+
+#### Set the check-in goal
+`PATCH /api/friendships/<friendship_id>/`. The goal is shared, so either friend can change it for both. Use `friendship_id` from `/api/orbit/`.
+
+```json
+{ "check_in_days": 7 }
+```
+
+Response `200`:
+
+```json
+{ "id": 4, "sender": { "id": 1, "name": "sam rivera", "username": "sam" }, "receiver": { "id": 3, "name": "maya chen", "username": "maya" }, "accepted": true, "timestamp": 1764000000, "check_in_days": 7 }
+```
+
+Errors: `400` not a positive whole number · `403` not your friendship, or not accepted yet · `404` not found.
+
+---
+
+### Interactions (manual check-ins)
+
+Log things that happened outside the app. `type` must be `call`, `text`, `facetime`, `visit` or `other`.
+
+#### Log an interaction
+`POST /api/friendships/<friendship_id>/interactions/`. `note` is optional.
+
+`occurred_at` is an optional ISO 8601 date and time. Leave it out to use "now". A time with no timezone is read as UTC, so send an offset like `-05:00` for local time. Times in the future are rejected.
+
+```json
+{ "type": "call", "note": "Caught up about finals", "occurred_at": "2026-12-03T10:00:00-05:00" }
+```
+
+Response `201`:
+
+```json
+{
+  "id": 12,
+  "friendship_id": 4,
+  "logger": { "id": 1, "name": "sam rivera", "username": "sam" },
+  "type": "call",
+  "note": "Caught up about finals",
+  "occurred_at": "2026-12-03T15:00:00+00:00"
+}
+```
+
+Errors: `400` invalid `type`, `note` or `occurred_at`, or a time in the future · `403` not your friendship, or not accepted yet · `404` friendship not found.
+
+#### Get interaction history
+`GET /api/friendships/<friendship_id>/interactions/`. Both friends' logs, newest first. Shape: `{"interactions": [ ... ]}`.
+
+Errors: `403` not your friendship, or not accepted yet · `404` not found.
+
+#### Delete an interaction
+`DELETE /api/interactions/<interaction_id>/`. Only the person who logged it can delete it. The friend's orbit numbers update right away.
+
+Response `200`: the deleted interaction.
+Errors: `403` someone else logged it · `404` not found.
+
+---
+
+### Dashboard
+
+#### Get the home screen
+`GET /api/dashboard/`. Everything the home screen needs in one request. Each list is empty (`[]`) when there's nothing to show.
+
+| Key | Contents | Same as |
+|---|---|---|
+| `orbit` | Every accepted friend with drift info | `GET /api/orbit/` → `friends` |
+| `drifting` | Only friends whose status is `drifting`, most drifted first | |
+| `overlaps` | Upcoming home-date overlaps | `GET /api/overlaps/` → `overlaps` |
+| `upcoming_plans` | Plans dated today or later, soonest first, then plans with no date | `GET /api/plans/` minus past plans |
+| `pending_requests` | Friend requests sent to you | `GET /api/friends/` → `requests` |
+
+```json
+{
+  "orbit": [ { "friendship_id": 4, "friend_id": 3, "name": "maya chen", "status": "drifting", "...": "..." } ],
+  "drifting": [ { "friendship_id": 4, "friend_id": 3, "name": "maya chen", "status": "drifting", "...": "..." } ],
+  "overlaps": [ { "friend": { "id": 2, "name": "dani okafor", "username": "dani" }, "start_date": "2026-12-20", "end_date": "2026-12-28", "days": 9 } ],
+  "upcoming_plans": [ { "id": 1, "creator": { "...": "..." }, "friend": { "...": "..." }, "title": "coffee", "date": "2026-12-21" } ],
+  "pending_requests": [ { "id": 10, "sender": { "id": 10, "name": "zach lam", "username": "zach" } } ]
+}
+```
+
+---
+
 ### Example Postman flow
 
 1. `POST http://localhost:8000/api/login/` with body `{"username": "sam", "password": "orbit123"}`. Copy `session_token` from the response.
@@ -202,3 +335,5 @@ How it's calculated: for each pair of ranges, `start = max(my_start, their_start
 4. `POST /api/shelf/` with `{"catalog_id": <id>, "shelf": "now"}`.
 5. `POST /api/plans/` with `{"friend_id": 2, "title": "coffee", "date": "2026-12-21"}`.
 6. `POST /api/home-dates/` with `{"start_date": "2026-12-18", "end_date": "2027-01-05"}`. Log in as `dani` (also password `orbit123`) and add an overlapping range, then call `GET /api/overlaps/` as either user.
+7. `GET /api/orbit/` and copy a `friendship_id`. Then `POST /api/friendships/<friendship_id>/interactions/` with `{"type": "call", "occurred_at": "2026-11-10T18:00:00"}` and check `GET /api/orbit/` again.
+8. `GET /api/dashboard/` to see everything at once.
