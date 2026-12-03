@@ -15,22 +15,134 @@ struct YouView: View {
 
     // MARK: - Constants
 
+    private let title = "you"
     private let logOutTitle = "log out"
+    private let removeTitle = "remove"
+    private let sentTitle = "sent to you"
+    private let shelfTitle = "your shelf"
+    private let emptyShelfMessage = "nothing on your shelf yet"
 
     // MARK: - UI
 
     var body: some View {
-        EmptyStateView(symbol: "person.crop.circle", message: viewModel.user?.name ?? "")
-            .navigationTitle("you")
+        content
+            .navigationTitle(title)
             .toolbar {
                 logOutButton
             }
+            .task {
+                await viewModel.fetch()
+            }
+            .sheet(item: $viewModel.sheet) { sheet in
+                sheetContent(sheet)
+            }
+            .alert(viewModel.alertMessage ?? "", isPresented: $viewModel.isShowingAlert) {}
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let me = viewModel.me {
+            meList(me)
+        } else if let errorMessage = viewModel.errorMessage {
+            ErrorStateView(message: errorMessage) {
+                Task { await viewModel.fetch() }
+            }
+        } else {
+            LoadingView()
+        }
     }
 
     private var logOutButton: some View {
         Button(logOutTitle, action: viewModel.logOut)
             .font(Constants.Fonts.body)
             .tint(Constants.Colors.accent)
+    }
+
+    // MARK: - Supporting
+
+    private func meList(_ me: MeResponse) -> some View {
+        List {
+            header(me.user)
+            sends(me.sends)
+            shelf(me.shelf)
+        }
+        .refreshable {
+            await viewModel.fetch()
+        }
+    }
+
+    private func header(_ user: User) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing) {
+                Text(user.name)
+                    .font(Constants.Fonts.title)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+
+                Text(viewModel.detailText)
+                    .font(Constants.Fonts.caption)
+                    .foregroundStyle(Constants.Colors.textSecondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sends(_ sends: [Send]) -> some View {
+        if !sends.isEmpty {
+            Section(sentTitle) {
+                ForEach(sends) { send in
+                    SendRow(send: send) {
+                        viewModel.sheet = .verdict(send)
+                    }
+                    .listRowInsets(EdgeInsets())
+                }
+            }
+        }
+    }
+
+    private func shelf(_ shelf: [ShelfItem]) -> some View {
+        Section(shelfTitle) {
+            if shelf.isEmpty {
+                Text(emptyShelfMessage)
+                    .font(Constants.Fonts.body)
+                    .foregroundStyle(Constants.Colors.textSecondary)
+            }
+
+            ForEach(shelf) { shelfItem in
+                shelfRow(shelfItem)
+            }
+        }
+    }
+
+    private func shelfRow(_ shelfItem: ShelfItem) -> some View {
+        HStack(spacing: Constants.Padding.stackSpacing) {
+            Image(systemName: shelfItem.item.kind.symbol)
+                .foregroundStyle(Constants.Colors.textSecondary)
+                .frame(width: Constants.Sizes.kindIcon)
+
+            CatalogItemRow(item: shelfItem.item)
+
+            Spacer()
+
+            Text(shelfItem.shelf)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.textSecondary)
+        }
+        .swipeActions {
+            Button(removeTitle, role: .destructive) {
+                Task { await viewModel.remove(shelfItem) }
+            }
+            .tint(Constants.Colors.error)
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .verdict(let send):
+            VerdictSheet(send: send) {
+                Task { await viewModel.fetch() }
+            }
+        }
     }
 
 }

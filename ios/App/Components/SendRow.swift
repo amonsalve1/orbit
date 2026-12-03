@@ -25,6 +25,7 @@ struct SendRow: View {
         HStack(alignment: .top, spacing: Constants.Padding.stackSpacing) {
             Image(systemName: send.item.kind.symbol)
                 .foregroundStyle(Constants.Colors.textSecondary)
+                .frame(width: Constants.Sizes.kindIcon)
 
             details
 

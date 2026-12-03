@@ -61,6 +61,7 @@ enum Constants {
 
     enum Sizes {
 
+        static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
         static let newDot: CGFloat = 10
         static let overlapBar: CGFloat = 6

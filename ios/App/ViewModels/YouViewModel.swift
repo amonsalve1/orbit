@@ -15,24 +15,78 @@ extension YouView {
 
         // MARK: - Properties
 
+        var me: MeResponse?
+        var errorMessage: String?
+        var alertMessage: String?
+        var sheet: Sheet?
+
+        private let api: APIService
         private let sessionStore: SessionStore
 
         // MARK: - Init
 
-        init(sessionStore: SessionStore = .shared) {
+        init(api: APIService = API.service, sessionStore: SessionStore = .shared) {
+            self.api = api
             self.sessionStore = sessionStore
         }
 
         // MARK: - Computed Properties
 
-        var user: User? {
-            sessionStore.session?.user
+        var detailText: String {
+            [me?.user.college, me?.user.city]
+                .compactMap { $0 }
+                .joined(separator: " · ")
+        }
+
+        var isShowingAlert: Bool {
+            get { alertMessage != nil }
+            set { if !newValue { alertMessage = nil } }
+        }
+
+        // MARK: - Requests
+
+        func fetch() async {
+            if me == nil {
+                errorMessage = nil
+            }
+
+            do {
+                me = try await api.fetchMe()
+            } catch where !error.isCancellation {
+                if me == nil {
+                    errorMessage = error.localizedDescription
+                } else {
+                    alertMessage = error.localizedDescription
+                }
+            } catch {}
+        }
+
+        func remove(_ shelfItem: ShelfItem) async {
+            do {
+                _ = try await api.removeShelfItem(id: shelfItem.id)
+                await fetch()
+            } catch {
+                alertMessage = error.localizedDescription
+            }
         }
 
         // MARK: - Helpers
 
         func logOut() {
             sessionStore.logOut()
+        }
+
+    }
+
+    enum Sheet: Identifiable {
+
+        case verdict(Send)
+
+        var id: String {
+            switch self {
+            case .verdict(let send):
+                "verdict-\(send.id)"
+            }
         }
 
     }
