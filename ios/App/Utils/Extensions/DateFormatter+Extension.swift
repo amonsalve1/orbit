@@ -40,4 +40,10 @@ extension DateFormatter {
         return formatter
     }()
 
+    static let chipDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE d"
+        return formatter
+    }()
+
 }

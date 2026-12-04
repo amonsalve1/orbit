@@ -14,6 +14,10 @@ extension String {
         return DateFormatter.shortDate.string(from: date).lowercased()
     }
 
+    var firstName: String {
+        split(separator: " ").first.map(String.init) ?? self
+    }
+
     var initials: String {
         split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
     }

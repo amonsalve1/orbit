@@ -26,6 +26,8 @@ enum Constants {
         static let navBar = Color(hex: 0x25222C)
         static let planetDark = Color(hex: 0x15131B)
         static let planetLight = Color(hex: 0x4A4553)
+        static let sheet = Color(hex: 0x2E2A35)
+        static let sheetFieldStroke = Color(hex: 0xEBE6F1, opacity: 0.34)
         static let secondaryBackground = Color(hex: 0x28252F)
         static let textMuted = Color(hex: 0x656565)
         static let textOnHighlight = Color(hex: 0x0E0E0E)
@@ -90,6 +92,7 @@ enum Constants {
         static let screenHorizontal: CGFloat = 16
         static let screenTop: CGFloat = 48
         static let section: CGFloat = 24
+        static let sheetSection: CGFloat = 24
         static let stackSpacing: CGFloat = 12
         static let tabBarHorizontal: CGFloat = 6
 
@@ -111,6 +114,8 @@ enum Constants {
         static let countdownPlanet: CGFloat = 20
         static let countdownRing: CGFloat = 28
         static let editButtonCenter: CGFloat = 52
+        static let grabberHeight: CGFloat = 4
+        static let grabberWidth: CGFloat = 40
         static let friendGlowInner: CGFloat = 178
         static let friendGlowOuter: CGFloat = 241
         static let friendPhoto: CGFloat = 135.5
@@ -163,6 +168,8 @@ enum Constants {
         static let banner: CGFloat = 20
         static let field: CGFloat = 16
         static let pill: CGFloat = 200
+        static let sheet: CGFloat = 26
+        static let sheetField: CGFloat = 18
         static let tile: CGFloat = 13
         static let tileDuration: CGFloat = 7
 
