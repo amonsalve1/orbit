@@ -107,6 +107,8 @@ enum Constants {
         static let bannerIcon: CGFloat = 40
         static let chartHeader: CGFloat = 32
         static let capsuleAvatar: CGFloat = 20
+        static let capsuleTile: CGFloat = 101
+        static let capsuleTileButton: CGFloat = 153
         static let chipIconHeight: CGFloat = 12
         static let chipIconWidth: CGFloat = 22.5
         static let circleButton: CGFloat = 26

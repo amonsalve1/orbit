@@ -16,6 +16,7 @@ extension SendSheet {
         // MARK: - Properties
 
         var selectedItem: CatalogItem?
+        var isPicking = false
         var note = ""
         var errorMessage: String?
         var isSubmitting = false

@@ -19,9 +19,7 @@ struct SendSheet: View {
 
     // MARK: - Constants
 
-    private let notePrompt = "why they'd like it"
-    private let sendTitle = "send"
-    private let cancelTitle = "cancel"
+    private let notePrompt = "send a note with your capsule"
 
     // MARK: - Init
 
@@ -34,79 +32,56 @@ struct SendSheet: View {
     // MARK: - UI
 
     var body: some View {
-        NavigationStack {
-            content
-                .navigationTitle("send to \(name)")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        cancelButton
-                    }
+        OrbitSheet(spacing: Constants.Padding.stackSpacing) {
+            Text("SEND A CAPSULE TO \(name)")
+                .font(Constants.Fonts.body)
+                .foregroundStyle(Constants.Colors.textPrimary)
 
-                    ToolbarItem(placement: .confirmationAction) {
-                        sendButton
+            CapsuleTile(item: viewModel.selectedItem) {
+                viewModel.isPicking = true
+            }
+
+            SheetField(label: "", prompt: notePrompt, text: $viewModel.note)
+            errorText
+
+            Spacer(minLength: 0)
+
+            GlowButton(
+                title: "send capsule to \(name)",
+                isEnabled: viewModel.canSubmit,
+                isFilled: viewModel.canSubmit
+            ) {
+                Task {
+                    if await viewModel.submit() {
+                        onSend()
+                        dismiss()
                     }
                 }
+            }
         }
+        .sheet(isPresented: $viewModel.isPicking) {
+            picker
+        }
+    }
+
+    private var picker: some View {
+        NavigationStack {
+            CatalogSearchList { item in
+                viewModel.selectedItem = item
+                viewModel.isPicking = false
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .screenBackground()
+        }
+        .presentationBackground(Constants.Colors.sheet)
     }
 
     @ViewBuilder
-    private var content: some View {
-        if let item = viewModel.selectedItem {
-            noteForm(item)
-        } else {
-            searchList
-        }
-    }
-
-    private var searchList: some View {
-        CatalogSearchList { item in
-            viewModel.selectedItem = item
-        }
-    }
-
-    private var cancelButton: some View {
-        Button(cancelTitle) {
-            dismiss()
-        }
-        .tint(Constants.Colors.accent)
-    }
-
-    private var sendButton: some View {
-        Button(sendTitle) {
-            Task {
-                if await viewModel.submit() {
-                    onSend()
-                    dismiss()
-                }
-            }
-        }
-        .tint(Constants.Colors.accent)
-        .disabled(!viewModel.canSubmit)
-    }
-
-    // MARK: - Supporting
-
-    private func noteForm(_ item: CatalogItem) -> some View {
-        Form {
-            Section {
-                Button {
-                    viewModel.selectedItem = nil
-                } label: {
-                    CatalogItemRow(item: item)
-                }
-            }
-
-            Section {
-                TextField(notePrompt, text: $viewModel.note, axis: .vertical)
-                    .font(Constants.Fonts.body)
-            }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.error)
-            }
+    private var errorText: some View {
+        if let errorMessage = viewModel.errorMessage {
+            Text(errorMessage)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.error)
         }
     }
 

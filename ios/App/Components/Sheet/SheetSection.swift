@@ -25,9 +25,11 @@ struct SheetSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
-            Text(label.uppercased())
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textSecondary)
+            if !label.isEmpty {
+                Text(label.uppercased())
+                    .font(Constants.Fonts.body)
+                    .foregroundStyle(Constants.Colors.textSecondary)
+            }
 
             content
         }

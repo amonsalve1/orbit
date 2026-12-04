@@ -22,17 +22,21 @@ struct SheetField: View {
 
     var body: some View {
         SheetSection(label: label) {
-            TextField(prompt, text: $text, axis: isMultiline ? .vertical : .horizontal)
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textPrimary)
-                .lineLimit(isMultiline ? 3...6 : 1...1)
-                .padding(Constants.Padding.screenHorizontal)
-                .background(Constants.Colors.field, in: RoundedRectangle(cornerRadius: Constants.Radius.sheetField))
-                .overlay {
-                    RoundedRectangle(cornerRadius: Constants.Radius.sheetField)
-                        .stroke(Constants.Colors.sheetFieldStroke)
-                }
+            input
         }
+    }
+
+    private var input: some View {
+        TextField(prompt, text: $text, axis: isMultiline ? .vertical : .horizontal)
+            .font(Constants.Fonts.body)
+            .foregroundStyle(Constants.Colors.textPrimary)
+            .lineLimit(isMultiline ? 3...6 : 1...1)
+            .padding(Constants.Padding.screenHorizontal)
+            .background(Constants.Colors.field, in: RoundedRectangle(cornerRadius: Constants.Radius.sheetField))
+            .overlay {
+                RoundedRectangle(cornerRadius: Constants.Radius.sheetField)
+                    .stroke(Constants.Colors.sheetFieldStroke)
+            }
     }
 
 }

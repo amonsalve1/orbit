@@ -11,18 +11,20 @@ struct OrbitSheet<Content: View>: View {
 
     // MARK: - Properties
 
+    let spacing: CGFloat
     let content: Content
 
     // MARK: - Init
 
-    init(@ViewBuilder content: () -> Content) {
+    init(spacing: CGFloat = Constants.Padding.sheetSection, @ViewBuilder content: () -> Content) {
+        self.spacing = spacing
         self.content = content()
     }
 
     // MARK: - UI
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Constants.Padding.sheetSection) {
+        VStack(alignment: .leading, spacing: spacing) {
             Capsule()
                 .fill(Constants.Colors.fieldStroke)
                 .frame(width: Constants.Sizes.grabberWidth, height: Constants.Sizes.grabberHeight)
