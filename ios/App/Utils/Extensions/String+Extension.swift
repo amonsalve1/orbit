@@ -14,4 +14,8 @@ extension String {
         return DateFormatter.shortDate.string(from: date).lowercased()
     }
 
+    var mediaURL: URL? {
+        URL(string: hasPrefix("http") ? self : Config.baseURL + self)
+    }
+
 }

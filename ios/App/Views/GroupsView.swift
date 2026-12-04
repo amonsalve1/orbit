@@ -20,6 +20,7 @@ struct GroupsView: View {
     private let noPromptMessage = "no prompt this week yet"
     private let answerTitle = "answer"
     private let answeredTitle = "you're in"
+    private let pastWeeksTitle = "past weeks"
 
     // MARK: - UI
 
@@ -69,6 +70,11 @@ struct GroupsView: View {
         List(groups) { group in
             Section(group.name) {
                 promptRow(group)
+
+                NavigationLink(pastWeeksTitle) {
+                    EpisodesView(group: group)
+                }
+                .font(Constants.Fonts.body)
             }
         }
         .refreshable {
@@ -92,6 +98,12 @@ struct GroupsView: View {
                     Spacer()
 
                     answerButton(prompt)
+                }
+
+                if viewModel.hasAnswered(prompt) {
+                    Text(viewModel.answeredText(for: prompt))
+                        .font(Constants.Fonts.caption)
+                        .foregroundStyle(Constants.Colors.textSecondary)
                 }
             }
         } else {

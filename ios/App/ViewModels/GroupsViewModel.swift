@@ -69,6 +69,10 @@ extension GroupsView {
             "\(prompts[group.id]?.answers.count ?? 0) of \(group.members.count) in"
         }
 
+        func answeredText(for prompt: Prompt) -> String {
+            "in: " + prompt.answers.map(\.user.username).joined(separator: ", ")
+        }
+
         func hasAnswered(_ prompt: Prompt) -> Bool {
             prompt.answers.contains { $0.user.id == sessionStore.session?.user.id }
         }
