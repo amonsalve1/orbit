@@ -36,7 +36,7 @@ struct EpisodesView: View {
                 await viewModel.fetch()
             }
             .onDisappear {
-                viewModel.stop()
+                viewModel.player.stop()
             }
     }
 
@@ -79,7 +79,7 @@ struct EpisodesView: View {
                     .font(Constants.Fonts.body)
                     .foregroundStyle(Constants.Colors.textPrimary)
 
-                if viewModel.playing == episode, let speakerText = viewModel.speakerText {
+                if viewModel.player.playing == episode, let speakerText = viewModel.player.speakerText {
                     Text(speakerText)
                         .font(Constants.Fonts.caption)
                         .foregroundStyle(Constants.Colors.accent)
@@ -89,9 +89,9 @@ struct EpisodesView: View {
             Spacer()
 
             Button {
-                viewModel.toggle(episode)
+                viewModel.player.toggle(episode)
             } label: {
-                Image(systemName: viewModel.playing == episode ? "stop.circle" : "play.circle")
+                Image(systemName: viewModel.player.playing == episode ? "stop.circle" : "play.circle")
                     .font(Constants.Fonts.headline)
             }
             .tint(Constants.Colors.accent)
