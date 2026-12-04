@@ -78,6 +78,12 @@ class SystemViewModel @Inject constructor(
         }
     }
 
+    fun refreshIncoming() {
+        viewModelScope.launch {
+            feedRepository.getFeed().onSuccess { entries -> _uiState.update { it.copy(incoming = entries.size) } }
+        }
+    }
+
     fun clearToast() {
         _uiState.update { it.copy(toast = null) }
     }

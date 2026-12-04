@@ -1,25 +1,33 @@
 package com.appdev.app.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -35,7 +43,10 @@ import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.IconCircleButton
 import com.appdev.app.ui.components.LoadingView
 import com.appdev.app.ui.components.MoonBall
+import com.appdev.app.ui.components.OrbitTextField
 import com.appdev.app.ui.components.SectionLabel
+import com.appdev.app.ui.components.Toast
+import com.appdev.app.ui.theme.OnLight
 import com.appdev.app.ui.theme.Padding
 import com.appdev.app.ui.theme.Peach
 import com.appdev.app.ui.theme.Sizes
@@ -55,6 +66,8 @@ fun CatchUpScreen(
     val uiState by catchUpViewModel.uiState.collectAsStateWithLifecycle()
     val feed = uiState.feed
 
+    BackHandler { catchUpViewModel.markSeen(onClose) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -62,7 +75,12 @@ fun CatchUpScreen(
     ) {
         when {
             feed?.isEmpty() == true -> EmptyStateView(message = "you're all caught up")
-            feed != null -> Transmissions(feed = feed)
+            feed != null -> Transmissions(
+                feed = feed,
+                reply = uiState.reply,
+                onReplyChange = catchUpViewModel::setReply,
+                onSend = catchUpViewModel::sendReply
+            )
             uiState.error != null -> ErrorStateView(message = uiState.error.orEmpty(), onRetry = catchUpViewModel::load)
             else -> LoadingView()
         }
@@ -70,16 +88,29 @@ fun CatchUpScreen(
         IconCircleButton(
             icon = Icons.Outlined.Close,
             contentDescription = "close",
-            onClick = onClose,
+            onClick = { catchUpViewModel.markSeen(onClose) },
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(Padding.screen)
+        )
+
+        Toast(
+            message = uiState.toast,
+            onDone = catchUpViewModel::clearToast,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 72.dp)
         )
     }
 }
 
 @Composable
-private fun Transmissions(feed: List<FeedEntry>) {
+private fun Transmissions(
+    feed: List<FeedEntry>,
+    reply: String,
+    onReplyChange: (String) -> Unit,
+    onSend: (FeedEntry) -> Unit
+) {
     val pager = rememberPagerState { feed.size }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -91,6 +122,35 @@ private fun Transmissions(feed: List<FeedEntry>) {
 
         HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
             Transmission(entry = feed[page])
+        }
+
+        val current = feed[pager.currentPage]
+        if (current.kind == "item") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding()
+                    .padding(Padding.screen),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Padding.medium)
+            ) {
+                OrbitTextField(
+                    value = reply,
+                    onValueChange = onReplyChange,
+                    placeholder = "send to ${current.from?.name?.let(::firstName).orEmpty()}",
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(Sizes.pill)
+                        .clip(CircleShape)
+                        .background(TextMain)
+                        .clickable { onSend(current) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Outlined.ArrowUpward, contentDescription = "send", tint = OnLight)
+                }
+            }
         }
     }
 }
