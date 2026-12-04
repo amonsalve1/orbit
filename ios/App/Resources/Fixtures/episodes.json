@@ -1,0 +1,24 @@
+{
+  "episodes": [
+    {
+      "prompt_id": 11,
+      "text": "what are you thankful for this year",
+      "week_start": "2026-11-23",
+      "audio_url": null,
+      "clips": [
+        {
+          "user": { "id": 2, "name": "dani okafor", "username": "dani" },
+          "audio_url": "/uploads/thanks-dani.m4a",
+          "photo_url": null,
+          "timestamp": 1795700000
+        },
+        {
+          "user": { "id": 5, "name": "priya shah", "username": "priya" },
+          "audio_url": "/uploads/thanks-priya.m4a",
+          "photo_url": null,
+          "timestamp": 1795710000
+        }
+      ]
+    }
+  ]
+}

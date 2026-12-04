@@ -1,0 +1,8 @@
+{
+  "id": 3,
+  "name": "new group",
+  "timezone": "America/New_York",
+  "members": [
+    { "id": 1, "name": "ana monsalve", "username": "ana" }
+  ]
+}
