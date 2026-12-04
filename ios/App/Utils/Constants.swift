@@ -286,6 +286,7 @@ enum Constants {
         static let levels = Animation.linear(duration: 0.1)
         static let recordBlink = Animation.easeInOut(duration: 0.6)
         static let recordDim: Double = 0.25
+        static let shake: CGFloat = 6
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
