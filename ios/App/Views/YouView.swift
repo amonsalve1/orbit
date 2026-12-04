@@ -15,21 +15,17 @@ struct YouView: View {
 
     // MARK: - Constants
 
-    private let title = "profile"
+    private let addTitle = "+ ADD"
     private let logOutTitle = "log out"
     private let editTitle = "edit"
-    private let removeTitle = "remove"
-    private let sentTitle = "sent to you"
-    private let shelfTitle = "your shelf"
     private let emptyShelfMessage = "nothing on your shelf yet"
 
     // MARK: - UI
 
     var body: some View {
         content
-            .navigationTitle(title)
             .toolbar {
-                logOutButton
+                menu
             }
             .task {
                 await viewModel.fetch()
@@ -53,59 +49,73 @@ struct YouView: View {
         }
     }
 
-    private var logOutButton: some View {
-        Button(logOutTitle, action: viewModel.logOut)
-            .font(Constants.Fonts.body)
-            .tint(Constants.Colors.accent)
+    private var menu: some View {
+        Menu {
+            if let user = viewModel.me?.user {
+                Button(editTitle) {
+                    viewModel.sheet = .editProfile(user)
+                }
+            }
+
+            Button(logOutTitle, role: .destructive, action: viewModel.logOut)
+        } label: {
+            Image(systemName: "ellipsis")
+                .foregroundStyle(Constants.Colors.textPrimary)
+        }
     }
 
     // MARK: - Supporting
 
     private func meList(_ me: MeResponse) -> some View {
-        List {
-            header(me.user)
-            sends(me.sends)
-            shelf(me.shelf)
+        ScrollView {
+            VStack(spacing: Constants.Padding.stackSpacing) {
+                capsule
+                planet(me.user)
+                header(me.user)
+                moodPicker
+                atmosphereHeader
+                layers
+            }
+            .padding(.horizontal, Constants.Padding.screenHorizontal)
         }
         .refreshable {
             await viewModel.fetch()
         }
     }
 
-    private func header(_ user: User) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing) {
-                HStack {
-                    Text(user.name)
-                        .font(Constants.Fonts.title)
-                        .foregroundStyle(Constants.Colors.textPrimary)
-
-                    Spacer()
-
-                    Button(editTitle) {
-                        viewModel.sheet = .editProfile(user)
-                    }
-                    .font(Constants.Fonts.caption)
-                    .tint(Constants.Colors.accent)
-                    .buttonStyle(.borderless)
-                }
-
-                Text(viewModel.detailText)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.textSecondary)
-
-                moodPicker
+    @ViewBuilder
+    private var capsule: some View {
+        if let send = viewModel.capsuleSend {
+            CapsuleStack(send: send) {
+                viewModel.sheet = .verdict(send)
             }
+            .padding(.horizontal, -Constants.Padding.cardSpacing)
         }
     }
 
+    private func planet(_ user: User) -> some View {
+        ProfilePlanet(name: user.name, mood: viewModel.mood)
+            .frame(height: Constants.Sizes.friendGlowInner)
+    }
+
+    private func header(_ user: User) -> some View {
+        VStack(spacing: Constants.Padding.planetLabel) {
+            Text(user.name)
+                .font(Constants.Fonts.display)
+                .tracking(0.69)
+
+            Text(viewModel.detailText)
+                .font(Constants.Fonts.caption)
+        }
+        .foregroundStyle(Constants.Colors.textPrimary)
+    }
+
     private var moodPicker: some View {
-        HStack(spacing: Constants.Padding.cardSpacing) {
-            ForEach(Mood.allCases, id: \.self) { mood in
+        HStack(spacing: Constants.Padding.stackSpacing) {
+            ForEach(viewModel.moods, id: \.self) { mood in
                 moodButton(mood)
             }
         }
-        .padding(.top, Constants.Padding.cardSpacing)
     }
 
     private func moodButton(_ mood: Mood) -> some View {
@@ -117,86 +127,67 @@ struct YouView: View {
             HStack(spacing: Constants.Padding.planetLabel) {
                 Circle()
                     .fill(mood.color)
-                    .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
+                    .frame(width: Constants.Sizes.moodPillDot, height: Constants.Sizes.moodPillDot)
 
                 Text(mood.rawValue)
                     .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.textPrimary)
+                    .foregroundStyle(isSelected ? Constants.Colors.textOnHighlight : Constants.Colors.textPrimary)
             }
-            .padding(.horizontal, Constants.Padding.pillHorizontal)
-            .padding(.vertical, Constants.Padding.pillVertical)
-            .background(
-                isSelected ? Constants.Colors.secondaryBackground : Constants.Colors.background,
-                in: Capsule()
-            )
-        }
-        .buttonStyle(.borderless)
-    }
-
-    @ViewBuilder
-    private func sends(_ sends: [Send]) -> some View {
-        if !sends.isEmpty {
-            Section(sentTitle) {
-                ForEach(sends) { send in
-                    SendRow(send: send) {
-                        viewModel.sheet = .verdict(send)
-                    }
-                    .listRowInsets(EdgeInsets())
-                }
+            .padding(.horizontal, Constants.Padding.stackSpacing)
+            .padding(.vertical, Constants.Padding.planetLabel)
+            .background(isSelected ? Constants.Colors.highlight : .clear, in: Capsule())
+            .overlay {
+                Capsule()
+                    .stroke(isSelected ? Constants.Colors.highlight : Constants.Colors.fieldStroke)
             }
         }
+        .buttonStyle(.plain)
     }
 
-    private func shelf(_ shelf: [ShelfItem]) -> some View {
-        Section {
-            if shelf.isEmpty {
-                Text(emptyShelfMessage)
-                    .font(Constants.Fonts.body)
-                    .foregroundStyle(Constants.Colors.textSecondary)
-            }
-
-            ForEach(shelf) { shelfItem in
-                shelfRow(shelfItem)
-            }
-        } header: {
-            shelfHeader
-        }
-    }
-
-    private var shelfHeader: some View {
+    private var atmosphereHeader: some View {
         HStack {
-            Text(shelfTitle)
+            Text(viewModel.atmosphereTitle.uppercased())
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.textPrimary)
 
             Spacer()
 
             Button {
                 viewModel.sheet = .addItem
             } label: {
-                Image(systemName: "plus")
+                Text(addTitle)
+                    .font(Constants.Fonts.caption)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+                    .padding(.horizontal, Constants.Padding.pillHorizontal)
+                    .padding(.vertical, Constants.Stroke.card)
+                    .overlay {
+                        Capsule()
+                            .stroke(Constants.Colors.textMuted)
+                    }
             }
-            .tint(Constants.Colors.accent)
+            .buttonStyle(.plain)
         }
+        .padding(.top, Constants.Padding.section)
+        .padding(.horizontal, Constants.Padding.planetLabel)
     }
 
-    private func shelfRow(_ shelfItem: ShelfItem) -> some View {
-        HStack(spacing: Constants.Padding.stackSpacing) {
-            Image(systemName: shelfItem.item.kind.symbol)
+    @ViewBuilder
+    private var layers: some View {
+        if viewModel.layers.isEmpty {
+            Text(emptyShelfMessage)
+                .font(Constants.Fonts.body)
                 .foregroundStyle(Constants.Colors.textSecondary)
-                .frame(width: Constants.Sizes.kindIcon)
-
-            CatalogItemRow(item: shelfItem.item)
-
-            Spacer()
-
-            Text(shelfItem.shelf)
-                .font(Constants.Fonts.caption)
-                .foregroundStyle(Constants.Colors.textSecondary)
-        }
-        .swipeActions {
-            Button(removeTitle, role: .destructive) {
-                Task { await viewModel.remove(shelfItem) }
+                .padding(.top, Constants.Padding.section)
+        } else {
+            VStack(spacing: 0) {
+                ForEach(viewModel.layers, id: \.kind) { layer in
+                    AtmosphereLayer(kind: layer.kind, items: layer.items) { shelfItem in
+                        Task { await viewModel.remove(shelfItem) }
+                    }
+                }
             }
-            .tint(Constants.Colors.error)
+            .padding(.horizontal, -Constants.Padding.screenHorizontal)
+            .padding(.top, Constants.Padding.stackSpacing)
         }
     }
 

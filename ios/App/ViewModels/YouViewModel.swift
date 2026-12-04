@@ -16,6 +16,7 @@ extension YouView {
         // MARK: - Properties
 
         var me: MeResponse?
+        var friends: [Friend] = []
         var mood: Mood?
         var errorMessage: String?
         var alertMessage: String?
@@ -34,9 +35,30 @@ extension YouView {
         // MARK: - Computed Properties
 
         var detailText: String {
-            [me?.user.college, me?.user.city]
+            let fading = friends.filter { $0.ring == .outer }.count
+            return [me?.user.college, "\(friends.count) friends", fading > 0 ? "\(fading) fading" : nil]
                 .compactMap { $0 }
                 .joined(separator: " · ")
+        }
+
+        var capsuleSend: Send? {
+            me?.sends.first(where: \.locked)
+        }
+
+        var atmosphereTitle: String {
+            "your atmosphere · \(me?.shelf.count ?? 0) layers"
+        }
+
+        var layers: [(kind: CatalogKind, items: [ShelfItem])] {
+            let order: [CatalogKind] = [.music, .game, .show, .book]
+            return order.compactMap { kind in
+                let items = me?.shelf.filter { $0.item.kind == kind } ?? []
+                return items.isEmpty ? nil : (kind, items)
+            }
+        }
+
+        var moods: [Mood] {
+            [.good, .okay, .rough, .quiet]
         }
 
         var isShowingAlert: Bool {
@@ -52,9 +74,11 @@ extension YouView {
             }
 
             do {
+                async let fetchedFriends = try? api.fetchFriends().friends
                 let fetched = try await api.fetchMe()
                 me = fetched
                 mood = fetched.user.mood
+                friends = await fetchedFriends ?? []
             } catch where !error.isCancellation {
                 if me == nil {
                     errorMessage = error.localizedDescription

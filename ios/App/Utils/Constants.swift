@@ -15,6 +15,7 @@ enum Constants {
 
         static let accent = Color(hex: 0x9FE8C9)
         static let background = Color(hex: 0x15131B)
+        static let capsule = Color(hex: 0x1C1A23)
         static let card = Color(hex: 0x28252F)
         static let cardStroke = Color(hex: 0xEBE6F1, opacity: 0.49)
         static let error = Color(hex: 0xFF7A7A)
@@ -32,10 +33,14 @@ enum Constants {
         static let textSecondary = Color(hex: 0xADADAD)
 
         static let moodGood = Color(hex: 0x6E7DFF)
-        static let moodOkay = Color(hex: 0xA5A8F2)
+        static let moodOkay = Color(hex: 0xA3A9F2)
         static let moodQuiet = Color(hex: 0xB5689E)
         static let moodRough = Color(hex: 0x7A55C8)
         static let moodUnknown = Color(hex: 0x656565)
+        static let layerBook = Color(hex: 0xA3A9F2)
+        static let layerGame = Color(hex: 0xDDB476)
+        static let layerMusic = Color(hex: 0xD9A3B3)
+        static let layerShow = Color(hex: 0x86BFC2)
         static let ringLine = Color(hex: 0xE5E5E5, opacity: 0.3)
 
     }
@@ -49,6 +54,7 @@ enum Constants {
         static let headline = Font.system(size: 14, design: .monospaced)
         static let body = Font.system(size: 12, design: .monospaced)
         static let caption = Font.system(size: 10, design: .monospaced)
+        static let capsuleCaption = Font.system(size: 9, design: .monospaced)
         static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
         static let countdown = Font.system(size: 30, design: .monospaced)
@@ -73,6 +79,7 @@ enum Constants {
 
     enum Padding {
 
+        static let capsuleHorizontal: CGFloat = 40
         static let card: CGFloat = 12
         static let cardSpacing: CGFloat = 6
         static let pillHorizontal: CGFloat = 10
@@ -93,6 +100,7 @@ enum Constants {
         static let badge: CGFloat = 18
         static let bannerIcon: CGFloat = 40
         static let chartHeader: CGFloat = 32
+        static let capsuleAvatar: CGFloat = 20
         static let circleButton: CGFloat = 26
         static let countdownArc: CGFloat = 741
         static let countdownPlanet: CGFloat = 20
@@ -109,10 +117,12 @@ enum Constants {
         static let incomingDishInset: CGFloat = 19.5
         static let incomingOuter: CGFloat = 53.5
         static let incomingOuterInset: CGFloat = 5.9
+        static let layerArc: CGFloat = 1291
         static let liveDot: CGFloat = 8
         static let requestPlanet: CGFloat = 36
         static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
+        static let moodPillDot: CGFloat = 13
         static let moonCenter: CGFloat = 54
         static let moonGlint: CGFloat = 3
         static let moonHighlight: CGFloat = 61

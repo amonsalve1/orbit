@@ -5,7 +5,7 @@
 //  Created by Anatoli Monsalve on 11/30/26.
 //
 
-import Foundation
+import SwiftUI
 
 extension CatalogKind {
 
@@ -36,6 +36,43 @@ extension CatalogKind {
             "on repeat"
         case .show:
             "watching"
+        }
+    }
+
+    var layerTitle: String {
+        switch self {
+        case .book:
+            "READING"
+        case .game:
+            "PLAYING"
+        case .music:
+            "LISTENING"
+        case .show:
+            "WATCHING"
+        }
+    }
+
+    var layerColor: Color {
+        switch self {
+        case .book:
+            Constants.Colors.layerBook
+        case .game:
+            Constants.Colors.layerGame
+        case .music:
+            Constants.Colors.layerMusic
+        case .show:
+            Constants.Colors.layerShow
+        }
+    }
+
+    var layerArc: String {
+        switch self {
+        case .book, .show:
+            "layer-arc-show"
+        case .game:
+            "layer-arc-game"
+        case .music:
+            "layer-arc-music"
         }
     }
 

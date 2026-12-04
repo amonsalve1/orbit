@@ -82,19 +82,8 @@ struct FriendStage: View {
     }
 
     private var planet: some View {
-        ZStack {
-            GlassPlanet(
-                text: page.name.initials,
-                glow: page.mood?.color ?? Constants.Colors.moodUnknown,
-                size: Constants.Sizes.friendPhoto
-            )
-
-            Image("friend-ring")
-                .resizable()
-                .frame(width: Constants.Sizes.friendRing, height: Constants.Sizes.friendRing)
-                .rotationEffect(.degrees(-27.94))
-        }
-        .position(center)
+        ProfilePlanet(name: page.name, mood: page.mood)
+            .position(center)
     }
 
     private var dots: some View {
