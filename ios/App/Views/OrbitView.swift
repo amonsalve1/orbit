@@ -25,9 +25,6 @@ struct OrbitView: View {
         content
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                signalPill
-            }
             .overlay(alignment: .bottom) {
                 VStack(spacing: Constants.Padding.stackSpacing) {
                     pulseBanner
@@ -67,8 +64,13 @@ struct OrbitView: View {
 
     private var orbitMap: some View {
         ScrollView {
-            OrbitMapView(viewModel: viewModel)
-                .containerRelativeFrame([.horizontal, .vertical])
+            VStack(spacing: 0) {
+                signalBanner
+
+                OrbitMapView(viewModel: viewModel)
+                    .containerRelativeFrame(.horizontal)
+                    .aspectRatio(1, contentMode: .fit)
+            }
         }
         .refreshable {
             await viewModel.fetchFriends()
@@ -76,18 +78,15 @@ struct OrbitView: View {
     }
 
     @ViewBuilder
-    private var signalPill: some View {
-        if let signalText = viewModel.signalText {
+    private var signalBanner: some View {
+        if let friend = viewModel.signalFriend {
             Button {
-                viewModel.selectedFriend = viewModel.signalFriend
+                viewModel.selectedFriend = friend
             } label: {
-                Text(signalText)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.textPrimary)
-                    .padding(.horizontal, Constants.Padding.pillHorizontal)
-                    .padding(.vertical, Constants.Padding.pillVertical)
-                    .background(Constants.Colors.secondaryBackground, in: Capsule())
+                SignalBanner(friend: friend)
             }
+            .buttonStyle(.plain)
+            .padding(.horizontal, Constants.Padding.screenHorizontal)
         }
     }
 

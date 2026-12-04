@@ -16,11 +16,9 @@ struct PlanetView: View {
     // MARK: - UI
 
     var body: some View {
-        VStack(spacing: Constants.Padding.planetLabel) {
-            planet
-            nameText
-        }
-        .opacity(friend.ring == .outer ? Constants.Opacity.outerRing : 1)
+        planet
+            .accessibilityLabel(friend.name)
+            .opacity(friend.ring == .outer ? Constants.Opacity.outerRing : 1)
     }
 
     private var planet: some View {
@@ -37,14 +35,6 @@ struct PlanetView: View {
                 .fill(Constants.Colors.accent)
                 .frame(width: Constants.Sizes.newDot, height: Constants.Sizes.newDot)
         }
-    }
-
-    private var nameText: some View {
-        Text(friend.name)
-            .font(Constants.Fonts.caption)
-            .foregroundStyle(Constants.Colors.textSecondary)
-            .lineLimit(1)
-            .fixedSize()
     }
 
 }

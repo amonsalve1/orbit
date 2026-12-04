@@ -13,9 +13,6 @@ struct OrbitMapView: View {
 
     var viewModel: OrbitView.ViewModel
 
-    // MARK: - Constants
-
-
     // MARK: - UI
 
     var body: some View {
@@ -25,7 +22,9 @@ struct OrbitMapView: View {
 
             ZStack {
                 ForEach(Ring.allCases, id: \.self) { ring in
-                    ringLine(radius: radius(for: ring, maxRadius: maxRadius))
+                    let ringRadius = radius(for: ring, maxRadius: maxRadius)
+
+                    ringLine(radius: ringRadius)
                         .position(center)
                 }
 
@@ -34,6 +33,11 @@ struct OrbitMapView: View {
 
                 ForEach(Ring.allCases, id: \.self) { ring in
                     planets(in: ring, center: center, radius: radius(for: ring, maxRadius: maxRadius))
+                }
+
+                ForEach(Ring.allCases, id: \.self) { ring in
+                    ringLabel(ring)
+                        .position(labelPosition(center: center, radius: radius(for: ring, maxRadius: maxRadius)))
                 }
             }
         }
@@ -54,8 +58,24 @@ struct OrbitMapView: View {
 
     private func ringLine(radius: CGFloat) -> some View {
         Circle()
-            .stroke(Constants.Colors.ringLine)
+            .stroke(Constants.Colors.ringLine, style: StrokeStyle(lineWidth: Constants.Stroke.card, dash: [6, 5]))
             .frame(width: radius * 2, height: radius * 2)
+    }
+
+    private func ringLabel(_ ring: Ring) -> some View {
+        Text(ring.label)
+            .font(Constants.Fonts.caption)
+            .foregroundStyle(Constants.Colors.textSecondary)
+            .padding(.horizontal, Constants.Padding.planetLabel)
+            .background(Constants.Colors.background, in: Capsule())
+    }
+
+    private func labelPosition(center: CGPoint, radius: CGFloat) -> CGPoint {
+        let angle = -Double.pi / 3.2
+        return CGPoint(
+            x: center.x + radius * CGFloat(cos(angle)) + Constants.Padding.stackSpacing,
+            y: center.y + radius * CGFloat(sin(angle)) - Constants.Padding.stackSpacing
+        )
     }
 
     private func planets(in ring: Ring, center: CGPoint, radius: CGFloat) -> some View {
@@ -76,9 +96,9 @@ struct OrbitMapView: View {
     private func radius(for ring: Ring, maxRadius: CGFloat) -> CGFloat {
         switch ring {
         case .inner:
-            maxRadius * 0.4
+            maxRadius * 0.45
         case .middle:
-            maxRadius * 0.7
+            maxRadius * 0.73
         case .outer:
             maxRadius
         }

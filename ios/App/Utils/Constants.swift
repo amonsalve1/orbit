@@ -18,6 +18,7 @@ enum Constants {
         static let card = Color(hex: 0x28252F)
         static let cardStroke = Color(hex: 0xEBE6F1, opacity: 0.49)
         static let error = Color(hex: 0xFF7A7A)
+        static let fading = Color(hex: 0xE8A07A)
         static let field = Color(hex: 0x1C1922)
         static let fieldStroke = Color(hex: 0xADADAD)
         static let highlight = Color(hex: 0xE5E5E5)
@@ -75,6 +76,7 @@ enum Constants {
 
     enum Sizes {
 
+        static let bannerIcon: CGFloat = 40
         static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
         static let newDot: CGFloat = 10

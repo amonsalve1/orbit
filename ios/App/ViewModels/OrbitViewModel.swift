@@ -42,11 +42,6 @@ extension OrbitView {
             friends?.contains(where: \.hasNew) ?? false
         }
 
-        var signalText: String? {
-            guard let signalFriend, let signalDays = signalFriend.signalDays else { return nil }
-            return "signal: \(signalFriend.username) \(signalDays)"
-        }
-
         // MARK: - Requests
 
         func fetchFriends() async {
