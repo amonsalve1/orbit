@@ -17,8 +17,7 @@ android {
         versionCode = 1
         versionName = "0.1"
 
-        // emulator reaches localhost at 10.0.2.2
-        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8000/\"")
+        buildConfigField("String", "BASE_URL", "\"https://104-196-152-120.sslip.io/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
