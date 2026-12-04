@@ -134,6 +134,7 @@ enum Constants {
         static let lockedBlur: CGFloat = 7.95
         static let requestPlanet: CGFloat = 36
         static let kindIcon: CGFloat = 28
+        static let messageAvatar: CGFloat = 32
         static let moodDot: CGFloat = 10
         static let moodPillDot: CGFloat = 13
         static let moonCenter: CGFloat = 54

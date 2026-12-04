@@ -26,6 +26,10 @@ extension AnswerSheet {
 
         // MARK: - Init
 
+        var myName: String {
+            SessionStore.shared.session?.user.name ?? "you"
+        }
+
         init(question: Question, api: APIService = API.service) {
             self.question = question
             self.api = api

@@ -19,10 +19,11 @@ struct AnswerSheet: View {
 
     // MARK: - Constants
 
-    private let title = "question"
-    private let prompt = "your answer"
+    private let title = "pair question"
+    private let prompt = "type in your response"
+    private let hiddenText = "their answer unlocks when you answer yours"
+    private let sendTitle = "send"
     private let doneTitle = "done"
-    private let cancelTitle = "cancel"
 
     // MARK: - Init
 
@@ -35,64 +36,61 @@ struct AnswerSheet: View {
     // MARK: - UI
 
     var body: some View {
-        NavigationStack {
-            form
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        if viewModel.answered == nil {
-                            cancelButton
-                        }
-                    }
+        OrbitSheet(spacing: Constants.Padding.screenHorizontal) {
+            SheetSection(label: title) {
+                SheetQuote(text: viewModel.question.text)
+            }
 
-                    ToolbarItem(placement: .confirmationAction) {
-                        doneButton
-                    }
-                }
+            answers
+            errorText
+
+            Spacer(minLength: 0)
+
+            if viewModel.answered == nil {
+                SheetField(label: "", prompt: prompt, text: $viewModel.text, isMultiline: true)
+            }
+
+            button
         }
     }
 
     @ViewBuilder
-    private var form: some View {
+    private var answers: some View {
         if let answered = viewModel.answered {
-            QuestionCard(question: answered, name: name) {}
-                .padding(.horizontal, Constants.Padding.screenHorizontal)
-                .frame(maxHeight: .infinity, alignment: .top)
-        } else {
-            Form {
-                Section(viewModel.question.text) {
-                    TextField(prompt, text: $viewModel.text, axis: .vertical)
-                        .font(Constants.Fonts.body)
-                }
+            SheetMessage(name: name, text: answered.theirs ?? "waiting for \(name)")
 
-                if let errorMessage = viewModel.errorMessage {
-                    Text(errorMessage)
-                        .font(Constants.Fonts.caption)
-                        .foregroundStyle(Constants.Colors.error)
-                }
+            if let mine = answered.mine {
+                SheetMessage(name: viewModel.myName, text: mine)
             }
+        } else {
+            SheetMessage(name: name, text: hiddenText, isHidden: true)
         }
     }
 
-    private var cancelButton: some View {
-        Button(cancelTitle) {
-            dismiss()
+    @ViewBuilder
+    private var errorText: some View {
+        if let errorMessage = viewModel.errorMessage {
+            Text(errorMessage)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.error)
         }
-        .tint(Constants.Colors.accent)
     }
 
-    private var doneButton: some View {
-        Button(doneTitle) {
-            if viewModel.answered != nil {
+    private var button: some View {
+        let isAnswered = viewModel.answered != nil
+
+        return GlowButton(
+            title: isAnswered ? doneTitle : sendTitle,
+            isEnabled: isAnswered || viewModel.canSubmit,
+            isFilled: isAnswered || viewModel.canSubmit
+        ) {
+            if isAnswered {
                 onAnswer()
                 dismiss()
             } else {
                 Task { await viewModel.submit() }
             }
         }
-        .tint(Constants.Colors.accent)
-        .disabled(viewModel.answered == nil && !viewModel.canSubmit)
     }
 
 }

@@ -20,8 +20,8 @@ struct VerdictSheet: View {
 
     private let title = "tried it"
     private let prompt = "what did you think?"
+    private let sendTitle = "open capsule"
     private let doneTitle = "done"
-    private let cancelTitle = "cancel"
 
     // MARK: - Init
 
@@ -33,66 +33,49 @@ struct VerdictSheet: View {
     // MARK: - UI
 
     var body: some View {
-        NavigationStack {
-            form
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        if viewModel.unlockedSend == nil {
-                            cancelButton
-                        }
-                    }
+        OrbitSheet(spacing: Constants.Padding.screenHorizontal) {
+            SheetSection(label: title) {
+                SheetQuote(text: viewModel.send.item.title)
+            }
 
-                    ToolbarItem(placement: .confirmationAction) {
-                        doneButton
-                    }
-                }
+            if let unlocked = viewModel.unlockedSend {
+                SheetMessage(name: viewModel.send.sender.name, text: unlocked.note ?? "")
+            } else {
+                SheetField(label: "", prompt: prompt, text: $viewModel.verdict, isMultiline: true)
+            }
+
+            errorText
+
+            Spacer(minLength: 0)
+
+            button
         }
     }
 
-    private var form: some View {
-        Form {
-            Section(viewModel.send.item.title) {
-                TextField(prompt, text: $viewModel.verdict, axis: .vertical)
-                    .font(Constants.Fonts.body)
-                    .disabled(viewModel.unlockedSend != nil)
-            }
-
-            if let note = viewModel.unlockedSend?.note {
-                Section("\(viewModel.send.sender.name) said") {
-                    Text(note)
-                        .font(Constants.Fonts.body)
-                        .foregroundStyle(Constants.Colors.textPrimary)
-                }
-            }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.error)
-            }
+    @ViewBuilder
+    private var errorText: some View {
+        if let errorMessage = viewModel.errorMessage {
+            Text(errorMessage)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.error)
         }
     }
 
-    private var cancelButton: some View {
-        Button(cancelTitle) {
-            dismiss()
-        }
-        .tint(Constants.Colors.accent)
-    }
+    private var button: some View {
+        let isOpen = viewModel.unlockedSend != nil
 
-    private var doneButton: some View {
-        Button(doneTitle) {
-            if viewModel.unlockedSend != nil {
+        return GlowButton(
+            title: isOpen ? doneTitle : sendTitle,
+            isEnabled: isOpen || viewModel.canSubmit,
+            isFilled: isOpen || viewModel.canSubmit
+        ) {
+            if isOpen {
                 onVerdict()
                 dismiss()
             } else {
-                Task { await viewModel.submit() }
+                Task { _ = await viewModel.submit() }
             }
         }
-        .tint(Constants.Colors.accent)
-        .disabled(viewModel.unlockedSend == nil && !viewModel.canSubmit)
     }
 
 }
