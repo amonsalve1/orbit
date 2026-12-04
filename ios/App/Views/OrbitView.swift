@@ -31,7 +31,7 @@ struct OrbitView: View {
             .overlay(alignment: .bottomTrailing) {
                 incomingButton
             }
-            .sheet(isPresented: $viewModel.isShowingCatchUp) {
+            .fullScreenCover(isPresented: $viewModel.isShowingCatchUp) {
                 Task { await viewModel.closeCatchUp() }
             } content: {
                 CatchUpSheet()
