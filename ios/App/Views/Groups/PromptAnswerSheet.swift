@@ -105,11 +105,12 @@ struct PromptAnswerSheet: View {
                         audio.togglePlayback()
                     } label: {
                         Image(systemName: audio.isPlaying ? "stop.fill" : "play.fill")
+                            .contentTransition(.symbolEffect(.replace))
                             .foregroundStyle(Constants.Colors.textOnHighlight)
                             .frame(width: Constants.Sizes.playButton, height: Constants.Sizes.playButton)
                             .background(Constants.Colors.textSecondary, in: Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressButtonStyle())
 
                     WaveformView(levels: audio.levels)
                         .frame(height: Constants.Sizes.waveform)
@@ -123,12 +124,10 @@ struct PromptAnswerSheet: View {
                 Button {
                     Task { await viewModel.toggleRecording() }
                 } label: {
-                    Text(audio.isRecording ? stopTitle : recordTitle)
-                        .font(Constants.Fonts.body)
-                        .foregroundStyle(audio.isRecording ? Constants.Colors.error : Constants.Colors.textSecondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    recordLabel(isRecording: audio.isRecording, levels: audio.levels)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressButtonStyle())
+                .sensoryFeedback(.impact(weight: .medium), trigger: audio.isRecording)
             }
         }
         .frame(height: Constants.Sizes.answerRecorder)
@@ -136,6 +135,38 @@ struct PromptAnswerSheet: View {
         .overlay {
             RoundedRectangle(cornerRadius: Constants.Radius.sheetField)
                 .stroke(Constants.Colors.sheetFieldStroke)
+        }
+    }
+
+    @ViewBuilder
+    private func recordLabel(isRecording: Bool, levels: [Float]) -> some View {
+        if isRecording {
+            HStack(spacing: Constants.Padding.stackSpacing) {
+                Circle()
+                    .fill(Constants.Colors.error)
+                    .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
+                    .phaseAnimator([1, Constants.Motion.recordDim]) { content, opacity in
+                        content
+                            .opacity(opacity)
+                    } animation: { _ in
+                        Constants.Motion.recordBlink
+                    }
+
+                WaveformView(levels: levels, isLive: true)
+                    .frame(height: Constants.Sizes.waveform)
+
+                Text(stopTitle)
+                    .font(Constants.Fonts.body)
+                    .foregroundStyle(Constants.Colors.error)
+            }
+            .padding(.horizontal, Constants.Padding.screenHorizontal)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transition(.opacity)
+        } else {
+            Text(recordTitle)
+                .font(Constants.Fonts.body)
+                .foregroundStyle(Constants.Colors.textSecondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
