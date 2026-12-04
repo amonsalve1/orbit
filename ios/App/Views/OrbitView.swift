@@ -80,6 +80,7 @@ struct OrbitView: View {
         ScrollView {
             VStack(spacing: 0) {
                 signalBanner
+                    .zIndex(1)
 
                 OrbitMapView(viewModel: viewModel) { friend, point in
                     focus(friend, at: point)
@@ -162,7 +163,7 @@ struct OrbitView: View {
 
     private func camera(_ view: some View, size: CGSize) -> some View {
         let point = viewModel.focusPoint
-        let scale = Constants.Sizes.friendPhoto / Constants.Sizes.planet
+        let scale = Constants.Sizes.friendPhoto / (viewModel.focusedFriend?.ring.planetSize ?? Constants.Sizes.planet)
         let target = CGPoint(x: size.width / 2, y: Constants.Motion.cameraTargetY)
         let isZoomed = viewModel.isZoomed && !reduceMotion
 
