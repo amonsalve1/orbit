@@ -2,9 +2,11 @@ package com.appdev.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.appdev.app.data.model.Group
 import com.appdev.app.data.model.HomeDate
 import com.appdev.app.data.model.OverlapEntry
 import com.appdev.app.data.model.Plan
+import com.appdev.app.data.repository.GroupRepository
 import com.appdev.app.data.repository.PlanRepository
 import com.appdev.app.util.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,8 +29,17 @@ data class PlansUiState(
     val sheet: PlansSheet? = null,
     val overlaps: List<OverlapEntry> = emptyList(),
     val plans: List<Plan> = emptyList(),
+    val groups: List<Group> = emptyList(),
+    val filter: Int? = null,
     val error: String? = null
 ) {
+    val visibleOverlaps: List<OverlapEntry>
+        get() {
+            val group = groups.firstOrNull { it.id == filter } ?: return overlaps
+            val ids = group.members.map { it.id }.toSet()
+            return overlaps.filter { it.friend.id in ids }
+        }
+
     val home: HomeDate?
         get() {
             val today = LocalDate.now()
@@ -45,7 +56,8 @@ data class PlansUiState(
 
 @HiltViewModel
 class PlansViewModel @Inject constructor(
-    private val planRepository: PlanRepository
+    private val planRepository: PlanRepository,
+    private val groupRepository: GroupRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PlansUiState())
     val uiState = _uiState.asStateFlow()
@@ -63,14 +75,18 @@ class PlansViewModel @Inject constructor(
             val homeDates = async { planRepository.getHomeDates() }
             val overlaps = async { planRepository.getOverlaps() }
             val plans = async { planRepository.getPlans() }
+            val groups = async { groupRepository.getGroups() }
 
             homeDates.await()
                 .onSuccess { list -> _uiState.update { it.copy(homeDates = list, error = null) } }
                 .onFailure { e -> _uiState.update { it.copy(error = e.userMessage()) } }
             overlaps.await().onSuccess { list -> _uiState.update { it.copy(overlaps = list) } }
             plans.await().onSuccess { list -> _uiState.update { it.copy(plans = list) } }
+            groups.await().onSuccess { list -> _uiState.update { it.copy(groups = list) } }
         }
     }
+
+    fun setFilter(groupId: Int?) = _uiState.update { it.copy(filter = groupId) }
 
     fun showSheet(sheet: PlansSheet?) {
         _uiState.update { it.copy(sheet = sheet) }

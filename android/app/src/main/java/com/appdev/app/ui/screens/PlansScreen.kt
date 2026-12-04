@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +30,7 @@ import com.appdev.app.data.model.OverlapEntry
 import com.appdev.app.data.model.Plan
 import com.appdev.app.data.model.UserSummary
 import com.appdev.app.ui.components.Avatar
+import com.appdev.app.ui.components.Chip
 import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
 import com.appdev.app.ui.components.HomeArc
@@ -61,7 +64,8 @@ fun PlansScreen(
         onRetry = plansViewModel::load,
         onEditDates = { plansViewModel.showSheet(PlansSheet.Dates) },
         onPlan = { plansViewModel.showSheet(PlansSheet.Plan(it)) },
-        onCancel = plansViewModel::cancel
+        onCancel = plansViewModel::cancel,
+        onFilter = plansViewModel::setFilter
     )
 
     when (val sheet = uiState.sheet) {
@@ -89,7 +93,8 @@ private fun PlansScreenContent(
     onRetry: () -> Unit,
     onEditDates: () -> Unit,
     onPlan: (OverlapEntry) -> Unit,
-    onCancel: (Plan) -> Unit
+    onCancel: (Plan) -> Unit,
+    onFilter: (Int?) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -109,18 +114,29 @@ private fun PlansScreenContent(
 
                 uiState.home?.let { home ->
                     SectionLabel("launch windows", modifier = Modifier.padding(top = Padding.section, bottom = Padding.medium))
-                    Timeline(home = home, overlaps = uiState.overlaps)
+                    if (uiState.groups.isNotEmpty()) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(Padding.small),
+                            modifier = Modifier.padding(bottom = Padding.medium)
+                        ) {
+                            item { Chip(text = "all", selected = uiState.filter == null, onClick = { onFilter(null) }) }
+                            items(uiState.groups, key = { it.id }) { group ->
+                                Chip(text = group.name, selected = uiState.filter == group.id, onClick = { onFilter(group.id) })
+                            }
+                        }
+                    }
+                    Timeline(home = home, overlaps = uiState.visibleOverlaps)
                 }
 
                 SectionLabel("you overlap with", modifier = Modifier.padding(top = Padding.section, bottom = Padding.medium))
-                if (uiState.overlaps.isEmpty()) {
+                if (uiState.visibleOverlaps.isEmpty()) {
                     Text(
                         text = if (uiState.home == null) "add your dates to see who's home with you" else "no one overlaps with you yet",
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextMuted
                     )
                 }
-                uiState.overlaps.forEach { overlap ->
+                uiState.visibleOverlaps.forEach { overlap ->
                     OverlapRow(
                         overlap = overlap,
                         plan = uiState.planWith(overlap.friend.id),
@@ -221,7 +237,8 @@ private fun PlansScreenPreview() {
             onRetry = {},
             onEditDates = {},
             onPlan = {},
-            onCancel = {}
+            onCancel = {},
+            onFilter = {}
         )
     }
 }
