@@ -13,19 +13,27 @@ enum Constants {
 
     enum Colors {
 
-        static let accent = Color.blue
-        static let background = Color(uiColor: .systemBackground)
-        static let error = Color.red
-        static let secondaryBackground = Color(uiColor: .secondarySystemBackground)
-        static let textPrimary = Color.primary
-        static let textSecondary = Color.secondary
+        static let accent = Color(hex: 0x9FE8C9)
+        static let background = Color(hex: 0x15131B)
+        static let card = Color(hex: 0x28252F)
+        static let cardStroke = Color(hex: 0xEBE6F1, opacity: 0.49)
+        static let error = Color(hex: 0xFF7A7A)
+        static let field = Color(hex: 0x1C1922)
+        static let fieldStroke = Color(hex: 0xADADAD)
+        static let highlight = Color(hex: 0xE5E5E5)
+        static let navBar = Color(hex: 0x25222C)
+        static let secondaryBackground = Color(hex: 0x28252F)
+        static let textMuted = Color(hex: 0x656565)
+        static let textOnHighlight = Color(hex: 0x0E0E0E)
+        static let textPrimary = Color(hex: 0xE5E5E5)
+        static let textSecondary = Color(hex: 0xADADAD)
 
-        static let moodGood = Color.green
-        static let moodOkay = Color.yellow
-        static let moodQuiet = Color.gray
-        static let moodRough = Color.orange
-        static let moodUnknown = Color(uiColor: .systemGray4)
-        static let ringLine = Color(uiColor: .systemGray5)
+        static let moodGood = Color(hex: 0x6E7DFF)
+        static let moodOkay = Color(hex: 0xA5A8F2)
+        static let moodQuiet = Color(hex: 0xB5689E)
+        static let moodRough = Color(hex: 0x7A55C8)
+        static let moodUnknown = Color(hex: 0x656565)
+        static let ringLine = Color(hex: 0xE5E5E5, opacity: 0.3)
 
     }
 
@@ -33,10 +41,12 @@ enum Constants {
 
     enum Fonts {
 
-        static let title = Font.system(.title, weight: .bold)
-        static let headline = Font.system(.headline)
-        static let body = Font.system(.body)
-        static let caption = Font.system(.caption)
+        static let display = Font.system(size: 23, design: .monospaced)
+        static let title = Font.system(size: 18, design: .monospaced)
+        static let headline = Font.system(size: 14, design: .monospaced)
+        static let body = Font.system(size: 12, design: .monospaced)
+        static let caption = Font.system(size: 10, design: .monospaced)
+        static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
 
     }
@@ -77,7 +87,18 @@ enum Constants {
 
     enum Radius {
 
-        static let card: CGFloat = 12
+        static let card: CGFloat = 14
+        static let field: CGFloat = 16
+        static let pill: CGFloat = 200
+
+    }
+
+    // MARK: - Stroke
+
+    enum Stroke {
+
+        static let card: CGFloat = 1
+        static let hairline: CGFloat = 0.5
 
     }
 

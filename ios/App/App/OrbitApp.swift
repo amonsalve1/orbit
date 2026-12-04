@@ -14,6 +14,8 @@ struct OrbitApp: App {
         WindowGroup {
             RootView()
                 .environment(SessionStore.shared)
+                .preferredColorScheme(.dark)
+                .tint(Constants.Colors.accent)
         }
     }
 
