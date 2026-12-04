@@ -40,6 +40,11 @@ extension PromptAnswerSheet {
             (photo != nil || recorder.recording != nil) && !recorder.isRecording && !isSubmitting
         }
 
+        var durationText: String {
+            let seconds = Int(recorder.duration.rounded())
+            return String(format: "%02d:%02d", seconds / 60, seconds % 60)
+        }
+
         // MARK: - Requests
 
         func loadPhoto() async {

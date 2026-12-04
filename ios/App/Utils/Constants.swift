@@ -103,6 +103,8 @@ enum Constants {
     enum Sizes {
 
         static let archiveIcon: CGFloat = 31.3
+        static let answerPhoto: CGFloat = 96
+        static let answerRecorder: CGFloat = 46
         static let badge: CGFloat = 18
         static let bannerIcon: CGFloat = 40
         static let chartHeader: CGFloat = 32
@@ -146,6 +148,7 @@ enum Constants {
         static let newDot: CGFloat = 10
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
+        static let playButton: CGFloat = 36
         static let promptButton: CGFloat = 303
         static let promptGap: CGFloat = 72
         static let readoutArrow: CGFloat = 9
@@ -160,6 +163,7 @@ enum Constants {
         static let tabIcon: CGFloat = 18
         static let tabSystemDot: CGFloat = 8
         static let tabHighlight: CGFloat = 52
+        static let waveform: CGFloat = 26
         static let you: CGFloat = 64
 
     }
