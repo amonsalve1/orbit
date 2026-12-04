@@ -17,6 +17,7 @@ struct IncomingButton: View {
     // MARK: - Constants
 
     private let title = "INCOMING"
+    private let ringDrop = Constants.Sizes.badge / 8
 
     // MARK: - UI
 
@@ -31,24 +32,43 @@ struct IncomingButton: View {
     }
 
     private var dish: some View {
-        Image(systemName: "antenna.radiowaves.left.and.right")
-            .font(Constants.Fonts.title)
-            .foregroundStyle(Constants.Colors.accent)
-            .frame(width: Constants.Sizes.incoming, height: Constants.Sizes.incoming)
-            .background(Constants.Colors.accent.opacity(0.12), in: Circle())
-            .overlay {
-                Circle()
-                    .stroke(Constants.Colors.accent, lineWidth: Constants.Stroke.card)
-            }
-            .shadow(color: Constants.Colors.accent.opacity(0.4), radius: 8)
-            .overlay(alignment: .topTrailing) {
-                badge
-            }
+        ZStack(alignment: .topLeading) {
+            Image("incoming-ring")
+                .resizable()
+                .frame(width: Constants.Sizes.incoming, height: Constants.Sizes.incoming)
+                .offset(y: ringDrop)
+
+            Image("incoming-outer")
+                .resizable()
+                .frame(width: Constants.Sizes.incomingOuter, height: Constants.Sizes.incomingOuter)
+                .rotationEffect(.degrees(-171))
+                .offset(
+                    x: Constants.Sizes.incomingOuterInset,
+                    y: Constants.Sizes.incomingOuterInset + ringDrop
+                )
+
+            Image("incoming-dish")
+                .resizable()
+                .frame(width: Constants.Sizes.incomingDish, height: Constants.Sizes.incomingDish)
+                .offset(
+                    x: Constants.Sizes.incomingDishInset,
+                    y: Constants.Sizes.incomingDishInset + ringDrop
+                )
+        }
+        .frame(
+            width: Constants.Sizes.incoming,
+            height: Constants.Sizes.incoming + ringDrop * 2,
+            alignment: .topLeading
+        )
+        .overlay(alignment: .topTrailing) {
+            badge
+        }
     }
 
     private var badge: some View {
         Text("\(count)")
             .font(Constants.Fonts.caption)
+            .fontWeight(.heavy)
             .foregroundStyle(Constants.Colors.textOnHighlight)
             .frame(width: Constants.Sizes.badge, height: Constants.Sizes.badge)
             .background(Constants.Colors.accent, in: Circle())

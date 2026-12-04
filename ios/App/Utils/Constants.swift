@@ -18,7 +18,7 @@ enum Constants {
         static let card = Color(hex: 0x28252F)
         static let cardStroke = Color(hex: 0xEBE6F1, opacity: 0.49)
         static let error = Color(hex: 0xFF7A7A)
-        static let fading = Color(hex: 0xE8A07A)
+        static let fading = Color(hex: 0xF2B48C)
         static let field = Color(hex: 0x1C1922)
         static let fieldStroke = Color(hex: 0xADADAD)
         static let highlight = Color(hex: 0xE5E5E5)
@@ -76,12 +76,16 @@ enum Constants {
 
     enum Sizes {
 
-        static let badge: CGFloat = 20
+        static let badge: CGFloat = 18
         static let bannerIcon: CGFloat = 40
         static let circleButton: CGFloat = 26
         static let friendPlanet: CGFloat = 40
         static let hereNow: CGFloat = 58
-        static let incoming: CGFloat = 64
+        static let incoming: CGFloat = 65
+        static let incomingDish: CGFloat = 26
+        static let incomingDishInset: CGFloat = 19.5
+        static let incomingOuter: CGFloat = 53.5
+        static let incomingOuterInset: CGFloat = 5.9
         static let liveDot: CGFloat = 8
         static let requestPlanet: CGFloat = 36
         static let kindIcon: CGFloat = 28
@@ -106,6 +110,7 @@ enum Constants {
     enum Radius {
 
         static let card: CGFloat = 14
+        static let banner: CGFloat = 20
         static let field: CGFloat = 16
         static let pill: CGFloat = 200
 

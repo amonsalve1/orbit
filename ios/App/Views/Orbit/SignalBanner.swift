@@ -33,20 +33,31 @@ struct SignalBanner: View {
 
             Spacer()
 
-            Image(systemName: "dot.radiowaves.left.and.right")
-                .font(Constants.Fonts.headline)
+            Image("tab-signals")
+                .resizable()
+                .scaledToFit()
                 .foregroundStyle(Constants.Colors.fading)
+                .frame(height: Constants.Sizes.tabIcon)
                 .frame(width: Constants.Sizes.bannerIcon, height: Constants.Sizes.bannerIcon)
                 .overlay {
                     Circle()
                         .stroke(Constants.Colors.fading)
                 }
         }
-        .padding(Constants.Padding.card)
-        .background(Constants.Colors.fading.opacity(0.08), in: RoundedRectangle(cornerRadius: Constants.Radius.field))
+        .padding(.leading, Constants.Padding.section - Constants.Padding.planetLabel)
+        .padding(.trailing, Constants.Padding.stackSpacing)
+        .padding(.vertical, Constants.Padding.pillVertical + Constants.Padding.planetLabel)
+        .background(
+            LinearGradient(
+                colors: [Constants.Colors.fading.opacity(0.18), Constants.Colors.textOnHighlight.opacity(0.13)],
+                startPoint: .leading,
+                endPoint: .trailing
+            ),
+            in: RoundedRectangle(cornerRadius: Constants.Radius.banner)
+        )
         .overlay {
-            RoundedRectangle(cornerRadius: Constants.Radius.field)
-                .stroke(Constants.Colors.fading.opacity(0.7), lineWidth: Constants.Stroke.card)
+            RoundedRectangle(cornerRadius: Constants.Radius.banner)
+                .stroke(Constants.Colors.fading, lineWidth: Constants.Stroke.hairline)
         }
     }
 
