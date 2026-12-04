@@ -184,7 +184,7 @@ struct OrbitMapView: View {
 
         return ForEach(Array(friends.enumerated()), id: \.element.id) { index, friend in
             PlanetView.Glow(friend: friend)
-                .opacity(viewModel.focusedFriend == nil || viewModel.focusedFriend == friend ? 1 : 0)
+                .opacity(viewModel.focusedFriend == friend ? 0 : 1)
                 .position(position(index: index, count: friends.count, ring: ring, center: center, scale: scale))
         }
     }
@@ -196,7 +196,7 @@ struct OrbitMapView: View {
             let point = position(index: index, count: friends.count, ring: ring, center: center, scale: scale)
 
             PlanetView(friend: friend)
-                .opacity(viewModel.focusedFriend == nil || viewModel.focusedFriend == friend ? 1 : 0)
+                .opacity(viewModel.focusedFriend == friend ? 0 : 1)
                 .onTapGesture {
                     onFocus(friend, CGPoint(x: origin.x + point.x, y: origin.y + point.y))
                 }
