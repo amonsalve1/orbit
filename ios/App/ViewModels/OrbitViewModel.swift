@@ -19,6 +19,7 @@ extension OrbitView {
         var errorMessage: String?
         var pulseMessage: String?
         var selectedFriend: Friend?
+        var isShowingCatchUp = false
 
         private let api: APIService
         private let pulseDuration = Duration.seconds(2)
@@ -35,6 +36,10 @@ extension OrbitView {
             friends?
                 .filter { ($0.signalDays ?? 0) >= 10 }
                 .max { ($0.signalDays ?? 0) < ($1.signalDays ?? 0) }
+        }
+
+        var hasNew: Bool {
+            friends?.contains(where: \.hasNew) ?? false
         }
 
         var signalText: String? {
@@ -54,6 +59,11 @@ extension OrbitView {
             } catch where !error.isCancellation {
                 errorMessage = error.localizedDescription
             } catch {}
+        }
+
+        func closeCatchUp() async {
+            _ = try? await api.markFeedSeen()
+            await fetchFriends()
         }
 
         func sendPulse(to friend: Friend) async {

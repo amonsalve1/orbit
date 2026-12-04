@@ -17,6 +17,7 @@ struct OrbitView: View {
 
     private let title = "orbit"
     private let emptyMessage = "add friends to fill your orbit"
+    private let catchUpTitle = "catch up"
 
     // MARK: - UI
 
@@ -28,7 +29,16 @@ struct OrbitView: View {
                 signalPill
             }
             .overlay(alignment: .bottom) {
-                pulseBanner
+                VStack(spacing: Constants.Padding.stackSpacing) {
+                    pulseBanner
+                    catchUpCard
+                }
+                .padding(.bottom, Constants.Padding.stackSpacing)
+            }
+            .sheet(isPresented: $viewModel.isShowingCatchUp) {
+                Task { await viewModel.closeCatchUp() }
+            } content: {
+                CatchUpSheet()
             }
             .navigationDestination(item: $viewModel.selectedFriend) { friend in
                 FriendPageView(friendId: friend.id)
@@ -90,7 +100,32 @@ struct OrbitView: View {
                 .padding(.horizontal, Constants.Padding.screenHorizontal)
                 .padding(.vertical, Constants.Padding.pillVertical)
                 .background(Constants.Colors.secondaryBackground, in: Capsule())
-                .padding(.bottom, Constants.Padding.stackSpacing)
+        }
+    }
+
+    @ViewBuilder
+    private var catchUpCard: some View {
+        if viewModel.hasNew {
+            Button {
+                viewModel.isShowingCatchUp = true
+            } label: {
+                HStack {
+                    Text(catchUpTitle)
+                        .font(Constants.Fonts.headline)
+                        .foregroundStyle(Constants.Colors.textPrimary)
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Constants.Colors.textSecondary)
+                }
+                .padding(Constants.Padding.card)
+                .background(
+                    Constants.Colors.secondaryBackground,
+                    in: RoundedRectangle(cornerRadius: Constants.Radius.card)
+                )
+            }
+            .padding(.horizontal, Constants.Padding.screenHorizontal)
         }
     }
 
