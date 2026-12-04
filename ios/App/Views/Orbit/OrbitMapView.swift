@@ -11,6 +11,8 @@ struct OrbitMapView: View {
 
     // MARK: - Properties
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var viewModel: OrbitView.ViewModel
     let onFocus: (Friend, CGPoint) -> Void
 
@@ -50,12 +52,7 @@ struct OrbitMapView: View {
                         .position(center)
                 }
 
-                ForEach(ringDots.indices, id: \.self) { index in
-                    Circle()
-                        .fill(Constants.Colors.highlight)
-                        .frame(width: Constants.Sizes.ringDot, height: Constants.Sizes.ringDot)
-                        .position(point(on: ringDots[index].0, degrees: ringDots[index].1, center: center, scale: scale))
-                }
+                satellites(center: center, scale: scale)
 
                 you
                     .position(center)
@@ -132,7 +129,48 @@ struct OrbitMapView: View {
             nebula(Constants.Colors.nebulaMint, size: Constants.Sizes.nebula)
                 .position(offset(center, by: nebulaMintOffset, scale: scale))
         }
+        .phaseAnimator(reduceMotion ? [1] : [1, Constants.Motion.nebulaBreath]) { content, breath in
+            content
+                .scaleEffect(breath)
+                .opacity(2 - breath)
+        } animation: { _ in
+            Constants.Motion.breathe
+        }
         .allowsHitTesting(false)
+    }
+
+    private func satellites(center: CGPoint, scale: CGFloat) -> some View {
+        TimelineView(.animation(minimumInterval: Constants.Motion.ambientInterval, paused: isAmbientPaused)) { context in
+            let time = context.date.timeIntervalSinceReferenceDate
+
+            ZStack {
+                ForEach(ringDots.indices, id: \.self) { index in
+                    let ring = ringDots[index].0
+                    let degrees = ringDots[index].1 + (isAmbientPaused ? 0 : time * 360 / period(of: ring))
+
+                    Circle()
+                        .fill(Constants.Colors.highlight)
+                        .frame(width: Constants.Sizes.ringDot, height: Constants.Sizes.ringDot)
+                        .position(point(on: ring, degrees: degrees, center: center, scale: scale))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var isAmbientPaused: Bool {
+        reduceMotion || viewModel.focusedFriend != nil
+    }
+
+    private func period(of ring: Ring) -> Double {
+        switch ring {
+        case .inner:
+            Constants.Motion.satelliteInner
+        case .middle:
+            Constants.Motion.satelliteMiddle
+        case .outer:
+            Constants.Motion.satelliteOuter
+        }
     }
 
     private func nebula(_ color: Color, size: CGFloat) -> some View {

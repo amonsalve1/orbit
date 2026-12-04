@@ -261,6 +261,12 @@ enum Constants {
         static let moonStartScale: CGFloat = 0.4
         static let moonSweep: Double = -40
         static let readoutRise: CGFloat = 6
+        static let ambientInterval: Double = 1.0 / 30
+        static let satelliteInner: Double = 48
+        static let satelliteMiddle: Double = 72
+        static let satelliteOuter: Double = 110
+        static let breathe = Animation.easeInOut(duration: 6)
+        static let nebulaBreath: CGFloat = 1.08
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
