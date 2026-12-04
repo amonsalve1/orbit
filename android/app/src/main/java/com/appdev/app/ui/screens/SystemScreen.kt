@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
@@ -125,7 +126,8 @@ private fun SystemScreenContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = Padding.navClearance - Padding.medium),
+                .navigationBarsPadding()
+                .padding(bottom = Padding.navClearance),
             verticalAlignment = Alignment.Bottom
         ) {
             Text(
