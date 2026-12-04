@@ -57,8 +57,8 @@ extension YouView {
             }
         }
 
-        var moods: [Mood] {
-            Mood.allCases
+        var moodTitle: String {
+            "feeling \((mood ?? Mood.fallback).title)"
         }
 
         var isShowingAlert: Bool {
@@ -122,6 +122,7 @@ extension YouView {
         case addItem
         case editProfile(User)
         case verdict(Send)
+        case mood
 
         var id: String {
             switch self {
@@ -131,6 +132,8 @@ extension YouView {
                 "editProfile"
             case .verdict(let send):
                 "verdict-\(send.id)"
+            case .mood:
+                "mood"
             }
         }
 

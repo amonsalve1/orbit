@@ -12,7 +12,6 @@ struct YouView: View {
     // MARK: - Properties
 
     @State private var viewModel = ViewModel()
-    @Namespace private var moodSelection
 
     // MARK: - Constants
 
@@ -20,6 +19,9 @@ struct YouView: View {
     private let logOutTitle = "log out"
     private let editTitle = "edit"
     private let emptyShelfMessage = "nothing on your shelf yet"
+    private let moodLabel = "HOW ARE YOU"
+    private let moodDetail = "friends see this on your planet"
+    private let changeTitle = "change"
 
     // MARK: - UI
 
@@ -73,7 +75,8 @@ struct YouView: View {
                 capsule
                 planet(me.user)
                 header(me.user)
-                moodPicker
+                moodHeader
+                moodCard
                 atmosphereHeader
                 layers
             }
@@ -112,48 +115,40 @@ struct YouView: View {
         .foregroundStyle(Constants.Colors.textPrimary)
     }
 
-    private var moodPicker: some View {
+    private var moodCard: some View {
         HStack(spacing: Constants.Padding.stackSpacing) {
-            ForEach(viewModel.moods, id: \.self) { mood in
-                moodButton(mood)
+            MoodPlanet(mood: viewModel.mood ?? Mood.fallback, size: Constants.Sizes.moodCardPlanet)
+                .id(viewModel.mood)
+                .transition(.scale(scale: Constants.Motion.revealScale).combined(with: .opacity))
+
+            VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
+                Text(viewModel.moodTitle)
+                    .font(Constants.Fonts.headline)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+
+                Text(moodDetail)
+                    .font(Constants.Fonts.caption)
+                    .foregroundStyle(Constants.Colors.textSecondary)
             }
+
+            Spacer()
+
+            Button(changeTitle) {
+                viewModel.sheet = .mood
+            }
+            .buttonStyle(CapsuleButtonStyle())
         }
+        .padding(Constants.Padding.card)
+        .glassCard()
+        .motion(Constants.Motion.entrance, value: viewModel.mood)
     }
 
-    private func moodButton(_ mood: Mood) -> some View {
-        let isSelected = viewModel.mood == mood
-
-        return Button {
-            Task { await viewModel.setMood(mood) }
-        } label: {
-            HStack(spacing: Constants.Padding.planetLabel) {
-                Circle()
-                    .fill(mood.color)
-                    .frame(width: Constants.Sizes.moodPillDot, height: Constants.Sizes.moodPillDot)
-
-                Text(mood.rawValue)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(isSelected ? Constants.Colors.textOnHighlight : Constants.Colors.textPrimary)
-            }
-            .padding(.horizontal, Constants.Padding.stackSpacing)
-            .padding(.vertical, Constants.Padding.planetLabel)
-            .background {
-                if isSelected {
-                    Capsule()
-                        .fill(Constants.Colors.highlight)
-                        .matchedGeometryEffect(id: Constants.Motion.moodPill, in: moodSelection)
-                }
-            }
-            .overlay {
-                Capsule()
-                    .stroke(isSelected ? Constants.Colors.highlight : Constants.Colors.fieldStroke)
-            }
-            .motion(Constants.Motion.select, value: viewModel.mood)
-        }
-        .buttonStyle(PressButtonStyle())
-        .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in
-            isNowSelected
-        }
+    private var moodHeader: some View {
+        Text(moodLabel)
+            .font(Constants.Fonts.caption)
+            .foregroundStyle(Constants.Colors.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, Constants.Padding.stackSpacing)
     }
 
     private var atmosphereHeader: some View {
@@ -213,6 +208,10 @@ struct YouView: View {
         case .editProfile(let user):
             EditProfileSheet(user: user) {
                 Task { await viewModel.fetch() }
+            }
+        case .mood:
+            MoodPickerSheet(mood: viewModel.mood) { mood in
+                Task { await viewModel.setMood(mood) }
             }
         case .verdict(let send):
             VerdictSheet(send: send) {

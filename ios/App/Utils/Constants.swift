@@ -156,7 +156,6 @@ enum Constants {
         static let kindIcon: CGFloat = 28
         static let messageAvatar: CGFloat = 32
         static let moodDot: CGFloat = 10
-        static let moodPillDot: CGFloat = 13
         static let moonCenter: CGFloat = 54
         static let moonGlint: CGFloat = 3
         static let moonHighlight: CGFloat = 61
@@ -188,6 +187,9 @@ enum Constants {
         static let youGlow: CGFloat = 190
         static let hintClearance: CGFloat = 72
         static let youTitleScale: CGFloat = 0.2
+        static let moodCardPlanet: CGFloat = 44
+        static let moodPickerPlanet: CGFloat = 36
+        static let moodPickerHero: CGFloat = 64
         static let youHalo: CGFloat = 85
         static let nebulaViolet: CGFloat = 111
         static let nebula: CGFloat = 459.4
@@ -282,7 +284,6 @@ enum Constants {
         static let launchScale: CGFloat = 0.4
         static let groupPill = "groupPill"
         static let tabUnderline = "tabUnderline"
-        static let moodPill = "moodPill"
         static let levels = Animation.linear(duration: 0.1)
         static let recordBlink = Animation.easeInOut(duration: 0.6)
         static let recordDim: Double = 0.25

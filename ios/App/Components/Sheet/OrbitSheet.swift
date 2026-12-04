@@ -12,12 +12,18 @@ struct OrbitSheet<Content: View>: View {
     // MARK: - Properties
 
     let spacing: CGFloat
+    let detents: Set<PresentationDetent>
     let content: Content
 
     // MARK: - Init
 
-    init(spacing: CGFloat = Constants.Padding.sheetSection, @ViewBuilder content: () -> Content) {
+    init(
+        spacing: CGFloat = Constants.Padding.sheetSection,
+        detents: Set<PresentationDetent> = [.height(Constants.Sizes.sheetHeight), .large],
+        @ViewBuilder content: () -> Content
+    ) {
         self.spacing = spacing
+        self.detents = detents
         self.content = content()
     }
 
@@ -39,7 +45,7 @@ struct OrbitSheet<Content: View>: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .presentationBackground(Constants.Colors.sheet)
         .presentationCornerRadius(Constants.Radius.sheet)
-        .presentationDetents([.height(Constants.Sizes.sheetHeight), .large])
+        .presentationDetents(detents)
         .presentationDragIndicator(.hidden)
     }
 
