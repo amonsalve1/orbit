@@ -12,6 +12,7 @@ struct YouView: View {
     // MARK: - Properties
 
     @State private var viewModel = ViewModel()
+    @Namespace private var moodSelection
 
     // MARK: - Constants
 
@@ -96,6 +97,7 @@ struct YouView: View {
     private func planet(_ user: User) -> some View {
         ProfilePlanet(name: user.name, mood: viewModel.mood)
             .frame(height: Constants.Sizes.friendGlowInner)
+            .motion(Constants.Motion.entrance, value: viewModel.mood)
     }
 
     private func header(_ user: User) -> some View {
@@ -135,13 +137,23 @@ struct YouView: View {
             }
             .padding(.horizontal, Constants.Padding.stackSpacing)
             .padding(.vertical, Constants.Padding.planetLabel)
-            .background(isSelected ? Constants.Colors.highlight : .clear, in: Capsule())
+            .background {
+                if isSelected {
+                    Capsule()
+                        .fill(Constants.Colors.highlight)
+                        .matchedGeometryEffect(id: Constants.Motion.moodPill, in: moodSelection)
+                }
+            }
             .overlay {
                 Capsule()
                     .stroke(isSelected ? Constants.Colors.highlight : Constants.Colors.fieldStroke)
             }
+            .motion(Constants.Motion.select, value: viewModel.mood)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressButtonStyle())
+        .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in
+            isNowSelected
+        }
     }
 
     private var atmosphereHeader: some View {

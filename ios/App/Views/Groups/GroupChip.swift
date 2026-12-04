@@ -14,6 +14,7 @@ struct GroupChip: View {
     let title: String
     let isSelected: Bool
     var showsIcon = true
+    var namespace: Namespace.ID?
     let action: () -> Void
 
     // MARK: - UI
@@ -34,13 +35,22 @@ struct GroupChip: View {
             .foregroundStyle(isSelected ? Constants.Colors.textOnHighlight : Constants.Colors.textPrimary)
             .padding(.horizontal, Constants.Padding.pillHorizontal)
             .padding(.vertical, Constants.Padding.planetLabel)
-            .background(isSelected ? Constants.Colors.highlight : .clear, in: Capsule())
+            .background {
+                if isSelected, let namespace {
+                    Capsule()
+                        .fill(Constants.Colors.highlight)
+                        .matchedGeometryEffect(id: Constants.Motion.groupPill, in: namespace)
+                }
+            }
             .overlay {
                 Capsule()
                     .stroke(isSelected ? Constants.Colors.highlight : Constants.Colors.fieldStroke)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressButtonStyle())
+        .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in
+            isNowSelected
+        }
     }
 
 }

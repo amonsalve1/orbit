@@ -280,6 +280,9 @@ enum Constants {
         static let moonOrbit = Animation.linear(duration: 40).repeatForever(autoreverses: false)
         static let launchLift: CGFloat = 30
         static let launchScale: CGFloat = 0.4
+        static let groupPill = "groupPill"
+        static let tabUnderline = "tabUnderline"
+        static let moodPill = "moodPill"
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18

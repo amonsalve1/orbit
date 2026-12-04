@@ -12,6 +12,7 @@ struct GroupsView: View {
     // MARK: - Properties
 
     @State private var viewModel = ViewModel()
+    @Namespace private var selection
 
     // MARK: - Constants
 
@@ -77,8 +78,14 @@ struct GroupsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Constants.Padding.cardSpacing + 2) {
                 ForEach(groups) { group in
-                    GroupChip(title: group.name, isSelected: group.id == viewModel.selectedGroup?.id) {
-                        viewModel.selectedGroupId = group.id
+                    GroupChip(
+                        title: group.name,
+                        isSelected: group.id == viewModel.selectedGroup?.id,
+                        namespace: selection
+                    ) {
+                        withAnimation(Constants.Motion.select) {
+                            viewModel.selectedGroupId = group.id
+                        }
                     }
                 }
 
@@ -112,16 +119,23 @@ struct GroupsView: View {
         HStack(spacing: Constants.Padding.section - Constants.Padding.planetLabel) {
             ForEach(Tab.allCases, id: \.self) { tab in
                 Button {
-                    viewModel.tab = tab
+                    withAnimation(Constants.Motion.select) {
+                        viewModel.tab = tab
+                    }
                 } label: {
                     VStack(spacing: Constants.Padding.planetLabel) {
                         Text(tab.title)
                             .font(Constants.Fonts.body)
                             .foregroundStyle(Constants.Colors.textPrimary)
 
-                        Rectangle()
-                            .fill(viewModel.tab == tab ? Constants.Colors.highlight : .clear)
-                            .frame(height: Constants.Stroke.card * 2)
+                        ZStack {
+                            if viewModel.tab == tab {
+                                Rectangle()
+                                    .fill(Constants.Colors.highlight)
+                                    .matchedGeometryEffect(id: Constants.Motion.tabUnderline, in: selection)
+                            }
+                        }
+                        .frame(height: Constants.Stroke.card * 2)
                     }
                     .fixedSize()
                 }
