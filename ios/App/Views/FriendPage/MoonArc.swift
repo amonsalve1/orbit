@@ -29,17 +29,16 @@ struct MoonArc: View {
                 .font(Constants.Fonts.caption)
                 .foregroundStyle(Constants.Colors.accent)
 
-            ZStack(alignment: .top) {
-                Image("shelf-arc")
-                    .resizable()
-                    .frame(width: Constants.Sizes.shelfArc, height: Constants.Sizes.shelfArc)
-                    .offset(y: Constants.Sizes.moonHighlight / 2)
-
-                moons
-            }
-            .frame(height: height, alignment: .top)
-            .frame(maxWidth: .infinity)
-            .clipped()
+            moons
+                .frame(maxWidth: .infinity, maxHeight: height, alignment: .top)
+                .background(alignment: .top) {
+                    Image("shelf-arc")
+                        .resizable()
+                        .frame(width: Constants.Sizes.shelfArc, height: Constants.Sizes.shelfArc)
+                        .offset(y: Constants.Sizes.moonHighlight / 2)
+                }
+                .frame(height: height)
+                .clipped()
         }
     }
 
