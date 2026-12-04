@@ -76,4 +76,21 @@ extension CatalogKind {
         }
     }
 
+    var halo: Color {
+        switch self {
+        case .book:
+            Constants.Colors.layerBook
+        case .game:
+            Constants.Colors.haloGame
+        case .music:
+            Constants.Colors.haloMusic
+        case .show:
+            Constants.Colors.layerShow
+        }
+    }
+
+    var activity: String {
+        "now \(layerTitle.lowercased())"
+    }
+
 }

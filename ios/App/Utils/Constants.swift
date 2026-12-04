@@ -22,6 +22,7 @@ enum Constants {
         static let fading = Color(hex: 0xF2B48C)
         static let field = Color(hex: 0x1C1922)
         static let fieldStroke = Color(hex: 0xADADAD)
+        static let fieldShadow = Color(hex: 0x08070D, opacity: 0.55)
         static let highlight = Color(hex: 0xE5E5E5)
         static let navBar = Color(hex: 0x25222C)
         static let planetDark = Color(hex: 0x15131B)
@@ -43,6 +44,8 @@ enum Constants {
         static let layerGame = Color(hex: 0xDDB476)
         static let layerMusic = Color(hex: 0xD9A3B3)
         static let layerShow = Color(hex: 0x86BFC2)
+        static let haloGame = Color(hex: 0xE9A07C)
+        static let haloMusic = Color(hex: 0xD795BC)
         static let ringLine = Color(hex: 0xE5E5E5, opacity: 0.3)
 
     }
@@ -61,6 +64,7 @@ enum Constants {
         static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
         static let countdown = Font.system(size: 30, design: .monospaced)
+        static let transmission = Font.system(size: 13, design: .monospaced)
         static let navTitle = UIFont.monospacedSystemFont(ofSize: 18, weight: .regular)
 
     }
@@ -163,6 +167,16 @@ enum Constants {
         static let tabIcon: CGFloat = 18
         static let tabSystemDot: CGFloat = 8
         static let tabHighlight: CGFloat = 52
+        static let transmissionClose: CGFloat = 21.39
+        static let transmissionHalo: CGFloat = 350
+        static let transmissionMoonLarge: CGFloat = 5
+        static let transmissionMoonSmall: CGFloat = 3
+        static let transmissionMoonWarm: CGFloat = 4
+        static let transmissionOrbitInner: CGFloat = 231
+        static let transmissionOrbitOuter: CGFloat = 263
+        static let transmissionPlanet: CGFloat = 179
+        static let transmissionRing: CGFloat = 202.71
+        static let transmissionSend: CGFloat = 40
         static let waveform: CGFloat = 26
         static let you: CGFloat = 64
 
