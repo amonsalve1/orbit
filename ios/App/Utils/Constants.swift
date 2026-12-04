@@ -254,6 +254,13 @@ enum Constants {
         static let entrance = Animation.smooth(duration: 0.5)
         static let reduced = Animation.easeInOut(duration: 0.2)
         static let wave = Animation.easeOut(duration: 1.4)
+        static let draw = Animation.easeOut(duration: 0.6)
+        static let moonSpring = Animation.spring(duration: 0.6, bounce: 0.25)
+        static let revealLead: Double = 0.1
+        static let revealScale: CGFloat = 0.85
+        static let moonStartScale: CGFloat = 0.4
+        static let moonSweep: Double = -40
+        static let readoutRise: CGFloat = 6
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
