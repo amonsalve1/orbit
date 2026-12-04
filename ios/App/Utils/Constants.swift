@@ -25,6 +25,7 @@ enum Constants {
         static let moodQuiet = Color.gray
         static let moodRough = Color.orange
         static let moodUnknown = Color(uiColor: .systemGray4)
+        static let ringLine = Color(uiColor: .systemGray5)
 
     }
 
@@ -44,8 +45,14 @@ enum Constants {
 
     enum Padding {
 
+        static let card: CGFloat = 12
+        static let cardSpacing: CGFloat = 6
+        static let pillHorizontal: CGFloat = 10
+        static let pillVertical: CGFloat = 6
+        static let planetLabel: CGFloat = 4
         static let screenHorizontal: CGFloat = 16
         static let screenTop: CGFloat = 48
+        static let section: CGFloat = 24
         static let stackSpacing: CGFloat = 12
 
     }
@@ -55,6 +62,29 @@ enum Constants {
     enum Sizes {
 
         static let moodDot: CGFloat = 10
+        static let newDot: CGFloat = 10
+        static let overlapBar: CGFloat = 6
+        static let overlapBarScale: CGFloat = 0.8
+        static let pagePlanet: CGFloat = 88
+        static let planet: CGFloat = 40
+        static let shelfCard: CGFloat = 140
+        static let you: CGFloat = 52
+
+    }
+
+    // MARK: - Radius
+
+    enum Radius {
+
+        static let card: CGFloat = 12
+
+    }
+
+    // MARK: - Opacity
+
+    enum Opacity {
+
+        static let outerRing: Double = 0.4
 
     }
 

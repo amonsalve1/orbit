@@ -22,4 +22,21 @@ protocol APIService {
     func answerFriendRequest(friendshipId: Int, accepted: Bool) async throws -> Friendship
     func removeFriend(userId: Int) async throws -> Friendship
 
+    // MARK: - Friend Page
+
+    func fetchFriendPage(userId: Int) async throws -> FriendPage
+    func sendReply(itemId: Int, text: String) async throws -> Reply
+
+    // MARK: - Check-ins
+
+    func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult
+
+    // MARK: - Plans
+
+    func addHomeDates(start: Date, end: Date) async throws -> HomeDate
+    func fetchOverlaps() async throws -> OverlapsResponse
+    func createPlan(friendId: Int, title: String, date: Date) async throws -> Plan
+    func fetchPlans() async throws -> PlansResponse
+    func cancelPlan(id: Int) async throws -> Plan
+
 }

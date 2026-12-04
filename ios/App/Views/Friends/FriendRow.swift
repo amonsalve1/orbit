@@ -12,6 +12,11 @@ struct FriendRow: View {
     // MARK: - Properties
 
     let friend: Friend
+    let onCheckIn: () -> Void
+
+    // MARK: - Constants
+
+    private let checkInTitle = "check in"
 
     // MARK: - UI
 
@@ -23,6 +28,7 @@ struct FriendRow: View {
             Spacer()
 
             signalText
+            checkInButton
         }
     }
 
@@ -52,6 +58,13 @@ struct FriendRow: View {
             .foregroundStyle(Constants.Colors.textSecondary)
     }
 
+    private var checkInButton: some View {
+        Button(checkInTitle, action: onCheckIn)
+            .font(Constants.Fonts.caption)
+            .tint(Constants.Colors.accent)
+            .buttonStyle(.borderless)
+    }
+
 }
 
 #Preview {
@@ -68,6 +81,6 @@ struct FriendRow: View {
                 timezone: "America/New_York",
                 username: "dani"
             )
-        )
+        ) {}
     }
 }

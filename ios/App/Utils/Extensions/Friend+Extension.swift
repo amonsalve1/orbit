@@ -13,19 +13,12 @@ extension Friend {
         mood?.color ?? Constants.Colors.moodUnknown
     }
 
-    var signalText: String {
-        guard let signalDays else { return "no signal yet" }
+    var ring: Ring {
+        Ring(signalDays: signalDays)
+    }
 
-        switch signalDays {
-        case 0:
-            return "today"
-        case 1:
-            return "1 day ago"
-        case 2..<10:
-            return "\(signalDays) days ago"
-        default:
-            return "\(signalDays) days"
-        }
+    var signalText: String {
+        signalDays.signalText
     }
 
 }

@@ -1,9 +1,10 @@
+import datetime
 import json
 from functools import wraps
 
 from flask import request
 
-from db import User
+from db import db, User, Event, Friendship
 
 
 def success_response(data, code=200):
@@ -12,6 +13,23 @@ def success_response(data, code=200):
 
 def failure_response(message, code=404):
     return json.dumps({"error": message}), code
+
+
+def get_json_body():
+    """Returns the request body as a dict, or None if it is not a JSON object like {"key": "value"}."""
+    try:
+        body = json.loads(request.data)
+    except ValueError:
+        return None
+    if not isinstance(body, dict):
+        return None
+    return body
+
+
+def is_id(value):
+    """True if value is a whole number that could be a database id. True/False don't count,
+    and neither do numbers too big for SQLite to store."""
+    return isinstance(value, int) and not isinstance(value, bool) and 0 < value < 2**63
 
 
 def extract_token(request):
@@ -36,3 +54,94 @@ def require_user(route):
         return route(user, *args, **kwargs)
 
     return wrapper
+
+
+def pair_key(user_a_id, user_b_id):
+    return "%d:%d" % (min(user_a_id, user_b_id), max(user_a_id, user_b_id))
+
+
+def log_event(actor_id, target_id, kind, ref_id):
+    event = Event(
+        actor_id=actor_id,
+        target_id=target_id,
+        pair_key=pair_key(actor_id, target_id),
+        kind=kind,
+        ref_id=ref_id,
+    )
+    db.session.add(event)
+    return event
+
+
+def find_friendship(user_a_id, user_b_id):
+    return Friendship.query.filter(
+        db.or_(
+            db.and_(Friendship.sender_id == user_a_id, Friendship.receiver_id == user_b_id),
+            db.and_(Friendship.sender_id == user_b_id, Friendship.receiver_id == user_a_id),
+        ),
+        Friendship.accepted.isnot(False),
+    ).first()
+
+
+def are_friends(user_a_id, user_b_id):
+    friendship = find_friendship(user_a_id, user_b_id)
+    return friendship is not None and friendship.accepted is True
+
+
+def parse_date(value):
+    """Turns an ISO 8601 string like "2026-12-20" into a date, or None if it is not valid."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def parse_timestamp(value):
+    """Turns an ISO 8601 string like "2026-12-03T10:00:00" into a Unix timestamp, or None if it is not valid.
+    Times without a timezone are treated as UTC."""
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=datetime.timezone.utc)
+    return int(moment.timestamp())
+
+
+def accepted_friendships(user_id):
+    return Friendship.query.filter(
+        db.or_(Friendship.sender_id == user_id, Friendship.receiver_id == user_id),
+        Friendship.accepted == True,
+    ).all()
+
+
+def friendship_error(user, friendship):
+    """Returns an error response if the user can't use this friendship, otherwise None."""
+    if friendship is None:
+        return failure_response("Friendship not found")
+    if user.id not in (friendship.sender_id, friendship.receiver_id):
+        return failure_response("Not your friendship", 403)
+    if friendship.accepted is not True:
+        return failure_response("Friendship not accepted", 403)
+    return None
+
+
+def overlap(user_a, user_b):
+    today = datetime.date.today()
+    best = None
+    for a in user_a.home_dates:
+        for b in user_b.home_dates:
+            start = max(a.start_date, b.start_date)
+            end = min(a.end_date, b.end_date)
+            if start <= end and end >= today and (best is None or start < best[0]):
+                best = (start, end)
+    if best is None:
+        return None
+    return {
+        "start": best[0].isoformat(),
+        "end": best[1].isoformat(),
+        "days": (best[1] - best[0]).days + 1,
+    }

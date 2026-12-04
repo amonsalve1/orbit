@@ -58,6 +58,55 @@ final class LiveAPIService: APIService {
         try await request(.delete, "/api/friends/\(userId)/")
     }
 
+    // MARK: - Friend Page
+
+    func fetchFriendPage(userId: Int) async throws -> FriendPage {
+        try await request(.get, "/api/users/\(userId)/")
+    }
+
+    func sendReply(itemId: Int, text: String) async throws -> Reply {
+        try await request(.post, "/api/items/\(itemId)/replies/", body: ["text": text])
+    }
+
+    // MARK: - Check-ins
+
+    func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {
+        try await request(.post, "/api/checkins/", body: ["friend_id": friendId, "how": how.rawValue])
+    }
+
+    // MARK: - Plans
+
+    func addHomeDates(start: Date, end: Date) async throws -> HomeDate {
+        try await request(
+            .post,
+            "/api/home-dates/",
+            body: [
+                "start_date": DateFormatter.apiDate.string(from: start),
+                "end_date": DateFormatter.apiDate.string(from: end)
+            ]
+        )
+    }
+
+    func fetchOverlaps() async throws -> OverlapsResponse {
+        try await request(.get, "/api/overlaps/")
+    }
+
+    func createPlan(friendId: Int, title: String, date: Date) async throws -> Plan {
+        try await request(
+            .post,
+            "/api/plans/",
+            body: ["friend_id": friendId, "title": title, "date": DateFormatter.apiDate.string(from: date)]
+        )
+    }
+
+    func fetchPlans() async throws -> PlansResponse {
+        try await request(.get, "/api/plans/")
+    }
+
+    func cancelPlan(id: Int) async throws -> Plan {
+        try await request(.delete, "/api/plans/\(id)/")
+    }
+
     // MARK: - Helpers
 
     private func request<Response: Decodable>(

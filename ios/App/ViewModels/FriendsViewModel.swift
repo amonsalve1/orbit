@@ -18,7 +18,7 @@ extension FriendsView {
         var friends: FriendsResponse?
         var errorMessage: String?
         var alertMessage: String?
-        var isAddingFriend = false
+        var sheet: Sheet?
         var friendToRemove: Friend?
 
         private let api: APIService
@@ -90,6 +90,22 @@ extension FriendsView {
                 await fetchFriends()
             } catch {
                 alertMessage = error.localizedDescription
+            }
+        }
+
+    }
+
+    enum Sheet: Identifiable {
+
+        case addFriend
+        case checkIn(Friend)
+
+        var id: String {
+            switch self {
+            case .addFriend:
+                "addFriend"
+            case .checkIn(let friend):
+                "checkIn-\(friend.id)"
             }
         }
 
