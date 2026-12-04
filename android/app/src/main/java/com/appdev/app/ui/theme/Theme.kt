@@ -1,8 +1,11 @@
 package com.appdev.app.ui.theme
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 
 private val OrbitColorScheme = darkColorScheme(
     primary = TextMain,
@@ -28,7 +31,12 @@ private val OrbitColorScheme = darkColorScheme(
 fun OrbitTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = OrbitColorScheme,
-        typography = Typography,
-        content = content
-    )
+        typography = Typography
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides TextMain,
+            LocalTextStyle provides Typography.bodyLarge,
+            content = content
+        )
+    }
 }
