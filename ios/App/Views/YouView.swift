@@ -202,7 +202,7 @@ struct YouView: View {
     private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
         case .addItem:
-            AddShelfSheet {
+            SearchSheet(mode: .add) {
                 Task { await viewModel.fetch() }
             }
         case .editProfile(let user):
