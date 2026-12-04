@@ -16,53 +16,45 @@ struct FriendRow: View {
 
     // MARK: - Constants
 
-    private let checkInTitle = "check in"
+    private let checkInTitle = "log"
 
     // MARK: - UI
 
     var body: some View {
-        HStack(spacing: Constants.Padding.stackSpacing) {
-            moodDot
+        HStack(spacing: Constants.Padding.screenHorizontal) {
+            GlassPlanet(text: friend.name.initials, glow: friend.moodColor, size: Constants.Sizes.friendPlanet)
+
             nameStack
 
             Spacer()
 
-            signalText
             checkInButton
         }
     }
 
-    private var moodDot: some View {
-        Circle()
-            .fill(friend.moodColor)
-            .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
-    }
-
     private var nameStack: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
             Text(friend.name)
                 .font(Constants.Fonts.body)
                 .foregroundStyle(Constants.Colors.textPrimary)
 
-            if let mood = friend.mood {
-                Text(mood.rawValue)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.textSecondary)
-            }
+            Text(detailText)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.textSecondary)
         }
-    }
-
-    private var signalText: some View {
-        Text(friend.signalText)
-            .font(Constants.Fonts.caption)
-            .foregroundStyle(Constants.Colors.textSecondary)
     }
 
     private var checkInButton: some View {
         Button(checkInTitle, action: onCheckIn)
-            .font(Constants.Fonts.caption)
-            .tint(Constants.Colors.accent)
-            .buttonStyle(.borderless)
+            .buttonStyle(CapsuleButtonStyle())
+    }
+
+    // MARK: - Supporting
+
+    private var detailText: String {
+        [friend.mood?.rawValue, friend.signalText]
+            .compactMap { $0 }
+            .joined(separator: " · ")
     }
 
 }

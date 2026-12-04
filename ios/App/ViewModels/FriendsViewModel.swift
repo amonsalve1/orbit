@@ -20,6 +20,7 @@ extension FriendsView {
         var alertMessage: String?
         var sheet: Sheet?
         var friendToRemove: Friend?
+        var selectedFriend: Friend?
         var query = ""
 
         private let api: APIService

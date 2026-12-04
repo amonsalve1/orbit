@@ -28,6 +28,9 @@ struct FriendsView: View {
     var body: some View {
         content
             .navigationTitle(title)
+            .navigationDestination(item: $viewModel.selectedFriend) { friend in
+                FriendPageView(friendId: friend.id)
+            }
             .toolbar {
                 addButton
             }
@@ -158,12 +161,13 @@ struct FriendsView: View {
                 .plainRow()
 
             ForEach(friends) { friend in
-                    NavigationLink {
-                        FriendPageView(friendId: friend.id)
-                    } label: {
-                        FriendRow(friend: friend) {
-                            viewModel.sheet = .checkIn(friend)
-                        }
+                    FriendRow(friend: friend) {
+                        viewModel.sheet = .checkIn(friend)
+                    }
+                    .buttonStyle(.borderless)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        viewModel.selectedFriend = friend
                     }
                     .swipeActions {
                         Button(removeTitle, role: .destructive) {
