@@ -24,9 +24,7 @@ struct PlanetView: View {
     }
 
     private var planet: some View {
-        Circle()
-            .fill(friend.moodColor)
-            .frame(width: Constants.Sizes.planet, height: Constants.Sizes.planet)
+        GlassPlanet(text: friend.name.initials, glow: friend.moodColor, size: Constants.Sizes.planet)
             .overlay(alignment: .topTrailing) {
                 newDot
             }
@@ -44,7 +42,7 @@ struct PlanetView: View {
     private var nameText: some View {
         Text(friend.name)
             .font(Constants.Fonts.caption)
-            .foregroundStyle(Constants.Colors.textPrimary)
+            .foregroundStyle(Constants.Colors.textSecondary)
             .lineLimit(1)
             .fixedSize()
     }

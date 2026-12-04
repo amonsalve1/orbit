@@ -14,6 +14,10 @@ extension String {
         return DateFormatter.shortDate.string(from: date).lowercased()
     }
 
+    var initials: String {
+        split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
+    }
+
     var mediaURL: URL? {
         URL(string: hasPrefix("http") ? self : Config.baseURL + self)
     }

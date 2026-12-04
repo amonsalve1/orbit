@@ -22,6 +22,8 @@ enum Constants {
         static let fieldStroke = Color(hex: 0xADADAD)
         static let highlight = Color(hex: 0xE5E5E5)
         static let navBar = Color(hex: 0x25222C)
+        static let planetDark = Color(hex: 0x15131B)
+        static let planetLight = Color(hex: 0x4A4553)
         static let secondaryBackground = Color(hex: 0x28252F)
         static let textMuted = Color(hex: 0x656565)
         static let textOnHighlight = Color(hex: 0x0E0E0E)
@@ -79,11 +81,11 @@ enum Constants {
         static let overlapBar: CGFloat = 6
         static let overlapBarScale: CGFloat = 0.8
         static let pagePlanet: CGFloat = 88
-        static let planet: CGFloat = 40
+        static let planet: CGFloat = 44
         static let shelfCard: CGFloat = 140
         static let tabBar: CGFloat = 64
         static let tabHighlight: CGFloat = 52
-        static let you: CGFloat = 52
+        static let you: CGFloat = 64
 
     }
 
@@ -103,6 +105,7 @@ enum Constants {
 
         static let card: CGFloat = 1
         static let hairline: CGFloat = 0.5
+        static let you: CGFloat = 3
 
     }
 

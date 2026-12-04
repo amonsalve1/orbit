@@ -15,7 +15,6 @@ struct OrbitMapView: View {
 
     // MARK: - Constants
 
-    private let youTitle = "you"
 
     // MARK: - UI
 
@@ -42,13 +41,13 @@ struct OrbitMapView: View {
 
     private var you: some View {
         Circle()
-            .fill(Constants.Colors.accent)
+            .fill(Constants.Colors.planetDark)
             .frame(width: Constants.Sizes.you, height: Constants.Sizes.you)
             .overlay {
-                Text(youTitle)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.background)
+                Circle()
+                    .stroke(Constants.Colors.highlight, lineWidth: Constants.Stroke.you)
             }
+            .shadow(color: Constants.Colors.highlight.opacity(0.5), radius: Constants.Sizes.you * 0.2)
     }
 
     // MARK: - Supporting
