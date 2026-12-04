@@ -2,6 +2,7 @@ package com.appdev.app.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.appdev.app.data.model.Episode
 import com.appdev.app.data.model.Group
 import com.appdev.app.data.model.Prompt
 import com.appdev.app.data.repository.AuthRepository
@@ -28,6 +29,8 @@ data class GroupsUiState(
     val groups: List<Group>? = null,
     val selectedId: Int? = null,
     val prompts: List<Prompt> = emptyList(),
+    val episodes: List<Episode> = emptyList(),
+    val archive: Boolean = false,
     val draft: String = "",
     val newName: String = "",
     val newMember: String = "",
@@ -76,9 +79,11 @@ class GroupsViewModel @Inject constructor(
     }
 
     fun select(group: Group) {
-        _uiState.update { it.copy(selectedId = group.id, prompts = emptyList()) }
+        _uiState.update { it.copy(selectedId = group.id, prompts = emptyList(), episodes = emptyList()) }
         loadGroup(group.id)
     }
+
+    fun showArchive(archive: Boolean) = _uiState.update { it.copy(archive = archive) }
 
     fun setDraft(text: String) = _uiState.update { it.copy(draft = text) }
 
@@ -133,6 +138,11 @@ class GroupsViewModel @Inject constructor(
         viewModelScope.launch {
             groupRepository.getPrompts(groupId).onSuccess { prompts ->
                 _uiState.update { if (it.selectedId == groupId) it.copy(prompts = prompts) else it }
+            }
+        }
+        viewModelScope.launch {
+            groupRepository.getEpisodes(groupId).onSuccess { episodes ->
+                _uiState.update { if (it.selectedId == groupId) it.copy(episodes = episodes) else it }
             }
         }
     }

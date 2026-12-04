@@ -1,5 +1,7 @@
 package com.appdev.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,8 +34,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.appdev.app.data.model.Answer
+import com.appdev.app.data.model.Episode
 import com.appdev.app.data.model.Group
 import com.appdev.app.ui.components.AnswerSheet
+import com.appdev.app.ui.components.AudioRow
 import com.appdev.app.ui.components.Chip
 import com.appdev.app.ui.components.ErrorStateView
 import com.appdev.app.ui.components.GlassCard
@@ -45,9 +51,11 @@ import com.appdev.app.ui.components.SectionLabel
 import com.appdev.app.ui.components.Toast
 import com.appdev.app.ui.theme.OrbitTheme
 import com.appdev.app.ui.theme.Padding
+import com.appdev.app.ui.theme.TextMain
 import com.appdev.app.ui.theme.TextMuted
 import com.appdev.app.util.firstName
 import com.appdev.app.util.mediaUrl
+import com.appdev.app.util.shortDate
 import com.appdev.app.viewmodel.GroupsSheet
 import com.appdev.app.viewmodel.GroupsUiState
 import com.appdev.app.viewmodel.GroupsViewModel
@@ -65,7 +73,8 @@ fun GroupsScreen(
         onAnswer = { groupsViewModel.showSheet(GroupsSheet.Answer) },
         onNew = { groupsViewModel.showSheet(GroupsSheet.New) },
         onDraftChange = groupsViewModel::setDraft,
-        onSetPrompt = groupsViewModel::setPrompt
+        onSetPrompt = groupsViewModel::setPrompt,
+        onArchive = groupsViewModel::showArchive
     )
 
     if (uiState.sheet == GroupsSheet.New) {
@@ -126,7 +135,8 @@ private fun GroupsScreenContent(
     onAnswer: () -> Unit,
     onNew: () -> Unit,
     onDraftChange: (String) -> Unit,
-    onSetPrompt: () -> Unit
+    onSetPrompt: () -> Unit,
+    onArchive: (Boolean) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -185,7 +195,17 @@ private fun GroupsScreenContent(
                     }
                 }
 
-                uiState.current?.let { prompt ->
+                Row(
+                    modifier = Modifier.padding(top = Padding.section),
+                    horizontalArrangement = Arrangement.spacedBy(Padding.section)
+                ) {
+                    UnderlineTab(text = "responses", selected = !uiState.archive, onClick = { onArchive(false) })
+                    UnderlineTab(text = "archive", selected = uiState.archive, onClick = { onArchive(true) })
+                }
+
+                if (uiState.archive) {
+                    Archive(episodes = uiState.episodes)
+                } else uiState.current?.let { prompt ->
                     if (!uiState.answered && prompt.answers.isNotEmpty()) {
                         GlassCard(modifier = Modifier.padding(top = Padding.section)) {
                             Text(
@@ -203,6 +223,60 @@ private fun GroupsScreenContent(
 
             uiState.error != null -> ErrorStateView(message = uiState.error, onRetry = onRetry)
             else -> LoadingView()
+        }
+    }
+}
+
+@Composable
+private fun UnderlineTab(text: String, selected: Boolean, onClick: () -> Unit) {
+    Column(modifier = Modifier.clickable(onClick = onClick)) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (selected) TextMain else TextMuted
+        )
+        Box(
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .height(2.dp)
+                .fillMaxWidth()
+                .background(if (selected) TextMain else Color.Transparent)
+        )
+    }
+}
+
+@Composable
+private fun Archive(episodes: List<Episode>) {
+    Column(
+        modifier = Modifier.padding(top = Padding.medium),
+        verticalArrangement = Arrangement.spacedBy(Padding.medium)
+    ) {
+        if (episodes.isEmpty()) {
+            Text(text = "past weeks show up here", style = MaterialTheme.typography.bodyLarge, color = TextMuted)
+        }
+        episodes.forEach { episode ->
+            GlassCard {
+                SectionLabel("week of ${shortDate(episode.weekStart)}")
+                Text(
+                    text = episode.text,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 4.dp, bottom = Padding.medium)
+                )
+                val recap = episode.audioUrl
+                if (recap != null) {
+                    AudioRow(url = recap, label = "recap")
+                } else {
+                    episode.clips.forEach { clip ->
+                        clip.audioUrl?.let {
+                            AudioRow(
+                                url = it,
+                                label = firstName(clip.user.name).lowercase(),
+                                modifier = Modifier.padding(bottom = Padding.small)
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -252,7 +326,8 @@ private fun GroupsScreenPreview() {
             onAnswer = {},
             onNew = {},
             onDraftChange = {},
-            onSetPrompt = {}
+            onSetPrompt = {},
+            onArchive = {}
         )
     }
 }
