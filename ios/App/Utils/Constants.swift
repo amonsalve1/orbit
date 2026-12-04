@@ -180,6 +180,7 @@ enum Constants {
         static let ringMiddle: CGFloat = 111
         static let ringOuter: CGFloat = 168
         static let ringDot: CGFloat = 6
+        static let loaderCore: CGFloat = 14
         static let pulseRingInner: CGFloat = 63.9 / 41
         static let pulseRingOuter: CGFloat = 81.7 / 41
         static let pulseRingWave: CGFloat = 2.6
@@ -271,6 +272,7 @@ enum Constants {
         static let sweep = Animation.linear(duration: 4).repeatForever(autoreverses: false)
         static let wobble = Animation.easeInOut(duration: 1.25)
         static let dishWobble: Double = 8
+        static let entranceRise: CGFloat = 12
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
