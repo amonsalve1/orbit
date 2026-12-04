@@ -273,6 +273,13 @@ enum Constants {
         static let wobble = Animation.easeInOut(duration: 1.25)
         static let dishWobble: Double = 8
         static let entranceRise: CGFloat = 12
+        static let haloBreath = Animation.easeInOut(duration: 4)
+        static let haloLow: CGFloat = 0.95
+        static let haloHigh: CGFloat = 1.04
+        static let ringSpin = Animation.linear(duration: 60).repeatForever(autoreverses: false)
+        static let moonOrbit = Animation.linear(duration: 40).repeatForever(autoreverses: false)
+        static let launchLift: CGFloat = 30
+        static let launchScale: CGFloat = 0.4
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18

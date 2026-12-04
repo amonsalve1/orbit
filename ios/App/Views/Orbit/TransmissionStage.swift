@@ -11,6 +11,9 @@ struct TransmissionStage: View {
 
     // MARK: - Properties
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isSpinning = false
+
     let item: CatalogItem
     var isLocked = false
 
@@ -31,6 +34,9 @@ struct TransmissionStage: View {
             .background {
                 orbits
                     .offset(y: stageOffset)
+            }
+            .onAppear {
+                isSpinning = !reduceMotion
             }
     }
 
@@ -55,14 +61,29 @@ struct TransmissionStage: View {
     private var orbits: some View {
         ZStack {
             halo
+                .phaseAnimator(reduceMotion ? [1] : [Constants.Motion.haloLow, Constants.Motion.haloHigh]) { content, breath in
+                    content
+                        .scaleEffect(breath)
+                } animation: { _ in
+                    Constants.Motion.haloBreath
+                }
 
             image("transmission-orbit-outer", size: Constants.Sizes.transmissionOrbitOuter)
 
             image("transmission-orbit-inner", size: Constants.Sizes.transmissionOrbitInner)
 
             image("transmission-ring", size: Constants.Sizes.transmissionRing)
-                .rotationEffect(.degrees(ringAngle))
+                .rotationEffect(.degrees(ringAngle + (isSpinning ? 360 : 0)))
+                .animation(isSpinning ? Constants.Motion.ringSpin : nil, value: isSpinning)
 
+            moons
+                .rotationEffect(.degrees(isSpinning ? 360 : 0))
+                .animation(isSpinning ? Constants.Motion.moonOrbit : nil, value: isSpinning)
+        }
+    }
+
+    private var moons: some View {
+        ZStack {
             image("transmission-moon-small", size: Constants.Sizes.transmissionMoonSmall)
                 .offset(smallMoonOffset)
 
@@ -72,6 +93,7 @@ struct TransmissionStage: View {
             image("transmission-moon-warm", size: Constants.Sizes.transmissionMoonWarm)
                 .offset(warmMoonOffset)
         }
+        .frame(width: Constants.Sizes.transmissionOrbitOuter, height: Constants.Sizes.transmissionOrbitOuter)
     }
 
     private var halo: some View {

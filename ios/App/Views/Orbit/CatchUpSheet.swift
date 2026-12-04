@@ -52,6 +52,8 @@ struct CatchUpSheet: View {
         Text(viewModel.headerText)
             .font(Constants.Fonts.transmission)
             .foregroundStyle(Constants.Colors.textPrimary)
+            .contentTransition(.numericText())
+            .motion(Constants.Motion.select, value: viewModel.headerText)
             .frame(maxWidth: .infinity)
             .overlay(alignment: .trailing) {
                 closeButton
@@ -198,11 +200,43 @@ struct CatchUpSheet: View {
                 Image("transmission-send")
                     .resizable()
                     .frame(width: Constants.Sizes.transmissionSend, height: Constants.Sizes.transmissionSend)
+                    .keyframeAnimator(initialValue: Launch(), trigger: viewModel.sentIds.count) { content, launch in
+                        content
+                            .scaleEffect(launch.scale)
+                            .offset(y: launch.lift)
+                            .opacity(launch.opacity)
+                    } keyframes: { _ in
+                        KeyframeTrack(\.lift) {
+                            CubicKeyframe(-Constants.Motion.launchLift, duration: 0.3)
+                            CubicKeyframe(0, duration: 0.01)
+                        }
+                        KeyframeTrack(\.scale) {
+                            CubicKeyframe(Constants.Motion.launchScale, duration: 0.3)
+                            SpringKeyframe(1, duration: 0.3)
+                        }
+                        KeyframeTrack(\.opacity) {
+                            CubicKeyframe(0, duration: 0.3)
+                            CubicKeyframe(1, duration: 0.25)
+                        }
+                    }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressButtonStyle())
+            .sensoryFeedback(.success, trigger: viewModel.sentIds.count)
             .opacity(viewModel.canSend ? 1 : 0.6)
             .disabled(!viewModel.canSend)
         }
+    }
+
+}
+
+extension CatchUpSheet {
+
+    struct Launch {
+
+        var lift: CGFloat = 0
+        var scale: CGFloat = 1
+        var opacity: Double = 1
+
     }
 
 }
