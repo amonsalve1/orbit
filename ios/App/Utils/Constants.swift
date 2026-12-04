@@ -55,6 +55,7 @@ enum Constants {
         static let body = Font.system(size: 12, design: .monospaced)
         static let caption = Font.system(size: 10, design: .monospaced)
         static let capsuleCaption = Font.system(size: 9, design: .monospaced)
+        static let prompt = Font.system(size: 20, design: .monospaced)
         static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
         static let countdown = Font.system(size: 30, design: .monospaced)
@@ -101,6 +102,8 @@ enum Constants {
         static let bannerIcon: CGFloat = 40
         static let chartHeader: CGFloat = 32
         static let capsuleAvatar: CGFloat = 20
+        static let chipIconHeight: CGFloat = 12
+        static let chipIconWidth: CGFloat = 22.5
         static let circleButton: CGFloat = 26
         static let countdownArc: CGFloat = 741
         static let countdownPlanet: CGFloat = 20
@@ -119,6 +122,7 @@ enum Constants {
         static let incomingOuterInset: CGFloat = 5.9
         static let layerArc: CGFloat = 1291
         static let liveDot: CGFloat = 8
+        static let lockedBlur: CGFloat = 7.95
         static let requestPlanet: CGFloat = 36
         static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
@@ -132,12 +136,16 @@ enum Constants {
         static let newDot: CGFloat = 10
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
+        static let promptButton: CGFloat = 303
+        static let promptGap: CGFloat = 72
         static let readoutArrow: CGFloat = 9
         static let shelfArc: CGFloat = 636
         static let shelfCard: CGFloat = 140
         static let stageMoon: CGFloat = 21
         static let tabBar: CGFloat = 64
         static let tabGroupsIcon: CGFloat = 14
+        static let tileDuration: CGFloat = 31
+        static let tileHeight: CGFloat = 139
         static let tabIcon: CGFloat = 18
         static let tabSystemDot: CGFloat = 8
         static let tabHighlight: CGFloat = 52
@@ -153,6 +161,8 @@ enum Constants {
         static let banner: CGFloat = 20
         static let field: CGFloat = 16
         static let pill: CGFloat = 200
+        static let tile: CGFloat = 13
+        static let tileDuration: CGFloat = 7
 
     }
 

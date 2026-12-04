@@ -19,6 +19,9 @@ extension GroupsView {
         var prompts: [Int: Prompt] = [:]
         var errorMessage: String?
         var sheet: Sheet?
+        var selectedGroupId: Int?
+        var tab: Tab = .search
+        var query = ""
 
         private let api: APIService
         private let sessionStore: SessionStore
@@ -28,6 +31,31 @@ extension GroupsView {
         init(api: APIService = API.service, sessionStore: SessionStore = .shared) {
             self.api = api
             self.sessionStore = sessionStore
+        }
+
+        // MARK: - Computed Properties
+
+        var selectedGroup: FriendGroup? {
+            groups?.first { $0.id == selectedGroupId } ?? groups?.first
+        }
+
+        var selectedPrompt: Prompt? {
+            selectedGroup.flatMap { prompts[$0.id] }
+        }
+
+        var promptText: String {
+            selectedPrompt?.text ?? "no prompt this week yet"
+        }
+
+        var hasAnsweredSelected: Bool {
+            selectedPrompt.map(hasAnswered) ?? false
+        }
+
+        var visibleAnswers: [Answer] {
+            let search = query.trimmingCharacters(in: .whitespaces).lowercased()
+            let answers = selectedPrompt?.answers ?? []
+            guard !search.isEmpty else { return answers }
+            return answers.filter { $0.user.username.contains(search) || $0.user.name.lowercased().contains(search) }
         }
 
         // MARK: - Requests
@@ -65,16 +93,24 @@ extension GroupsView {
 
         // MARK: - Helpers
 
-        func countText(for group: FriendGroup) -> String {
-            "\(prompts[group.id]?.answers.count ?? 0) of \(group.members.count) in"
-        }
-
-        func answeredText(for prompt: Prompt) -> String {
-            "in: " + prompt.answers.map(\.user.username).joined(separator: ", ")
-        }
-
         func hasAnswered(_ prompt: Prompt) -> Bool {
             prompt.answers.contains { $0.user.id == sessionStore.session?.user.id }
+        }
+
+    }
+
+    enum Tab: CaseIterable {
+
+        case search
+        case archive
+
+        var title: String {
+            switch self {
+            case .search:
+                "search"
+            case .archive:
+                "archive"
+            }
         }
 
     }
@@ -83,6 +119,7 @@ extension GroupsView {
 
         case answer(Prompt)
         case createGroup
+        case recap(FriendGroup)
 
         var id: String {
             switch self {
@@ -90,6 +127,8 @@ extension GroupsView {
                 "answer-\(prompt.id)"
             case .createGroup:
                 "createGroup"
+            case .recap(let group):
+                "recap-\(group.id)"
             }
         }
 

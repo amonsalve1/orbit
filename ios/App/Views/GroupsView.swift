@@ -17,19 +17,20 @@ struct GroupsView: View {
 
     private let title = "groups"
     private let emptyMessage = "start a group with your friends"
-    private let noPromptMessage = "no prompt this week yet"
-    private let answerTitle = "answer"
-    private let answeredTitle = "you're in"
+    private let newTitle = "+ new"
+    private let searchPrompt = "search"
+    private let lockedMessage = "answer to see others' responses"
     private let pastWeeksTitle = "past weeks"
+    private let columns = Array(
+        repeating: GridItem(.flexible(), spacing: Constants.Padding.section - Constants.Padding.cardSpacing),
+        count: 3
+    )
 
     // MARK: - UI
 
     var body: some View {
         content
             .navigationTitle(title)
-            .toolbar {
-                addButton
-            }
             .task {
                 await viewModel.fetch()
             }
@@ -55,76 +56,124 @@ struct GroupsView: View {
         }
     }
 
-    private var addButton: some View {
-        Button {
-            viewModel.sheet = .createGroup
-        } label: {
-            Image(systemName: "plus")
-        }
-        .tint(Constants.Colors.accent)
-    }
-
     // MARK: - Supporting
 
     private func groupList(_ groups: [FriendGroup]) -> some View {
-        List(groups) { group in
-            Section(group.name) {
-                promptRow(group)
-
-                NavigationLink(pastWeeksTitle) {
-                    EpisodesView(group: group)
-                }
-                .font(Constants.Fonts.body)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing + 2) {
+                chips(groups)
+                prompt
+                tabs
+                tabContent
             }
+            .padding(.horizontal, Constants.Padding.stackSpacing)
         }
         .refreshable {
             await viewModel.fetch()
         }
     }
 
-    @ViewBuilder
-    private func promptRow(_ group: FriendGroup) -> some View {
-        if let prompt = viewModel.prompts[group.id] {
-            VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing) {
-                Text("this week: \(prompt.text)")
-                    .font(Constants.Fonts.body)
-                    .foregroundStyle(Constants.Colors.textPrimary)
-
-                HStack {
-                    Text(viewModel.countText(for: group))
-                        .font(Constants.Fonts.caption)
-                        .foregroundStyle(Constants.Colors.textSecondary)
-
-                    Spacer()
-
-                    answerButton(prompt)
+    private func chips(_ groups: [FriendGroup]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Constants.Padding.cardSpacing + 2) {
+                ForEach(groups) { group in
+                    GroupChip(title: group.name, isSelected: group.id == viewModel.selectedGroup?.id) {
+                        viewModel.selectedGroupId = group.id
+                    }
                 }
 
-                if viewModel.hasAnswered(prompt) {
-                    Text(viewModel.answeredText(for: prompt))
-                        .font(Constants.Fonts.caption)
-                        .foregroundStyle(Constants.Colors.textSecondary)
+                GroupChip(title: newTitle, isSelected: false, showsIcon: false) {
+                    viewModel.sheet = .createGroup
                 }
             }
-        } else {
-            Text(noPromptMessage)
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textSecondary)
+            .padding(.vertical, Constants.Stroke.card)
         }
     }
 
-    @ViewBuilder
-    private func answerButton(_ prompt: Prompt) -> some View {
-        if viewModel.hasAnswered(prompt) {
-            Text(answeredTitle)
-                .font(Constants.Fonts.caption)
-                .foregroundStyle(Constants.Colors.accent)
-        } else {
-            Button(answerTitle) {
-                viewModel.sheet = .answer(prompt)
-            }
-            .buttonStyle(CapsuleButtonStyle())
+    private var prompt: some View {
+        PromptCard(
+            text: viewModel.promptText,
+            hasAnswered: viewModel.hasAnsweredSelected,
+            action: promptAction
+        )
+    }
+
+    private var promptAction: (() -> Void)? {
+        guard let prompt = viewModel.selectedPrompt else { return nil }
+
+        if viewModel.hasAnsweredSelected {
+            guard let group = viewModel.selectedGroup else { return nil }
+            return { viewModel.sheet = .recap(group) }
         }
+        return { viewModel.sheet = .answer(prompt) }
+    }
+
+    private var tabs: some View {
+        HStack(spacing: Constants.Padding.section - Constants.Padding.planetLabel) {
+            ForEach(Tab.allCases, id: \.self) { tab in
+                Button {
+                    viewModel.tab = tab
+                } label: {
+                    VStack(spacing: Constants.Padding.planetLabel) {
+                        Text(tab.title)
+                            .font(Constants.Fonts.body)
+                            .foregroundStyle(Constants.Colors.textPrimary)
+
+                        Rectangle()
+                            .fill(viewModel.tab == tab ? Constants.Colors.highlight : .clear)
+                            .frame(height: Constants.Stroke.card * 2)
+                    }
+                    .fixedSize()
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.top, Constants.Padding.section - Constants.Padding.planetLabel)
+        .padding(.horizontal, Constants.Padding.planetLabel)
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch viewModel.tab {
+        case .search:
+            searchContent
+        case .archive:
+            if let group = viewModel.selectedGroup {
+                NavigationLink(pastWeeksTitle) {
+                    EpisodesView(group: group)
+                }
+                .font(Constants.Fonts.body)
+                .padding(.top, Constants.Padding.stackSpacing)
+            }
+        }
+    }
+
+    private var searchContent: some View {
+        VStack(spacing: Constants.Padding.screenHorizontal) {
+            if viewModel.hasAnsweredSelected {
+                SearchField(prompt: searchPrompt, text: $viewModel.query)
+            } else {
+                Text(lockedMessage)
+                    .font(Constants.Fonts.body)
+                    .foregroundStyle(Constants.Colors.textMuted)
+                    .frame(maxWidth: .infinity)
+                    .padding(Constants.Padding.screenHorizontal)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: Constants.Radius.field)
+                            .stroke(Constants.Colors.fieldStroke, lineWidth: Constants.Stroke.hairline)
+                    }
+            }
+
+            LazyVGrid(columns: columns, spacing: Constants.Padding.screenHorizontal) {
+                ForEach(viewModel.visibleAnswers) { answer in
+                    AnswerTile(answer: answer)
+                }
+            }
+            .blur(radius: viewModel.hasAnsweredSelected ? 0 : Constants.Sizes.lockedBlur)
+            .allowsHitTesting(viewModel.hasAnsweredSelected)
+        }
+        .padding(.horizontal, Constants.Padding.planetLabel)
+        .padding(.top, Constants.Padding.cardSpacing)
     }
 
     @ViewBuilder
@@ -137,6 +186,11 @@ struct GroupsView: View {
         case .createGroup:
             CreateGroupSheet {
                 Task { await viewModel.fetch() }
+            }
+        case .recap(let group):
+            NavigationStack {
+                EpisodesView(group: group)
+                    .screenBackground()
             }
         }
     }
