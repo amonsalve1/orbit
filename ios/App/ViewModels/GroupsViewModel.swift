@@ -78,11 +78,14 @@ extension GroupsView {
     enum Sheet: Identifiable {
 
         case answer(Prompt)
+        case createGroup
 
         var id: String {
             switch self {
             case .answer(let prompt):
                 "answer-\(prompt.id)"
+            case .createGroup:
+                "createGroup"
             }
         }
 

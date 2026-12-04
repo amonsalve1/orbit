@@ -26,8 +26,14 @@ struct GroupsView: View {
     var body: some View {
         content
             .navigationTitle(title)
+            .toolbar {
+                addButton
+            }
             .task {
                 await viewModel.fetch()
+            }
+            .sheet(item: $viewModel.sheet) { sheet in
+                sheetContent(sheet)
             }
     }
 
@@ -46,6 +52,15 @@ struct GroupsView: View {
         } else {
             LoadingView()
         }
+    }
+
+    private var addButton: some View {
+        Button {
+            viewModel.sheet = .createGroup
+        } label: {
+            Image(systemName: "plus")
+        }
+        .tint(Constants.Colors.accent)
     }
 
     // MARK: - Supporting
@@ -99,6 +114,18 @@ struct GroupsView: View {
             .font(Constants.Fonts.caption)
             .tint(Constants.Colors.accent)
             .buttonStyle(.bordered)
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .answer:
+            EmptyView()
+        case .createGroup:
+            CreateGroupSheet {
+                Task { await viewModel.fetch() }
+            }
         }
     }
 
