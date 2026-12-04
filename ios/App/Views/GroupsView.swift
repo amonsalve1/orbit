@@ -20,7 +20,7 @@ struct GroupsView: View {
     private let newTitle = "+ new"
     private let searchPrompt = "search"
     private let lockedMessage = "answer to see others' responses"
-    private let pastWeeksTitle = "past weeks"
+    private let emptyArchiveMessage = "no past weeks yet"
     private let columns = Array(
         repeating: GridItem(.flexible(), spacing: Constants.Padding.section - Constants.Padding.cardSpacing),
         count: 3
@@ -138,13 +138,33 @@ struct GroupsView: View {
         case .search:
             searchContent
         case .archive:
-            if let group = viewModel.selectedGroup {
-                NavigationLink(pastWeeksTitle) {
-                    EpisodesView(group: group)
-                }
-                .font(Constants.Fonts.body)
-                .padding(.top, Constants.Padding.stackSpacing)
+            archiveContent
+        }
+    }
+
+    private var archiveContent: some View {
+        VStack(spacing: Constants.Padding.cardSpacing + 2) {
+            if viewModel.selectedEpisodes.isEmpty {
+                Text(emptyArchiveMessage)
+                    .font(Constants.Fonts.body)
+                    .foregroundStyle(Constants.Colors.textSecondary)
             }
+
+            ForEach(viewModel.selectedEpisodes) { episode in
+                ArchiveRow(
+                    title: viewModel.weekText(for: episode),
+                    speakerText: viewModel.player.speakerText,
+                    isPlaying: viewModel.player.playing == episode
+                ) {
+                    viewModel.sheet = .photos(episode)
+                } onVoice: {
+                    viewModel.player.toggle(episode)
+                }
+            }
+        }
+        .padding(.top, Constants.Padding.cardSpacing)
+        .task(id: viewModel.selectedGroup?.id) {
+            await viewModel.fetchEpisodes()
         }
     }
 
@@ -187,6 +207,8 @@ struct GroupsView: View {
             CreateGroupSheet {
                 Task { await viewModel.fetch() }
             }
+        case .photos(let episode):
+            EpisodePhotosSheet(episode: episode)
         case .recap(let group):
             NavigationStack {
                 EpisodesView(group: group)

@@ -22,6 +22,9 @@ extension GroupsView {
         var selectedGroupId: Int?
         var tab: Tab = .search
         var query = ""
+        var episodes: [Int: [Episode]] = [:]
+
+        let player = ClipPlayer()
 
         private let api: APIService
         private let sessionStore: SessionStore
@@ -51,6 +54,10 @@ extension GroupsView {
             selectedPrompt.map(hasAnswered) ?? false
         }
 
+        var selectedEpisodes: [Episode] {
+            selectedGroup.flatMap { episodes[$0.id] } ?? []
+        }
+
         var visibleAnswers: [Answer] {
             let search = query.trimmingCharacters(in: .whitespaces).lowercased()
             let answers = selectedPrompt?.answers ?? []
@@ -74,6 +81,11 @@ extension GroupsView {
             } catch {}
         }
 
+        func fetchEpisodes() async {
+            guard let group = selectedGroup else { return }
+            episodes[group.id] = (try? await api.fetchEpisodes(groupId: group.id).episodes) ?? []
+        }
+
         private func newestPrompts(for groups: [FriendGroup]) async throws -> [Int: Prompt] {
             try await withThrowingTaskGroup(of: (Int, Prompt?).self) { taskGroup in
                 for group in groups {
@@ -92,6 +104,17 @@ extension GroupsView {
         }
 
         // MARK: - Helpers
+
+        func weekText(for episode: Episode) -> String {
+            guard let start = DateFormatter.apiDate.date(from: episode.weekStart),
+                  let end = Calendar.current.date(byAdding: .day, value: 6, to: start) else {
+                return episode.weekStart
+            }
+            let sameMonth = Calendar.current.isDate(start, equalTo: end, toGranularity: .month)
+            let endFormatter = sameMonth ? DateFormatter.dayNumber : DateFormatter.weekDay
+            let endText = endFormatter.string(from: end)
+            return "\(DateFormatter.weekDay.string(from: start)) to \(endText)".lowercased()
+        }
 
         func hasAnswered(_ prompt: Prompt) -> Bool {
             prompt.answers.contains { $0.user.id == sessionStore.session?.user.id }
@@ -119,6 +142,7 @@ extension GroupsView {
 
         case answer(Prompt)
         case createGroup
+        case photos(Episode)
         case recap(FriendGroup)
 
         var id: String {
@@ -127,6 +151,8 @@ extension GroupsView {
                 "answer-\(prompt.id)"
             case .createGroup:
                 "createGroup"
+            case .photos(let episode):
+                "photos-\(episode.id)"
             case .recap(let group):
                 "recap-\(group.id)"
             }

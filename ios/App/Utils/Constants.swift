@@ -80,6 +80,7 @@ enum Constants {
 
     enum Padding {
 
+        static let archiveIcons: CGFloat = 9.4
         static let capsuleHorizontal: CGFloat = 40
         static let card: CGFloat = 12
         static let cardSpacing: CGFloat = 6
@@ -98,6 +99,7 @@ enum Constants {
 
     enum Sizes {
 
+        static let archiveIcon: CGFloat = 31.3
         static let badge: CGFloat = 18
         static let bannerIcon: CGFloat = 40
         static let chartHeader: CGFloat = 32
