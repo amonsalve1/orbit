@@ -72,21 +72,6 @@ extension TabShellView {
             }
         }
 
-        var symbol: String {
-            switch self {
-            case .system:
-                "circle.circle"
-            case .plans:
-                "airplane.departure"
-            case .signals:
-                "dot.radiowaves.left.and.right"
-            case .groups:
-                "point.3.connected.trianglepath.dotted"
-            case .profile:
-                "globe.americas"
-            }
-        }
-
     }
 
 }

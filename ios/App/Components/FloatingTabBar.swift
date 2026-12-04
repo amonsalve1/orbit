@@ -44,8 +44,7 @@ struct FloatingTabBar: View {
             }
         } label: {
             VStack(spacing: Constants.Padding.cardSpacing) {
-                Image(systemName: tab.symbol)
-                    .font(Constants.Fonts.headline)
+                TabIcon(tab: tab)
 
                 Text(tab.title)
                     .font(Constants.Fonts.tabLabel)

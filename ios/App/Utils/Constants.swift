@@ -93,6 +93,9 @@ enum Constants {
         static let planet: CGFloat = 44
         static let shelfCard: CGFloat = 140
         static let tabBar: CGFloat = 64
+        static let tabGroupsIcon: CGFloat = 14
+        static let tabIcon: CGFloat = 18
+        static let tabSystemDot: CGFloat = 8
         static let tabHighlight: CGFloat = 52
         static let you: CGFloat = 64
 
