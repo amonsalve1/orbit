@@ -16,11 +16,13 @@ extension AddShelfSheet {
         // MARK: - Properties
 
         var selectedItem: CatalogItem?
-        var shelf = "lately"
         var errorMessage: String?
         var isSubmitting = false
 
-        let shelves = ["lately", "favorites"]
+        let search = CatalogSearchList.ViewModel()
+        let kinds: [CatalogKind] = [.music, .game, .show, .book]
+
+        private let shelf = "lately"
 
         private let api: APIService
 
@@ -34,6 +36,23 @@ extension AddShelfSheet {
 
         var canSubmit: Bool {
             selectedItem != nil && !isSubmitting
+        }
+
+        var resultsToShow: [CatalogItem] {
+            Array((search.results ?? []).prefix(maxResults))
+        }
+
+        private let maxResults = 4
+
+        // MARK: - Helpers
+
+        func selectKind(_ kind: CatalogKind) {
+            search.kind = kind
+            selectedItem = nil
+        }
+
+        func detailText(for item: CatalogItem) -> String {
+            [item.title, item.subtitle].compactMap { $0 }.joined(separator: " by ")
         }
 
         // MARK: - Requests
