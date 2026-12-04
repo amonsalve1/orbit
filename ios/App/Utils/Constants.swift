@@ -114,8 +114,10 @@ enum Constants {
         static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
         static let moonCenter: CGFloat = 54
+        static let moonGlint: CGFloat = 3
         static let moonHighlight: CGFloat = 61
         static let moonLabel: CGFloat = 84
+        static let moonRimScale: CGFloat = 128 / 116
         static let moonSide: CGFloat = 47.5
         static let newDot: CGFloat = 10
         static let pagePlanet: CGFloat = 88

@@ -75,9 +75,7 @@ struct MoonArc: View {
                             .frame(width: Constants.Sizes.moonHighlight, height: Constants.Sizes.moonHighlight)
                     }
 
-                    Image(shelfItem.item.kind.orb)
-                        .resizable()
-                        .frame(width: size, height: size)
+                    MoonView(item: shelfItem.item, size: size, showsRim: !isHighlighted)
                 }
 
                 VStack(spacing: Constants.Padding.planetLabel) {
