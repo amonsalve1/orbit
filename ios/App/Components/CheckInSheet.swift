@@ -19,8 +19,8 @@ struct CheckInSheet: View {
 
     // MARK: - Constants
 
-    private let title = "check in"
-    private let cancelTitle = "cancel"
+    private let question = "how did you connect today?"
+    private let saveTitle = "save manual log"
 
     // MARK: - Init
 
@@ -33,65 +33,60 @@ struct CheckInSheet: View {
     // MARK: - UI
 
     var body: some View {
-        NavigationStack {
-            methodList
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        cancelButton
+        OrbitSheet {
+            SheetSection(label: question) {
+                FlowLayout(spacing: Constants.Padding.cardSpacing + 2) {
+                    ForEach(viewModel.methods) { method in
+                        methodChip(method)
                     }
                 }
-        }
-    }
+            }
 
-    private var methodList: some View {
-        List {
-            Section("how did you catch up with \(name)?") {
-                ForEach(CheckInMethod.allCases) { method in
-                    methodButton(method)
+            errorText
+
+            Spacer(minLength: 0)
+
+            GlowButton(title: saveTitle, isEnabled: viewModel.canSubmit, isFilled: viewModel.canSubmit) {
+                Task {
+                    if await viewModel.submit() {
+                        onCheckIn()
+                        dismiss()
+                    }
                 }
             }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.error)
-            }
         }
     }
 
-    private var cancelButton: some View {
-        Button(cancelTitle) {
-            dismiss()
+    @ViewBuilder
+    private var errorText: some View {
+        if let errorMessage = viewModel.errorMessage {
+            Text(errorMessage)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.error)
         }
-        .tint(Constants.Colors.accent)
     }
 
     // MARK: - Supporting
 
-    private func methodButton(_ method: CheckInMethod) -> some View {
-        Button {
-            Task {
-                if await viewModel.checkIn(method) {
-                    onCheckIn()
-                    dismiss()
-                }
-            }
+    private func methodChip(_ method: CheckInMethod) -> some View {
+        let isSelected = viewModel.method == method
+
+        return Button {
+            viewModel.method = method
         } label: {
-            HStack {
-                Text(method.rawValue)
-                    .font(Constants.Fonts.body)
-                    .foregroundStyle(Constants.Colors.textPrimary)
-
-                Spacer()
-
-                if viewModel.submittingMethod == method {
-                    ProgressView()
+            Text(method.title)
+                .font(Constants.Fonts.body)
+                .fontWeight(isSelected ? .bold : .regular)
+                .foregroundStyle(isSelected ? Constants.Colors.textOnHighlight : Constants.Colors.textSecondary)
+                .padding(.horizontal, Constants.Padding.section - Constants.Padding.planetLabel)
+                .padding(.vertical, Constants.Padding.cardSpacing + 2)
+                .background(isSelected ? Constants.Colors.textSecondary : .clear, in: Capsule())
+                .overlay {
+                    Capsule()
+                        .stroke(Constants.Colors.fieldStroke)
                 }
-            }
         }
-        .disabled(viewModel.submittingMethod != nil)
+        .buttonStyle(.plain)
     }
 
 }

@@ -13,6 +13,7 @@ struct GlowButton: View {
 
     let title: String
     var isEnabled = true
+    var isFilled = false
     let action: () -> Void
 
     // MARK: - UI
@@ -21,10 +22,11 @@ struct GlowButton: View {
         Button(action: action) {
             Text(title)
                 .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textPrimary)
+                .fontWeight(isFilled ? .bold : .regular)
+                .foregroundStyle(isFilled ? Constants.Colors.textOnHighlight : Constants.Colors.textPrimary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Constants.Padding.stackSpacing)
-                .background(Constants.Colors.field, in: Capsule())
+                .background(isFilled ? Constants.Colors.highlight : Constants.Colors.field, in: Capsule())
                 .overlay {
                     Capsule()
                         .stroke(Constants.Colors.fieldStroke)

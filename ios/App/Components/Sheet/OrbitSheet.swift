@@ -37,7 +37,7 @@ struct OrbitSheet<Content: View>: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .presentationBackground(Constants.Colors.sheet)
         .presentationCornerRadius(Constants.Radius.sheet)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.height(Constants.Sizes.sheetHeight), .large])
         .presentationDragIndicator(.hidden)
     }
 

@@ -146,6 +146,7 @@ enum Constants {
         static let promptButton: CGFloat = 303
         static let promptGap: CGFloat = 72
         static let readoutArrow: CGFloat = 9
+        static let sheetHeight: CGFloat = 408
         static let shelfArc: CGFloat = 636
         static let shelfCard: CGFloat = 140
         static let stageMoon: CGFloat = 21
