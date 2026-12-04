@@ -32,7 +32,7 @@ struct QuestionCard: View {
         }
         .padding(Constants.Padding.card)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Constants.Colors.secondaryBackground, in: RoundedRectangle(cornerRadius: Constants.Radius.card))
+        .glassCard()
     }
 
     @ViewBuilder
@@ -49,9 +49,7 @@ struct QuestionCard: View {
             }
         } else {
             Button(answerTitle, action: onAnswer)
-                .font(Constants.Fonts.caption)
-                .tint(Constants.Colors.accent)
-                .buttonStyle(.bordered)
+                .buttonStyle(CapsuleButtonStyle())
         }
     }
 

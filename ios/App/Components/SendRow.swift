@@ -36,7 +36,7 @@ struct SendRow: View {
             }
         }
         .padding(Constants.Padding.card)
-        .background(Constants.Colors.secondaryBackground, in: RoundedRectangle(cornerRadius: Constants.Radius.card))
+        .glassCard()
     }
 
     private var details: some View {
@@ -59,9 +59,7 @@ struct SendRow: View {
 
     private var triedButton: some View {
         Button(triedTitle, action: onTried)
-            .font(Constants.Fonts.caption)
-            .tint(Constants.Colors.accent)
-            .buttonStyle(.bordered)
+            .buttonStyle(CapsuleButtonStyle(isFilled: true))
     }
 
 }

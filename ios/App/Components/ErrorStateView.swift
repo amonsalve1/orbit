@@ -47,9 +47,7 @@ struct ErrorStateView: View {
 
     private var retryButton: some View {
         Button(retryTitle, action: retry)
-            .font(Constants.Fonts.headline)
-            .tint(Constants.Colors.accent)
-            .buttonStyle(.bordered)
+            .buttonStyle(CapsuleButtonStyle())
     }
 
 }

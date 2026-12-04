@@ -33,7 +33,7 @@ struct ShelfItemCard: View {
         }
         .padding(Constants.Padding.card)
         .frame(width: Constants.Sizes.shelfCard, height: Constants.Sizes.shelfCard, alignment: .topLeading)
-        .background(Constants.Colors.secondaryBackground, in: RoundedRectangle(cornerRadius: Constants.Radius.card))
+        .glassCard()
     }
 
     private var titleText: some View {

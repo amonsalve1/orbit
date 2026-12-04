@@ -123,9 +123,7 @@ struct GroupsView: View {
             Button(answerTitle) {
                 viewModel.sheet = .answer(prompt)
             }
-            .font(Constants.Fonts.caption)
-            .tint(Constants.Colors.accent)
-            .buttonStyle(.bordered)
+            .buttonStyle(CapsuleButtonStyle())
         }
     }
 
