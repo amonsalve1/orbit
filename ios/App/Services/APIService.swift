@@ -62,4 +62,13 @@ protocol APIService {
     func fetchPlans() async throws -> PlansResponse
     func cancelPlan(id: Int) async throws -> Plan
 
+    // MARK: - Groups
+
+    func fetchGroups() async throws -> GroupsResponse
+    func createGroup(name: String) async throws -> FriendGroup
+    func addMember(groupId: Int, username: String) async throws -> FriendGroup
+    func fetchPrompts(groupId: Int) async throws -> PromptsResponse
+    func answerPrompt(promptId: Int, photo: Data?, audio: Data?) async throws -> Answer
+    func fetchEpisodes(groupId: Int) async throws -> EpisodesResponse
+
 }

@@ -173,6 +173,42 @@ final class LiveAPIService: APIService {
         try await request(.delete, "/api/plans/\(id)/")
     }
 
+    // MARK: - Groups
+
+    func fetchGroups() async throws -> GroupsResponse {
+        try await request(.get, "/api/groups/")
+    }
+
+    func createGroup(name: String) async throws -> FriendGroup {
+        try await request(.post, "/api/groups/", body: ["name": name, "timezone": TimeZone.current.identifier])
+    }
+
+    func addMember(groupId: Int, username: String) async throws -> FriendGroup {
+        try await request(.post, "/api/groups/\(groupId)/members/", body: ["username": username])
+    }
+
+    func fetchPrompts(groupId: Int) async throws -> PromptsResponse {
+        try await request(.get, "/api/groups/\(groupId)/prompts/")
+    }
+
+    func answerPrompt(promptId: Int, photo: Data?, audio: Data?) async throws -> Answer {
+        var parts: [FilePart] = []
+
+        if let photo {
+            parts.append(FilePart(name: "photo", filename: "photo.jpg", mimeType: "image/jpeg", data: photo))
+        }
+
+        if let audio {
+            parts.append(FilePart(name: "audio", filename: "audio.m4a", mimeType: "audio/mp4", data: audio))
+        }
+
+        return try await upload("/api/prompts/\(promptId)/answers/", parts: parts)
+    }
+
+    func fetchEpisodes(groupId: Int) async throws -> EpisodesResponse {
+        try await request(.get, "/api/groups/\(groupId)/episodes/")
+    }
+
     // MARK: - Helpers
 
     private func request<Response: Decodable>(
@@ -184,6 +220,14 @@ final class LiveAPIService: APIService {
             return try await send(method, path, body: body, token: sessionStore.session?.sessionToken)
         } catch let error as APIError where error.statusCode == 401 {
             return try await send(method, path, body: body, token: renewSession())
+        }
+    }
+
+    private func upload<Response: Decodable>(_ path: String, parts: [FilePart]) async throws -> Response {
+        do {
+            return try await sendParts(path, parts: parts, token: sessionStore.session?.sessionToken)
+        } catch let error as APIError where error.statusCode == 401 {
+            return try await sendParts(path, parts: parts, token: renewSession())
         }
     }
 
@@ -227,6 +271,37 @@ final class LiveAPIService: APIService {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
+        return try await perform(request, token: token)
+    }
+
+    private func sendParts<Response: Decodable>(
+        _ path: String,
+        parts: [FilePart],
+        token: String?
+    ) async throws -> Response {
+        let boundary = UUID().uuidString
+        var request = URLRequest(url: URL(string: Config.baseURL + path)!)
+        request.httpMethod = HTTPMethod.post.rawValue
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+
+        var body = Data()
+        for part in parts {
+            body.append(Data("--\(boundary)\r\n".utf8))
+            let disposition = "form-data; name=\"\(part.name)\"; filename=\"\(part.filename)\""
+            body.append(Data("Content-Disposition: \(disposition)\r\n".utf8))
+            body.append(Data("Content-Type: \(part.mimeType)\r\n\r\n".utf8))
+            body.append(part.data)
+            body.append(Data("\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
+        request.httpBody = body
+
+        return try await perform(request, token: token)
+    }
+
+    private func perform<Response: Decodable>(_ request: URLRequest, token: String?) async throws -> Response {
+        var request = request
+
         if let token {
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
@@ -240,6 +315,15 @@ final class LiveAPIService: APIService {
 
         return try decoder.decode(Response.self, from: data)
     }
+
+}
+
+private struct FilePart {
+
+    let name: String
+    let filename: String
+    let mimeType: String
+    let data: Data
 
 }
 

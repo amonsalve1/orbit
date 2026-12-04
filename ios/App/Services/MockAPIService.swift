@@ -136,6 +136,32 @@ final class MockAPIService: APIService {
         try await fixture("plan")
     }
 
+    // MARK: - Groups
+
+    func fetchGroups() async throws -> GroupsResponse {
+        try await fixture("groups")
+    }
+
+    func createGroup(name: String) async throws -> FriendGroup {
+        try await fixture("group")
+    }
+
+    func addMember(groupId: Int, username: String) async throws -> FriendGroup {
+        try await fixture("group")
+    }
+
+    func fetchPrompts(groupId: Int) async throws -> PromptsResponse {
+        try await fixture("prompts")
+    }
+
+    func answerPrompt(promptId: Int, photo: Data?, audio: Data?) async throws -> Answer {
+        try await fixture("answer")
+    }
+
+    func fetchEpisodes(groupId: Int) async throws -> EpisodesResponse {
+        try await fixture("episodes")
+    }
+
     // MARK: - Helpers
 
     private func fixture<Response: Decodable>(_ name: String) async throws -> Response {
