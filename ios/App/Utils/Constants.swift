@@ -27,6 +27,15 @@ enum Constants {
         static let navBar = Color(hex: 0x25222C)
         static let planetDark = Color(hex: 0x15131B)
         static let planetLight = Color(hex: 0x4A4553)
+        static let sphereTop = Color(hex: 0x29233B)
+        static let sphereMiddle = Color(hex: 0x191623)
+        static let blob = Color(hex: 0x0E0E0E)
+        static let blobHighlight = Color(hex: 0xD9D9D9)
+        static let youGlow = Color(hex: 0x827EF2, opacity: 0.44)
+        static let youHighlight = Color(hex: 0xA3A9F2)
+        static let nebulaViolet = Color(hex: 0x827FF7, opacity: 0.18)
+        static let nebulaTeal = Color(hex: 0x5E9C86, opacity: 0.16)
+        static let nebulaMint = Color(hex: 0x9FE8C9, opacity: 0.1)
         static let sheet = Color(hex: 0x2E2A35)
         static let sheetFieldStroke = Color(hex: 0xEBE6F1, opacity: 0.34)
         static let secondaryBackground = Color(hex: 0x28252F)
@@ -92,6 +101,8 @@ enum Constants {
         static let cardSpacing: CGFloat = 6
         static let pillHorizontal: CGFloat = 10
         static let pillVertical: CGFloat = 6
+        static let ringLabelHorizontal: CGFloat = 8
+        static let liveDotGap: CGFloat = 2
         static let planetLabel: CGFloat = 4
         static let screenHorizontal: CGFloat = 16
         static let screenTop: CGFloat = 48
@@ -152,6 +163,28 @@ enum Constants {
         static let newDot: CGFloat = 10
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
+        static let planetInner: CGFloat = 32
+        static let planetMiddle: CGFloat = 42
+        static let planetOuter: CGFloat = 52
+        static let liveDotInner: CGFloat = 4
+        static let liveDotMiddle: CGFloat = 5
+        static let liveDotOuter: CGFloat = 7
+        static let glowSpreadInner: CGFloat = 3
+        static let glowSpreadMiddle: CGFloat = 3.8
+        static let glowSpreadOuter: CGFloat = 3.8
+        static let blobGlowSpread: CGFloat = 4.2
+        static let mapWidth: CGFloat = 393
+        static let orbitRings: CGFloat = 336
+        static let ringInner: CGFloat = 69.5
+        static let ringMiddle: CGFloat = 111
+        static let ringOuter: CGFloat = 168
+        static let ringDot: CGFloat = 6
+        static let youSphere: CGFloat = 73
+        static let youRing: CGFloat = 63
+        static let youGlow: CGFloat = 190
+        static let youHalo: CGFloat = 85
+        static let nebulaViolet: CGFloat = 111
+        static let nebula: CGFloat = 459.4
         static let playButton: CGFloat = 36
         static let promptButton: CGFloat = 303
         static let promptGap: CGFloat = 72
@@ -238,6 +271,9 @@ enum Constants {
     enum Opacity {
 
         static let outerRing: Double = 0.4
+        static let outerName: Double = 0.5
+        static let planetGlow: Double = 0.44
+        static let blobGlow: Double = 0.42
 
     }
 

@@ -21,4 +21,15 @@ extension Friend {
         signalDays.signalText
     }
 
+    var blob: BlobShape.Variant? {
+        hereNow ? nil : BlobShape.Variant.allCases[id % BlobShape.Variant.allCases.count]
+    }
+
+    var planetSize: CGSize {
+        let size = ring.planetSize
+        guard let blob else { return CGSize(width: size, height: size) }
+        let scale = size / max(blob.bounds.width, blob.bounds.height)
+        return CGSize(width: blob.bounds.width * scale, height: blob.bounds.height * scale)
+    }
+
 }
