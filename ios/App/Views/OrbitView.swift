@@ -18,13 +18,14 @@ struct OrbitView: View {
 
     private let title = "orbit"
     private let emptyMessage = "add friends to fill your orbit"
+    private let hint = "tap a friend to open.\nhold to pulse."
 
     // MARK: - UI
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                camera(content, size: proxy.size)
+                camera(content(height: proxy.size.height), size: proxy.size)
 
                 focusedPage
             }
@@ -48,6 +49,9 @@ struct OrbitView: View {
         .overlay(alignment: .bottomTrailing) {
             incomingButton
         }
+        .overlay(alignment: .bottomLeading) {
+            hintText
+        }
         .fullScreenCover(isPresented: $viewModel.isShowingCatchUp) {
             Task { await viewModel.closeCatchUp() }
         } content: {
@@ -59,12 +63,12 @@ struct OrbitView: View {
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(height: CGFloat) -> some View {
         if let friends = viewModel.friends {
             if friends.isEmpty {
                 EmptyStateView(symbol: "circle.circle", message: emptyMessage)
             } else {
-                orbitMap
+                orbitMap(height: height)
             }
         } else if let errorMessage = viewModel.errorMessage {
             ErrorStateView(message: errorMessage) {
@@ -75,18 +79,23 @@ struct OrbitView: View {
         }
     }
 
-    private var orbitMap: some View {
+    private func orbitMap(height: CGFloat) -> some View {
         ScrollView {
             VStack(spacing: 0) {
                 signalBanner
                     .zIndex(1)
 
+                Spacer(minLength: 0)
+
                 OrbitMapView(viewModel: viewModel) { friend, point in
                     focus(friend, at: point)
                 }
-                    .containerRelativeFrame(.horizontal)
-                    .aspectRatio(1, contentMode: .fit)
+                .containerRelativeFrame(.horizontal)
+                .aspectRatio(1, contentMode: .fit)
+
+                Spacer(minLength: Constants.Sizes.hintClearance)
             }
+            .frame(minHeight: height)
         }
         .refreshable {
             await viewModel.fetchFriends()
@@ -103,6 +112,17 @@ struct OrbitView: View {
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Constants.Padding.screenHorizontal)
+        }
+    }
+
+    @ViewBuilder
+    private var hintText: some View {
+        if viewModel.friends?.isEmpty == false, viewModel.focusedFriend == nil {
+            Text(hint)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.textSecondary)
+                .padding(Constants.Padding.section)
+                .allowsHitTesting(false)
         }
     }
 

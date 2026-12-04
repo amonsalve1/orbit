@@ -26,13 +26,15 @@ extension OrbitView {
         var isShowingCatchUp = false
 
         private let api: APIService
+        private let sessionStore: SessionStore
         private let pulseDuration = Duration.seconds(3)
         private var pulseTask: Task<Void, Never>?
 
         // MARK: - Init
 
-        init(api: APIService = API.service) {
+        init(api: APIService = API.service, sessionStore: SessionStore = .shared) {
             self.api = api
+            self.sessionStore = sessionStore
         }
 
         // MARK: - Computed Properties
@@ -41,6 +43,10 @@ extension OrbitView {
             friends?
                 .filter { ($0.signalDays ?? 0) >= 10 }
                 .max { ($0.signalDays ?? 0) < ($1.signalDays ?? 0) }
+        }
+
+        var myMood: Mood {
+            sessionStore.session?.user.mood ?? Mood.fallback
         }
 
         var newCount: Int {

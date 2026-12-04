@@ -13,82 +13,32 @@ struct PlanetView: View {
 
     let friend: Friend
 
-    // MARK: - Constants
-
-    private let highlightRadius: CGFloat = 3
-    private let liveGlow: CGFloat = 3.5
-
     // MARK: - UI
 
     var body: some View {
-        body(for: friend.blob)
-            .overlay {
-                initials
-            }
+        MoodPlanet(mood: friend.mood ?? Mood.fallback, size: Constants.Sizes.orbitPlanet, initials: friend.name.initials)
             .overlay(alignment: .topTrailing) {
-                newDot
+                onlineDot
             }
+            .saturation(isDim ? Constants.Opacity.dimSaturation : 1)
+            .opacity(isDim ? Constants.Opacity.outerPlanet : 1)
             .accessibilityLabel(friend.name)
     }
 
-    @ViewBuilder
-    private func body(for blob: BlobShape.Variant?) -> some View {
-        if let blob {
-            BlobShape(variant: blob)
-                .fill(Constants.Colors.blob.shadow(.inner(color: Constants.Colors.blobHighlight, radius: highlightRadius)))
-                .overlay {
-                    if blob.hasStroke {
-                        BlobShape(variant: blob)
-                            .stroke(Constants.Colors.fieldStroke, lineWidth: Constants.Stroke.card)
-                    }
-                }
-                .frame(width: friend.planetSize.width, height: friend.planetSize.height)
-        } else {
-            Circle()
-                .fill(sphereFill)
-                .overlay {
-                    Circle()
-                        .stroke(Constants.Colors.fieldStroke, lineWidth: Constants.Stroke.card)
-                }
-                .frame(width: friend.planetSize.width, height: friend.planetSize.height)
-        }
-    }
-
-    private var sphereFill: some ShapeStyle {
-        LinearGradient(
-            stops: [
-                .init(color: Constants.Colors.sphereTop, location: 0),
-                .init(color: Constants.Colors.sphereMiddle, location: 0.52),
-                .init(color: Constants.Colors.blob, location: 1)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .shadow(.inner(color: Constants.Colors.highlight, radius: highlightRadius))
-    }
-
-    private var initials: some View {
-        HStack(spacing: Constants.Padding.liveDotGap) {
-            if friend.hereNow {
-                Circle()
-                    .fill(Constants.Colors.accent)
-                    .frame(width: friend.ring.liveDotSize, height: friend.ring.liveDotSize)
-                    .shadow(color: Constants.Colors.accent, radius: liveGlow)
-            }
-
-            Text(friend.name.initials)
-                .font(friend.ring.initialsFont)
-                .foregroundStyle(Constants.Colors.textPrimary)
-                .opacity(friend.ring == .outer ? Constants.Opacity.outerName : 1)
-        }
+    private var isDim: Bool {
+        friend.ring == .outer
     }
 
     @ViewBuilder
-    private var newDot: some View {
-        if friend.hasNew {
+    private var onlineDot: some View {
+        if friend.hereNow {
             Circle()
                 .fill(Constants.Colors.accent)
-                .frame(width: Constants.Sizes.newDot, height: Constants.Sizes.newDot)
+                .frame(width: Constants.Sizes.onlineDot, height: Constants.Sizes.onlineDot)
+                .overlay {
+                    Circle()
+                        .stroke(Constants.Colors.background, lineWidth: Constants.Stroke.you - 1)
+                }
         }
     }
 
@@ -105,8 +55,8 @@ extension PlanetView {
         // MARK: - UI
 
         var body: some View {
-            let opacity = friend.blob == nil ? Constants.Opacity.planetGlow : Constants.Opacity.blobGlow
-            let spread = friend.blob == nil ? friend.ring.glowSpread : Constants.Sizes.blobGlowSpread
+            let diameter = Constants.Sizes.orbitPlanet * friend.ring.glowSpread
+            let opacity = Constants.Opacity.planetGlow * (friend.ring == .outer ? Constants.Opacity.outerPlanet : 1)
 
             Circle()
                 .fill(
@@ -118,10 +68,10 @@ extension PlanetView {
                         ],
                         center: .center,
                         startRadius: 0,
-                        endRadius: friend.ring.planetSize * spread / 2
+                        endRadius: diameter / 2
                     )
                 )
-                .frame(width: friend.ring.planetSize * spread, height: friend.ring.planetSize * spread)
+                .frame(width: diameter, height: diameter)
                 .allowsHitTesting(false)
         }
 

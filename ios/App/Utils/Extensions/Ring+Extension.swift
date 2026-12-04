@@ -32,36 +32,7 @@ extension Ring {
     }
 
     var planetSize: CGFloat {
-        switch self {
-        case .inner:
-            Constants.Sizes.planetInner
-        case .middle:
-            Constants.Sizes.planetMiddle
-        case .outer:
-            Constants.Sizes.planetOuter
-        }
-    }
-
-    var initialsFont: Font {
-        switch self {
-        case .inner:
-            Constants.Fonts.caption
-        case .middle:
-            Constants.Fonts.body
-        case .outer:
-            Constants.Fonts.headline
-        }
-    }
-
-    var liveDotSize: CGFloat {
-        switch self {
-        case .inner:
-            Constants.Sizes.liveDotInner
-        case .middle:
-            Constants.Sizes.liveDotMiddle
-        case .outer:
-            Constants.Sizes.liveDotOuter
-        }
+        Constants.Sizes.orbitPlanet
     }
 
     var glowSpread: CGFloat {

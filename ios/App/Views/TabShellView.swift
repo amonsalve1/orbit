@@ -64,7 +64,7 @@ extension TabShellView {
             case .plans:
                 "plans"
             case .signals:
-                "signals"
+                "friends"
             case .groups:
                 "groups"
             case .profile:

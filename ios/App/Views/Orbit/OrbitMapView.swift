@@ -20,12 +20,10 @@ struct OrbitMapView: View {
 
     private let labelAngle: Double = -58.5
     private let labelGap: Double = 22
-    private let youRingAngle: Double = -117
-    private let youHighlightRadius: CGFloat = 10.65
+    private let youTitle = "you"
     private let ringDots: [(Ring, Double)] = [
         (.inner, 150.9), (.inner, 90), (.middle, 43.9), (.outer, -13.5), (.outer, -133.8), (.outer, 120.2)
     ]
-    private let youHaloAngle: Double = 45.95
     private let outerDash: [CGFloat] = [4, 3]
     private let innerDash: [CGFloat] = [7, 4, 1.5, 4]
     private let nebulaVioletOffset = CGPoint(x: -68.5, y: -74.5)
@@ -82,38 +80,15 @@ struct OrbitMapView: View {
                 )
                 .frame(width: Constants.Sizes.youGlow, height: Constants.Sizes.youGlow)
 
-            Circle()
-                .fill(youFill)
-                .overlay {
-                    Circle()
-                        .stroke(Constants.Colors.fieldStroke, lineWidth: Constants.Stroke.hairline)
-                }
-                .frame(width: Constants.Sizes.youSphere, height: Constants.Sizes.youSphere)
-
-            Image("you-halo")
-                .resizable()
-                .frame(width: Constants.Sizes.youHalo, height: Constants.Sizes.youHalo)
-                .rotationEffect(.degrees(youHaloAngle))
-
-            Image("you-ring")
-                .resizable()
-                .frame(width: Constants.Sizes.youRing, height: Constants.Sizes.youRing)
-                .rotationEffect(.degrees(youRingAngle))
+            MoodPlanet(
+                mood: viewModel.myMood,
+                size: Constants.Sizes.youSphere,
+                initials: youTitle,
+                isYou: true,
+                initialsScale: Constants.Sizes.youTitleScale
+            )
         }
         .allowsHitTesting(false)
-    }
-
-    private var youFill: some ShapeStyle {
-        LinearGradient(
-            stops: [
-                .init(color: Constants.Colors.sphereTop, location: 0),
-                .init(color: Constants.Colors.sphereMiddle, location: 0.52),
-                .init(color: Constants.Colors.blob, location: 1)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .shadow(.inner(color: Constants.Colors.youHighlight, radius: youHighlightRadius))
     }
 
     // MARK: - Supporting

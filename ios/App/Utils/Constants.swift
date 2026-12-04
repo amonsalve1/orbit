@@ -30,7 +30,6 @@ enum Constants {
         static let sphereTop = Color(hex: 0x29233B)
         static let sphereMiddle = Color(hex: 0x191623)
         static let blob = Color(hex: 0x0E0E0E)
-        static let blobHighlight = Color(hex: 0xD9D9D9)
         static let youGlow = Color(hex: 0x827EF2, opacity: 0.44)
         static let youHighlight = Color(hex: 0xA3A9F2)
         static let nebulaViolet = Color(hex: 0x827FF7, opacity: 0.18)
@@ -167,16 +166,12 @@ enum Constants {
         static let newDot: CGFloat = 10
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
-        static let planetInner: CGFloat = 32
-        static let planetMiddle: CGFloat = 42
-        static let planetOuter: CGFloat = 52
-        static let liveDotInner: CGFloat = 4
-        static let liveDotMiddle: CGFloat = 5
+        static let orbitPlanet: CGFloat = 46
+        static let onlineDot: CGFloat = 12
         static let liveDotOuter: CGFloat = 7
         static let glowSpreadInner: CGFloat = 3
         static let glowSpreadMiddle: CGFloat = 3.8
         static let glowSpreadOuter: CGFloat = 3.8
-        static let blobGlowSpread: CGFloat = 4.2
         static let mapWidth: CGFloat = 393
         static let orbitRings: CGFloat = 336
         static let ringInner: CGFloat = 69.5
@@ -191,6 +186,8 @@ enum Constants {
         static let youSphere: CGFloat = 73
         static let youRing: CGFloat = 63
         static let youGlow: CGFloat = 190
+        static let hintClearance: CGFloat = 72
+        static let youTitleScale: CGFloat = 0.2
         static let youHalo: CGFloat = 85
         static let nebulaViolet: CGFloat = 111
         static let nebula: CGFloat = 459.4
@@ -312,9 +309,9 @@ enum Constants {
     enum Opacity {
 
         static let outerRing: Double = 0.4
-        static let outerName: Double = 0.5
+        static let outerPlanet: Double = 0.62
+        static let dimSaturation: Double = 0.35
         static let planetGlow: Double = 0.44
-        static let blobGlow: Double = 0.42
 
     }
 

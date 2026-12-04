@@ -16,6 +16,7 @@ struct MoodPlanet: View {
     var initials: String?
     var faceAmount: Double?
     var isYou = false
+    var initialsScale: CGFloat = 0.3
 
     // MARK: - Constants
 
@@ -25,7 +26,6 @@ struct MoodPlanet: View {
     private let innerGlow: CGFloat = 0.13
     private let innerBlur: CGFloat = 0.025
     private let glowRadius: CGFloat = 0.11
-    private let initialsScale: CGFloat = 0.3
 
     // MARK: - UI
 
