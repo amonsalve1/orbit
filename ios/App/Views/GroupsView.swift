@@ -120,8 +120,10 @@ struct GroupsView: View {
     @ViewBuilder
     private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
-        case .answer:
-            EmptyView()
+        case .answer(let prompt):
+            PromptAnswerSheet(prompt: prompt) {
+                Task { await viewModel.fetch() }
+            }
         case .createGroup:
             CreateGroupSheet {
                 Task { await viewModel.fetch() }
