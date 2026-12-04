@@ -21,6 +21,7 @@ import javax.inject.Inject
 sealed class GroupsSheet {
     data object Answer : GroupsSheet()
     data object New : GroupsSheet()
+    data class Viewer(val index: Int) : GroupsSheet()
 }
 
 data class GroupsUiState(

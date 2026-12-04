@@ -37,6 +37,7 @@ import com.appdev.app.data.model.Answer
 import com.appdev.app.data.model.Episode
 import com.appdev.app.data.model.Group
 import com.appdev.app.ui.components.AnswerSheet
+import com.appdev.app.ui.components.AnswerViewer
 import com.appdev.app.ui.components.AudioRow
 import com.appdev.app.ui.components.Chip
 import com.appdev.app.ui.components.ErrorStateView
@@ -65,6 +66,8 @@ fun GroupsScreen(
     groupsViewModel: GroupsViewModel = hiltViewModel()
 ) {
     val uiState by groupsViewModel.uiState.collectAsStateWithLifecycle()
+    val prompt = uiState.current
+    val group = uiState.selected
 
     GroupsScreenContent(
         uiState = uiState,
@@ -74,8 +77,14 @@ fun GroupsScreen(
         onNew = { groupsViewModel.showSheet(GroupsSheet.New) },
         onDraftChange = groupsViewModel::setDraft,
         onSetPrompt = groupsViewModel::setPrompt,
-        onArchive = groupsViewModel::showArchive
+        onArchive = groupsViewModel::showArchive,
+        onOpenAnswer = { groupsViewModel.showSheet(GroupsSheet.Viewer(it)) }
     )
+
+    val viewer = uiState.sheet as? GroupsSheet.Viewer
+    if (viewer != null && prompt != null) {
+        AnswerViewer(prompt = prompt, start = viewer.index, onDismiss = { groupsViewModel.showSheet(null) })
+    }
 
     if (uiState.sheet == GroupsSheet.New) {
         OrbitSheet(onDismiss = { groupsViewModel.showSheet(null) }) {
@@ -114,8 +123,6 @@ fun GroupsScreen(
         )
     }
 
-    val prompt = uiState.current
-    val group = uiState.selected
     if (uiState.sheet == GroupsSheet.Answer && prompt != null && group != null) {
         AnswerSheet(
             prompt = prompt,
@@ -136,7 +143,8 @@ private fun GroupsScreenContent(
     onNew: () -> Unit,
     onDraftChange: (String) -> Unit,
     onSetPrompt: () -> Unit,
-    onArchive: (Boolean) -> Unit
+    onArchive: (Boolean) -> Unit,
+    onOpenAnswer: (Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -217,7 +225,7 @@ private fun GroupsScreenContent(
                             )
                         }
                     }
-                    Responses(answers = prompt.answers, hidden = !uiState.answered)
+                    Responses(answers = prompt.answers, hidden = !uiState.answered, onOpen = onOpenAnswer)
                 }
             }
 
@@ -282,15 +290,20 @@ private fun Archive(episodes: List<Episode>) {
 }
 
 @Composable
-private fun Responses(answers: List<Answer>, hidden: Boolean) {
+private fun Responses(answers: List<Answer>, hidden: Boolean, onOpen: (Int) -> Unit) {
     Column(
         modifier = Modifier.padding(top = Padding.medium),
         verticalArrangement = Arrangement.spacedBy(Padding.medium)
     ) {
-        answers.chunked(3).forEach { row ->
+        answers.withIndex().chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(Padding.medium)) {
-                row.forEach { answer ->
-                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                row.forEach { (index, answer) ->
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(enabled = !hidden) { onOpen(index) },
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         AsyncImage(
                             model = mediaUrl(answer.photoUrl),
                             contentDescription = null,
@@ -327,7 +340,8 @@ private fun GroupsScreenPreview() {
             onNew = {},
             onDraftChange = {},
             onSetPrompt = {},
-            onArchive = {}
+            onArchive = {},
+            onOpenAnswer = {}
         )
     }
 }
