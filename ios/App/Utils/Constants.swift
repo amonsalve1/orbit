@@ -78,7 +78,11 @@ enum Constants {
 
         static let badge: CGFloat = 20
         static let bannerIcon: CGFloat = 40
+        static let circleButton: CGFloat = 26
+        static let hereNow: CGFloat = 58
         static let incoming: CGFloat = 64
+        static let liveDot: CGFloat = 8
+        static let requestPlanet: CGFloat = 36
         static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
         static let newDot: CGFloat = 10

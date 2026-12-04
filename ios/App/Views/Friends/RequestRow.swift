@@ -23,28 +23,41 @@ struct RequestRow: View {
 
     var body: some View {
         HStack(spacing: Constants.Padding.stackSpacing) {
-            nameText
+            GlassPlanet(
+                text: request.sender.name.initials,
+                glow: Constants.Colors.accent,
+                size: Constants.Sizes.requestPlanet
+            )
+
+            nameStack
 
             Spacer()
 
             acceptButton
             declineButton
         }
-        .buttonStyle(.borderless)
+        .padding(.horizontal, Constants.Padding.section)
+        .padding(.vertical, Constants.Padding.stackSpacing)
+        .glassCard()
     }
 
-    private var nameText: some View {
-        Text(request.sender.name)
-            .font(Constants.Fonts.body)
-            .foregroundStyle(Constants.Colors.textPrimary)
+    private var nameStack: some View {
+        VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
+            Text(request.sender.name)
+                .font(Constants.Fonts.headline)
+                .foregroundStyle(Constants.Colors.textPrimary)
+
+            Text("@\(request.sender.username)")
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.textSecondary)
+        }
     }
 
     private var acceptButton: some View {
         Button(acceptTitle) {
             onAnswer(true)
         }
-        .font(Constants.Fonts.headline)
-        .tint(Constants.Colors.accent)
+        .buttonStyle(CapsuleButtonStyle(isFilled: true))
     }
 
     private var declineButton: some View {
@@ -52,8 +65,15 @@ struct RequestRow: View {
             onAnswer(false)
         } label: {
             Image(systemName: declineSymbol)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.textPrimary)
+                .frame(width: Constants.Sizes.circleButton, height: Constants.Sizes.circleButton)
+                .overlay {
+                    Circle()
+                        .stroke(Constants.Colors.fieldStroke)
+                }
         }
-        .tint(Constants.Colors.textSecondary)
+        .buttonStyle(.plain)
     }
 
 }

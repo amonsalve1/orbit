@@ -18,6 +18,10 @@ struct FriendsView: View {
     private let title = "signals"
     private let emptyMessage = "no friends in orbit yet"
     private let removeTitle = "remove"
+    private let searchPrompt = "find by name or @handle"
+    private let requestsTitle = "NEW SIGNAL DETECTED"
+    private let hereNowTitle = "here now"
+    private let friendsTitle = "friends"
 
     // MARK: - UI
 
@@ -73,10 +77,14 @@ struct FriendsView: View {
 
     private var friendList: some View {
         List {
+            SearchField(prompt: searchPrompt, text: $viewModel.query)
+                .plainRow()
+
             requestSection
-            friendSection("here now", friends: viewModel.hereNow)
-            friendSection("everyone", friends: viewModel.everyone)
+            hereNowSection
+            friendSection(friendsTitle, friends: viewModel.everyone)
         }
+        .listStyle(.plain)
         .refreshable {
             await viewModel.fetchFriends()
         }
@@ -85,13 +93,45 @@ struct FriendsView: View {
     @ViewBuilder
     private var requestSection: some View {
         if !viewModel.requests.isEmpty {
-            Section("incoming") {
-                ForEach(viewModel.requests) { request in
-                    RequestRow(request: request) { accepted in
-                        Task { await viewModel.answer(request, accepted: accepted) }
+            HStack(spacing: Constants.Padding.cardSpacing) {
+                LiveDot()
+
+                Text(requestsTitle)
+                    .font(Constants.Fonts.caption)
+                    .foregroundStyle(Constants.Colors.accent)
+            }
+            .plainRow()
+
+            ForEach(viewModel.requests) { request in
+                RequestRow(request: request) { accepted in
+                    Task { await viewModel.answer(request, accepted: accepted) }
+                }
+                .plainRow()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var hereNowSection: some View {
+        if !viewModel.hereNow.isEmpty {
+            SectionHeader(title: hereNowTitle)
+                .plainRow()
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Constants.Padding.section) {
+                    ForEach(viewModel.hereNow) { friend in
+                        NavigationLink {
+                            FriendPageView(friendId: friend.id)
+                        } label: {
+                            HereNowBubble(friend: friend)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
+                .padding(.vertical, Constants.Padding.cardSpacing)
             }
+            .scrollClipDisabled()
+            .plainRow()
         }
     }
 
@@ -114,8 +154,10 @@ struct FriendsView: View {
     @ViewBuilder
     private func friendSection(_ title: String, friends: [Friend]) -> some View {
         if !friends.isEmpty {
-            Section(title) {
-                ForEach(friends) { friend in
+            SectionHeader(title: title)
+                .plainRow()
+
+            ForEach(friends) { friend in
                     NavigationLink {
                         FriendPageView(friendId: friend.id)
                     } label: {
@@ -129,7 +171,7 @@ struct FriendsView: View {
                         }
                         .tint(Constants.Colors.error)
                     }
-                }
+                    .plainRow()
             }
         }
     }
