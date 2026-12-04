@@ -81,7 +81,11 @@ final class MockAPIService: APIService {
     // MARK: - Sends
 
     func search(kind: CatalogKind, query: String) async throws -> SearchResponse {
-        try await fixture("search")
+        let response: SearchResponse = try await fixture("search")
+        let results = response.results.filter { item in
+            item.kind == kind && "\(item.title) \(item.subtitle ?? "")".localizedCaseInsensitiveContains(query)
+        }
+        return SearchResponse(results: results)
     }
 
     func createSend(receiverId: Int, catalogId: Int, note: String) async throws -> Send {

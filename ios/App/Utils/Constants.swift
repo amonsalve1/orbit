@@ -47,6 +47,7 @@ enum Constants {
         static let planetInk = Color(hex: 0xF4F2F7)
         static let skinShadow = Color(hex: 0x17161F)
         static let skinDeep = Color(hex: 0x0C0C12)
+        static let placeholder = Color(hex: 0xE5E5E5, opacity: 0.08)
         static let layerBook = Color(hex: 0xA3A9F2)
         static let layerGame = Color(hex: 0xDDB476)
         static let layerMusic = Color(hex: 0xD9A3B3)
@@ -192,6 +193,13 @@ enum Constants {
         static let moodCardPlanet: CGFloat = 44
         static let moodPickerPlanet: CGFloat = 36
         static let moodPickerHero: CGFloat = 64
+        static let searchShelfCover: CGFloat = 72
+        static let searchRowCover: CGFloat = 44
+        static let searchTopCover: CGFloat = 72
+        static let searchConfirmCover: CGFloat = 170
+        static let shimmerTitle: CGFloat = 150
+        static let shimmerDetail: CGFloat = 96
+        static let coverGlow: CGFloat = 40
         static let youHalo: CGFloat = 85
         static let nebulaViolet: CGFloat = 111
         static let nebula: CGFloat = 459.4
@@ -291,6 +299,9 @@ enum Constants {
         static let recordBlink = Animation.easeInOut(duration: 0.6)
         static let recordDim: Double = 0.25
         static let shake: CGFloat = 6
+        static let searchTab = "searchTab"
+        static let shimmer = Animation.easeInOut(duration: 0.8)
+        static let shimmerLow: Double = 0.45
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
@@ -341,6 +352,7 @@ enum Constants {
         static let outerRing: Double = 0.4
         static let outerPlanet: Double = 0.62
         static let dimSaturation: Double = 0.35
+        static let coverGlow: Double = 0.55
         static let planetGlow: Double = 0.44
         static let radarSweep: Double = 0.6
         static let radarRing: Double = 0.3

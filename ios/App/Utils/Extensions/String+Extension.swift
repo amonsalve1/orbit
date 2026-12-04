@@ -26,4 +26,8 @@ extension String {
         URL(string: hasPrefix("http") ? self : Config.baseURL + self)
     }
 
+    var largeCoverURL: URL? {
+        replacingOccurrences(of: "100x100bb", with: "600x600bb").mediaURL
+    }
+
 }

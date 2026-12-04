@@ -93,4 +93,37 @@ extension CatalogKind {
         "now \(layerTitle.lowercased())"
     }
 
+    var searchTitle: String {
+        switch self {
+        case .book:
+            "books"
+        case .game:
+            "games"
+        case .music:
+            "music"
+        case .show:
+            "shows"
+        }
+    }
+
+    var searchHint: String {
+        switch self {
+        case .book:
+            "check the spelling, or try the author"
+        case .music:
+            "check the spelling, or try the artist"
+        case .game, .show:
+            "check the spelling, or try the full title"
+        }
+    }
+
+    var coverAspect: CGFloat {
+        switch self {
+        case .book, .show:
+            2.0 / 3.0
+        case .game, .music:
+            1
+        }
+    }
+
 }
