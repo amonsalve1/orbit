@@ -21,7 +21,7 @@ struct IncomingButton: View {
 
     private let title = "INCOMING"
     private let ringDrop = Constants.Sizes.badge / 8
-    private let sweepStart: Double = -171
+    private let sweepStart: Double = -90
 
     // MARK: - UI
 
@@ -39,21 +39,18 @@ struct IncomingButton: View {
     }
 
     private var dish: some View {
-        ZStack(alignment: .topLeading) {
-            Image("incoming-ring")
-                .resizable()
-                .frame(width: Constants.Sizes.incoming, height: Constants.Sizes.incoming)
-                .offset(y: ringDrop)
+        ZStack {
+            Circle()
+                .fill(Constants.Colors.radar)
 
-            Image("incoming-outer")
-                .resizable()
-                .frame(width: Constants.Sizes.incomingOuter, height: Constants.Sizes.incomingOuter)
-                .rotationEffect(.degrees(sweepStart + (isSweeping ? 360 : 0)))
+            Circle()
+                .fill(sweep)
+                .rotationEffect(.degrees(isSweeping ? 360 : 0))
                 .animation(isSweeping ? Constants.Motion.sweep : nil, value: isSweeping)
-                .offset(
-                    x: Constants.Sizes.incomingOuterInset,
-                    y: Constants.Sizes.incomingOuterInset + ringDrop
-                )
+
+            Circle()
+                .stroke(Constants.Colors.accent.opacity(Constants.Opacity.radarRing), lineWidth: Constants.Stroke.card)
+                .frame(width: Constants.Sizes.incomingInner, height: Constants.Sizes.incomingInner)
 
             Image("incoming-dish")
                 .resizable()
@@ -64,19 +61,27 @@ struct IncomingButton: View {
                 } animation: { _ in
                     Constants.Motion.wobble
                 }
-                .offset(
-                    x: Constants.Sizes.incomingDishInset,
-                    y: Constants.Sizes.incomingDishInset + ringDrop
-                )
+
+            Image("incoming-ring")
+                .resizable()
         }
-        .frame(
-            width: Constants.Sizes.incoming,
-            height: Constants.Sizes.incoming + ringDrop * 2,
-            alignment: .topLeading
-        )
+        .frame(width: Constants.Sizes.incoming, height: Constants.Sizes.incoming)
+        .padding(.vertical, ringDrop)
         .overlay(alignment: .topTrailing) {
             badge
         }
+    }
+
+    private var sweep: AngularGradient {
+        AngularGradient(
+            stops: [
+                .init(color: .clear, location: 0),
+                .init(color: .clear, location: Constants.Motion.sweepFade),
+                .init(color: Constants.Colors.accent.opacity(Constants.Opacity.radarSweep), location: 1)
+            ],
+            center: .center,
+            angle: .degrees(sweepStart)
+        )
     }
 
     private var badge: some View {

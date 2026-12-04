@@ -54,6 +54,7 @@ enum Constants {
         static let haloGame = Color(hex: 0xE9A07C)
         static let haloMusic = Color(hex: 0xD795BC)
         static let ringLine = Color(hex: 0xE5E5E5, opacity: 0.3)
+        static let radar = Color(hex: 0x101519)
 
     }
 
@@ -146,9 +147,7 @@ enum Constants {
         static let hereNow: CGFloat = 58
         static let incoming: CGFloat = 65
         static let incomingDish: CGFloat = 26
-        static let incomingDishInset: CGFloat = 19.5
-        static let incomingOuter: CGFloat = 53.5
-        static let incomingOuterInset: CGFloat = 5.9
+        static let incomingInner: CGFloat = 41.7
         static let layerArc: CGFloat = 1291
         static let liveDot: CGFloat = 8
         static let lockedBlur: CGFloat = 7.95
@@ -271,7 +270,8 @@ enum Constants {
         static let satelliteOuter: Double = 110
         static let breathe = Animation.easeInOut(duration: 6)
         static let nebulaBreath: CGFloat = 1.08
-        static let sweep = Animation.linear(duration: 4).repeatForever(autoreverses: false)
+        static let sweep = Animation.linear(duration: 3.4).repeatForever(autoreverses: false)
+        static let sweepFade: Double = 0.68
         static let wobble = Animation.easeInOut(duration: 1.25)
         static let dishWobble: Double = 8
         static let entranceRise: CGFloat = 12
@@ -324,6 +324,8 @@ enum Constants {
         static let outerPlanet: Double = 0.62
         static let dimSaturation: Double = 0.35
         static let planetGlow: Double = 0.44
+        static let radarSweep: Double = 0.6
+        static let radarRing: Double = 0.3
 
     }
 
