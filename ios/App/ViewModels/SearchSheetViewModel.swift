@@ -73,7 +73,12 @@ extension SearchSheet {
                 guard entry.kind == .item, let item = entry.item?.item, item.kind == kind, let user = entry.user else {
                     return nil
                 }
-                return FriendPick(item: item, name: user.name, detail: "\(user.name.firstName) added this, \(ago(entry.timestamp))")
+                return FriendPick(
+                    item: item,
+                    name: user.name,
+                    photo: user.avatarUrl,
+                    detail: "\(user.name.firstName) added this, \(ago(entry.timestamp))"
+                )
             }
         }
 
@@ -189,6 +194,7 @@ extension SearchSheet {
 
         let item: CatalogItem
         let name: String
+        let photo: String?
         let detail: String
 
         var id: String {

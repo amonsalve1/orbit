@@ -98,7 +98,7 @@ struct YouView: View {
     }
 
     private func planet(_ user: User) -> some View {
-        ProfilePlanet(name: user.name, mood: viewModel.mood)
+        ProfilePlanet(name: user.name, mood: viewModel.mood, photo: user.avatarUrl)
             .frame(height: Constants.Sizes.friendGlowInner)
             .motion(Constants.Motion.entrance, value: viewModel.mood)
     }

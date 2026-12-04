@@ -14,6 +14,7 @@ struct GlassPlanet: View {
     let text: String
     let glow: Color
     let size: CGFloat
+    var photo: String?
 
     // MARK: - UI
 
@@ -35,6 +36,18 @@ struct GlassPlanet: View {
                 Text(text)
                     .font(Constants.Fonts.caption)
                     .foregroundStyle(Constants.Colors.textSecondary)
+            }
+            .overlay {
+                if let url = photo?.mediaURL {
+                    AsyncImage(url: url) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Color.clear
+                    }
+                    .clipShape(Circle())
+                }
             }
             .frame(width: size, height: size)
             .shadow(color: glow.opacity(0.6), radius: size * 0.35)

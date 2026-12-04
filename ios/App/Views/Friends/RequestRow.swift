@@ -26,7 +26,8 @@ struct RequestRow: View {
             GlassPlanet(
                 text: request.sender.name.initials,
                 glow: Constants.Colors.accent,
-                size: Constants.Sizes.requestPlanet
+                size: Constants.Sizes.requestPlanet,
+                photo: request.sender.avatarUrl
             )
 
             nameStack
@@ -81,7 +82,7 @@ struct RequestRow: View {
 #Preview {
     List {
         RequestRow(
-            request: FriendRequest(id: 41, sender: UserSummary(id: 10, name: "zach lam", username: "zach"))
+            request: FriendRequest(id: 41, sender: UserSummary(avatarUrl: nil, id: 10, name: "zach lam", username: "zach"))
         ) { _ in }
     }
 }

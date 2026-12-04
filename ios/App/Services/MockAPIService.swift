@@ -46,6 +46,10 @@ final class MockAPIService: APIService {
         try await fixture("user")
     }
 
+    func uploadPhoto(_ data: Data) async throws -> User {
+        try await fixture("user")
+    }
+
     func updateProfile(name: String, college: String, city: String, timezone: String) async throws -> User {
         try await fixture("user")
     }

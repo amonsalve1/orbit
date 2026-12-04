@@ -13,6 +13,7 @@ struct ProfilePlanet: View {
 
     let name: String
     let mood: Mood?
+    var photo: String?
 
     // MARK: - UI
 
@@ -21,7 +22,8 @@ struct ProfilePlanet: View {
             GlassPlanet(
                 text: name.initials,
                 glow: mood?.color ?? Mood.fallback.color,
-                size: Constants.Sizes.friendPhoto
+                size: Constants.Sizes.friendPhoto,
+                photo: photo
             )
 
             Image("friend-ring")

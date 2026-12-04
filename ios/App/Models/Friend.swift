@@ -9,6 +9,7 @@ import Foundation
 
 struct Friend: Codable, Hashable, Identifiable {
 
+    let avatarUrl: String?
     let city: String?
     let hasNew: Bool
     let hereNow: Bool

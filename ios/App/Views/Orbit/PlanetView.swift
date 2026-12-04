@@ -94,6 +94,7 @@ extension PlanetView {
 #Preview {
     PlanetView(
         friend: Friend(
+            avatarUrl: nil,
             city: nil,
             hasNew: true,
             hereNow: true,

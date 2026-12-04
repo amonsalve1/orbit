@@ -5,6 +5,7 @@
 //  Created by Anatoli Monsalve on 12/3/26.
 //
 
+import PhotosUI
 import SwiftUI
 
 struct EditProfileSheet: View {
@@ -13,6 +14,7 @@ struct EditProfileSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ViewModel
+    @State private var photoItem: PhotosPickerItem?
 
     let onSave: () -> Void
 
@@ -21,6 +23,8 @@ struct EditProfileSheet: View {
     private let title = "edit profile"
     private let saveTitle = "save"
     private let cancelTitle = "cancel"
+    private let photoTitle = "change photo"
+    private let uploadingTitle = "uploading…"
 
     // MARK: - Init
 
@@ -50,6 +54,8 @@ struct EditProfileSheet: View {
 
     private var form: some View {
         Form {
+            photoSection
+
             Section {
                 TextField("name", text: $viewModel.name)
                 TextField("college", text: $viewModel.college)
@@ -72,6 +78,33 @@ struct EditProfileSheet: View {
         }
         .font(Constants.Fonts.body)
         .textInputAutocapitalization(.never)
+    }
+
+    private var photoSection: some View {
+        Section {
+            HStack(spacing: Constants.Padding.stackSpacing) {
+                GlassPlanet(
+                    text: viewModel.name.initials,
+                    glow: .clear,
+                    size: Constants.Sizes.pagePlanet,
+                    photo: viewModel.avatarUrl
+                )
+
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Text(viewModel.isUploading ? uploadingTitle : photoTitle)
+                        .foregroundStyle(Constants.Colors.accent)
+                }
+                .disabled(viewModel.isUploading)
+            }
+        }
+        .onChange(of: photoItem) { _, item in
+            Task {
+                guard let data = try? await item?.loadTransferable(type: Data.self) else { return }
+                if await viewModel.uploadPhoto(data) {
+                    onSave()
+                }
+            }
+        }
     }
 
     private var cancelButton: some View {
@@ -99,6 +132,7 @@ struct EditProfileSheet: View {
 #Preview {
     EditProfileSheet(
         user: User(
+            avatarUrl: nil,
             city: "ithaca",
             college: "cornell",
             id: 1,

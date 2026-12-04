@@ -87,8 +87,8 @@ struct VerdictSheet: View {
             item: CatalogItem(id: 104, imageUrl: nil, kind: .game, subtitle: "Supergiant Games", title: "Hades"),
             locked: true,
             note: nil,
-            receiver: UserSummary(id: 1, name: "ana monsalve", username: "ana"),
-            sender: UserSummary(id: 2, name: "dani okafor", username: "dani"),
+            receiver: UserSummary(avatarUrl: nil, id: 1, name: "ana monsalve", username: "ana"),
+            sender: UserSummary(avatarUrl: nil, id: 2, name: "dani okafor", username: "dani"),
             timestamp: .now,
             verdict: nil
         )

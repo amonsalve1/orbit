@@ -39,7 +39,12 @@ struct CapsuleStack: View {
         HStack(spacing: Constants.Padding.stackSpacing) {
             VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
                 HStack(spacing: Constants.Padding.cardSpacing + 2) {
-                    GlassPlanet(text: send.sender.name.initials, glow: .clear, size: Constants.Sizes.capsuleAvatar)
+                    GlassPlanet(
+                        text: send.sender.name.initials,
+                        glow: .clear,
+                        size: Constants.Sizes.capsuleAvatar,
+                        photo: send.sender.avatarUrl
+                    )
 
                     Text("\(send.sender.username) sent you a capsule")
                         .font(Constants.Fonts.capsuleCaption)

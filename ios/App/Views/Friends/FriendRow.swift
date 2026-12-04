@@ -22,7 +22,12 @@ struct FriendRow: View {
 
     var body: some View {
         HStack(spacing: Constants.Padding.screenHorizontal) {
-            GlassPlanet(text: friend.name.initials, glow: friend.moodColor, size: Constants.Sizes.friendPlanet)
+            GlassPlanet(
+                text: friend.name.initials,
+                glow: friend.moodColor,
+                size: Constants.Sizes.friendPlanet,
+                photo: friend.avatarUrl
+            )
 
             nameStack
 
@@ -63,6 +68,7 @@ struct FriendRow: View {
     List {
         FriendRow(
             friend: Friend(
+                avatarUrl: nil,
                 city: "new york",
                 hasNew: true,
                 hereNow: false,

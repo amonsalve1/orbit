@@ -17,7 +17,12 @@ struct HereNowBubble: View {
 
     var body: some View {
         VStack(spacing: Constants.Padding.cardSpacing) {
-            GlassPlanet(text: friend.name.initials, glow: friend.moodColor, size: Constants.Sizes.hereNow)
+            GlassPlanet(
+                text: friend.name.initials,
+                glow: friend.moodColor,
+                size: Constants.Sizes.hereNow,
+                photo: friend.avatarUrl
+            )
 
             HStack(spacing: Constants.Padding.planetLabel) {
                 LiveDot()

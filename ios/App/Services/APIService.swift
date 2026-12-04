@@ -21,6 +21,7 @@ protocol APIService {
     func addShelfItem(shelf: String, catalogId: Int) async throws -> ShelfItem
     func removeShelfItem(id: Int) async throws -> ShelfItem
     func setMood(_ mood: Mood) async throws -> User
+    func uploadPhoto(_ data: Data) async throws -> User
     func updateProfile(name: String, college: String, city: String, timezone: String) async throws -> User
 
     // MARK: - Friends

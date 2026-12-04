@@ -58,6 +58,13 @@ final class LiveAPIService: APIService {
         try await request(.post, "/api/me/mood/", body: ["mood": mood.rawValue])
     }
 
+    func uploadPhoto(_ data: Data) async throws -> User {
+        try await upload(
+            "/api/me/photo/",
+            parts: [FilePart(name: "photo", filename: "photo.jpg", mimeType: "image/jpeg", data: data)]
+        )
+    }
+
     func updateProfile(name: String, college: String, city: String, timezone: String) async throws -> User {
         try await request(
             .post,

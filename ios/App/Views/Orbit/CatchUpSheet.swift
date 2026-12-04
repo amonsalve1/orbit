@@ -129,7 +129,8 @@ struct CatchUpSheet: View {
                 GlassPlanet(
                     text: viewModel.person(for: entry)?.name.initials ?? "",
                     glow: .clear,
-                    size: Constants.Sizes.friendPlanet
+                    size: Constants.Sizes.friendPlanet,
+                    photo: viewModel.person(for: entry)?.avatarUrl
                 )
 
                 VStack(alignment: .leading, spacing: sendSpacing) {

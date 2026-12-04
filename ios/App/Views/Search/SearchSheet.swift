@@ -177,7 +177,7 @@ struct SearchSheet: View {
                     sectionTitle(friendsTitle)
 
                     ForEach(viewModel.friendPicks) { pick in
-                        row(pick.item, detail: pick.detail, person: pick.name)
+                        row(pick.item, detail: pick.detail, person: pick.name, photo: pick.photo)
                     }
                 }
             }
@@ -219,7 +219,7 @@ struct SearchSheet: View {
             }
 
             ForEach(items.dropFirst()) { item in
-                row(item, detail: item.subtitle, person: nil)
+                row(item, detail: item.subtitle, person: nil, photo: nil)
             }
         }
     }
@@ -255,7 +255,7 @@ struct SearchSheet: View {
         .buttonStyle(PressButtonStyle())
     }
 
-    private func row(_ item: CatalogItem, detail: String?, person: String?) -> some View {
+    private func row(_ item: CatalogItem, detail: String?, person: String?, photo: String?) -> some View {
         Button {
             viewModel.selected = item
         } label: {
@@ -271,7 +271,7 @@ struct SearchSheet: View {
 
                     HStack(spacing: Constants.Padding.cardSpacing) {
                         if let person {
-                            GlassPlanet(text: person.initials, glow: .clear, size: Constants.Sizes.capsuleAvatar)
+                            GlassPlanet(text: person.initials, glow: .clear, size: Constants.Sizes.capsuleAvatar, photo: photo)
                         }
 
                         if let detail {
