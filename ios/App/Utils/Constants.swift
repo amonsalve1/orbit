@@ -73,6 +73,7 @@ enum Constants {
         static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
         static let countdown = Font.system(size: 30, design: .monospaced)
+        static let incoming = Font.system(size: 11.4, design: .monospaced)
         static let transmission = Font.system(size: 13, design: .monospaced)
         static let navTitle = UIFont.monospacedSystemFont(ofSize: 18, weight: .regular)
 
@@ -267,6 +268,9 @@ enum Constants {
         static let satelliteOuter: Double = 110
         static let breathe = Animation.easeInOut(duration: 6)
         static let nebulaBreath: CGFloat = 1.08
+        static let sweep = Animation.linear(duration: 4).repeatForever(autoreverses: false)
+        static let wobble = Animation.easeInOut(duration: 1.25)
+        static let dishWobble: Double = 8
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
