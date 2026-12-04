@@ -102,7 +102,7 @@ struct EditProfileSheet: View {
             city: "ithaca",
             college: "cornell",
             id: 1,
-            mood: .good,
+            mood: .happy,
             name: "ana monsalve",
             timezone: "America/New_York",
             username: "ana"

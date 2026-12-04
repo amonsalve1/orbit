@@ -67,7 +67,7 @@ struct FriendRow: View {
                 hasNew: true,
                 hereNow: false,
                 id: 2,
-                mood: .rough,
+                mood: .stressed,
                 name: "dani okafor",
                 signalDays: 2,
                 timezone: "America/New_York",

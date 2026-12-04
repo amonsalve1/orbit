@@ -150,7 +150,7 @@ struct PlansView: View {
         @ViewBuilder action: () -> some View
     ) -> some View {
         HStack(spacing: Constants.Padding.screenHorizontal) {
-            GlassPlanet(text: name.initials, glow: Constants.Colors.moodGood, size: Constants.Sizes.friendPlanet)
+            GlassPlanet(text: name.initials, glow: Mood.fallback.color, size: Constants.Sizes.friendPlanet)
 
             VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
                 Text(title)

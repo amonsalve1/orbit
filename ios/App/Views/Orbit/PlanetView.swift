@@ -136,7 +136,7 @@ extension PlanetView {
             hasNew: true,
             hereNow: true,
             id: 1,
-            mood: .good,
+            mood: .happy,
             name: "dani okafor",
             signalDays: 2,
             timezone: nil,

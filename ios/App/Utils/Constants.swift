@@ -44,11 +44,10 @@ enum Constants {
         static let textPrimary = Color(hex: 0xE5E5E5)
         static let textSecondary = Color(hex: 0xADADAD)
 
-        static let moodGood = Color(hex: 0x6E7DFF)
-        static let moodOkay = Color(hex: 0xA3A9F2)
-        static let moodQuiet = Color(hex: 0xB5689E)
-        static let moodRough = Color(hex: 0x7A55C8)
         static let moodUnknown = Color(hex: 0x656565)
+        static let planetInk = Color(hex: 0xF4F2F7)
+        static let skinShadow = Color(hex: 0x17161F)
+        static let skinDeep = Color(hex: 0x0C0C12)
         static let layerBook = Color(hex: 0xA3A9F2)
         static let layerGame = Color(hex: 0xDDB476)
         static let layerMusic = Color(hex: 0xD9A3B3)
@@ -76,6 +75,10 @@ enum Constants {
         static let incoming = Font.system(size: 11.4, design: .monospaced)
         static let transmission = Font.system(size: 13, design: .monospaced)
         static let navTitle = UIFont.monospacedSystemFont(ofSize: 18, weight: .regular)
+
+        static func planetInitials(_ size: CGFloat) -> Font {
+            .system(size: size, weight: .medium, design: .monospaced)
+        }
 
     }
 

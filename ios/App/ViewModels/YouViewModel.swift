@@ -58,7 +58,7 @@ extension YouView {
         }
 
         var moods: [Mood] {
-            [.good, .okay, .rough, .quiet]
+            Mood.allCases
         }
 
         var isShowingAlert: Bool {

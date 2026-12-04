@@ -43,7 +43,7 @@ struct GlassPlanet: View {
 }
 
 #Preview {
-    GlassPlanet(text: "DO", glow: Constants.Colors.moodGood, size: 52)
+    GlassPlanet(text: "DO", glow: Mood.happy.color, size: 52)
         .padding()
         .background(Constants.Colors.background)
 }

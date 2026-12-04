@@ -33,7 +33,7 @@ struct GradientOrb: View {
 }
 
 #Preview {
-    GradientOrb(color: Constants.Colors.moodQuiet, size: 48)
+    GradientOrb(color: Mood.lonely.color, size: 48)
         .padding()
         .background(Constants.Colors.background)
 }

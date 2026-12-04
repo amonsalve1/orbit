@@ -20,7 +20,7 @@ struct ProfilePlanet: View {
         ZStack {
             GlassPlanet(
                 text: name.initials,
-                glow: mood?.color ?? Constants.Colors.moodGood,
+                glow: mood?.color ?? Mood.fallback.color,
                 size: Constants.Sizes.friendPhoto
             )
 
