@@ -302,6 +302,17 @@ enum Constants {
         static let cameraTargetY: CGFloat = 236
         static let edgeWidth: CGFloat = 24
         static let edgeDistance: CGFloat = 80
+        static let pop = Animation.timingCurve(0.34, 1.56, 0.64, 1, duration: 0.6)
+        static let popLead: Double = 0.15
+        static let popStagger: Double = 0.07
+        static let popStart: CGFloat = 0.01
+        static let jellyMiddle: CGFloat = 0.04
+        static let jellyOuter: CGFloat = 0.08
+        static let jellyMiddlePeriod: Double = 3.4
+        static let jellyOuterPeriod: Double = 2.2
+        static let jellyPhase: Double = 0.37
+        static let ringDrift: Double = 90
+        static let ringDriftReverse: Double = -120
 
     }
 

@@ -46,4 +46,23 @@ extension Ring {
         }
     }
 
+    var jelly: CGFloat {
+        switch self {
+        case .inner:
+            0
+        case .middle:
+            Constants.Motion.jellyMiddle
+        case .outer:
+            Constants.Motion.jellyOuter
+        }
+    }
+
+    var jellyPeriod: Double {
+        self == .outer ? Constants.Motion.jellyOuterPeriod : Constants.Motion.jellyMiddlePeriod
+    }
+
+    var drift: Double {
+        self == .middle ? Constants.Motion.ringDriftReverse : Constants.Motion.ringDrift
+    }
+
 }

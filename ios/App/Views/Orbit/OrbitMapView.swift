@@ -45,12 +45,7 @@ struct OrbitMapView: View {
                     glows(in: ring, center: center, scale: scale)
                 }
 
-                ForEach(Ring.allCases, id: \.self) { ring in
-                    ringLine(ring, scale: scale)
-                        .position(center)
-                }
-
-                satellites(center: center, scale: scale)
+                rings(center: center, scale: scale)
 
                 you
                     .position(center)
@@ -114,14 +109,20 @@ struct OrbitMapView: View {
         .allowsHitTesting(false)
     }
 
-    private func satellites(center: CGPoint, scale: CGFloat) -> some View {
+    private func rings(center: CGPoint, scale: CGFloat) -> some View {
         TimelineView(.animation(minimumInterval: Constants.Motion.ambientInterval, paused: isAmbientPaused)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
+            let time = reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate
 
             ZStack {
+                ForEach(Ring.allCases, id: \.self) { ring in
+                    ringLine(ring, scale: scale)
+                        .rotationEffect(.degrees(time.truncatingRemainder(dividingBy: abs(ring.drift)) * 360 / ring.drift))
+                        .position(center)
+                }
+
                 ForEach(ringDots.indices, id: \.self) { index in
                     let ring = ringDots[index].0
-                    let degrees = ringDots[index].1 + (isAmbientPaused ? 0 : time * 360 / period(of: ring))
+                    let degrees = ringDots[index].1 + time * 360 / period(of: ring)
 
                     Circle()
                         .fill(Constants.Colors.highlight)
@@ -184,6 +185,7 @@ struct OrbitMapView: View {
 
         return ForEach(Array(friends.enumerated()), id: \.element.id) { index, friend in
             PlanetView.Glow(friend: friend)
+                .popIn(step: step(index: index, ring: ring))
                 .opacity(viewModel.focusedFriend == friend ? 0 : 1)
                 .position(position(index: index, count: friends.count, ring: ring, center: center, scale: scale))
         }
@@ -194,8 +196,11 @@ struct OrbitMapView: View {
 
         return ForEach(Array(friends.enumerated()), id: \.element.id) { index, friend in
             let point = position(index: index, count: friends.count, ring: ring, center: center, scale: scale)
+            let order = step(index: index, ring: ring)
+            let phase = Double(order) * Constants.Motion.jellyPhase
 
-            PlanetView(friend: friend)
+            PlanetView(friend: friend, phase: phase, isPaused: isAmbientPaused)
+                .popIn(step: order)
                 .opacity(viewModel.focusedFriend == friend ? 0 : 1)
                 .onTapGesture {
                     onFocus(friend, CGPoint(x: origin.x + point.x, y: origin.y + point.y))
@@ -241,6 +246,10 @@ struct OrbitMapView: View {
             Capsule()
                 .stroke(Constants.Colors.textMuted, lineWidth: Constants.Stroke.card)
         }
+    }
+
+    private func step(index: Int, ring: Ring) -> Int {
+        Ring.allCases.prefix { $0 != ring }.reduce(index) { $0 + viewModel.friends(in: $1).count }
     }
 
     private func offset(_ center: CGPoint, by offset: CGPoint, scale: CGFloat) -> CGPoint {

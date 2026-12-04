@@ -12,11 +12,14 @@ struct PlanetView: View {
     // MARK: - Properties
 
     let friend: Friend
+    var phase: Double = 0
+    var isPaused = false
 
     // MARK: - UI
 
     var body: some View {
         MoodPlanet(mood: friend.mood ?? Mood.fallback, size: Constants.Sizes.orbitPlanet, initials: friend.name.initials)
+            .jelly(amount: friend.ring.jelly, period: friend.ring.jellyPeriod, phase: phase, isPaused: isPaused)
             .overlay(alignment: .topTrailing) {
                 onlineDot
             }
