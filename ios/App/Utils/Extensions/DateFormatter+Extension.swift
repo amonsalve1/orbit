@@ -22,4 +22,10 @@ extension DateFormatter {
         return formatter
     }()
 
+    static let chartDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MM/dd"
+        return formatter
+    }()
+
 }

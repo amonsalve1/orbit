@@ -51,7 +51,21 @@ enum Constants {
         static let caption = Font.system(size: 10, design: .monospaced)
         static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
+        static let countdown = Font.system(size: 30, design: .monospaced)
         static let navTitle = UIFont.monospacedSystemFont(ofSize: 18, weight: .regular)
+
+    }
+
+    // MARK: - Gradients
+
+    enum Gradients {
+
+        static let cool = [
+            Color(hex: 0xF1F1FF), Color(hex: 0xC5CDFF), Color(hex: 0x8F91F0), Color(hex: 0x615BC6), Color(hex: 0x403B86)
+        ]
+        static let warm = [
+            Color(hex: 0xFFF0DD), Color(hex: 0xFFD1A7), Color(hex: 0xD5959C), Color(hex: 0x9A78BD), Color(hex: 0x6658A1)
+        ]
 
     }
 
@@ -78,7 +92,12 @@ enum Constants {
 
         static let badge: CGFloat = 18
         static let bannerIcon: CGFloat = 40
+        static let chartHeader: CGFloat = 32
         static let circleButton: CGFloat = 26
+        static let countdownArc: CGFloat = 741
+        static let countdownPlanet: CGFloat = 20
+        static let countdownRing: CGFloat = 28
+        static let editButtonCenter: CGFloat = 52
         static let friendGlowInner: CGFloat = 178
         static let friendGlowOuter: CGFloat = 241
         static let friendPhoto: CGFloat = 135.5
@@ -99,8 +118,6 @@ enum Constants {
         static let moonLabel: CGFloat = 84
         static let moonSide: CGFloat = 47.5
         static let newDot: CGFloat = 10
-        static let overlapBar: CGFloat = 6
-        static let overlapBarScale: CGFloat = 0.8
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
         static let readoutArrow: CGFloat = 9

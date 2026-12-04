@@ -18,7 +18,9 @@ struct PlansView: View {
     private let title = "plans"
     private let noOverlapsMessage = "no one overlaps with you yet"
     private let cancelTitle = "cancel plan"
-    private let editTitle = "edit"
+    private let launchTitle = "launch windows"
+    private let windowsTitle = "open windows"
+    private let abortTitle = "abort"
     private let planTitle = "plan"
 
     // MARK: - UI
@@ -58,55 +60,68 @@ struct PlansView: View {
     }
 
     private var planList: some View {
-        List {
-            homeSection
-            overlapSection
-            plannedSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: Constants.Padding.section + Constants.Padding.cardSpacing) {
+                CountdownCard(
+                    countdownText: viewModel.countdownText,
+                    homeText: viewModel.homeText,
+                    progress: viewModel.countdownProgress
+                ) {
+                    viewModel.sheet = .homeDates
+                }
+
+                launchSection
+                windowsSection
+            }
+            .padding(.horizontal, Constants.Padding.stackSpacing)
         }
         .refreshable {
             await viewModel.fetch()
         }
     }
 
-    private var homeSection: some View {
-        Section("you're home") {
-            HStack {
-                Text(viewModel.homeText)
-                    .font(Constants.Fonts.body)
-                    .foregroundStyle(Constants.Colors.textPrimary)
+    private var launchSection: some View {
+        VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
+            SectionHeader(title: launchTitle)
 
-                Spacer()
-
-                Button(editTitle) {
-                    viewModel.sheet = .homeDates
-                }
-                .font(Constants.Fonts.caption)
-                .tint(Constants.Colors.accent)
-                .buttonStyle(.borderless)
-            }
-        }
-    }
-
-    private var overlapSection: some View {
-        Section("while you overlap") {
-            if let overlaps = viewModel.overlaps, !overlaps.isEmpty {
-                ForEach(overlaps) { overlap in
-                    overlapRow(overlap)
-                }
-            } else {
+            if viewModel.chartRows.isEmpty {
                 Text(noOverlapsMessage)
                     .font(Constants.Fonts.body)
                     .foregroundStyle(Constants.Colors.textSecondary)
+            } else {
+                LaunchChart(
+                    rows: viewModel.chartRows,
+                    home: viewModel.homeSpan,
+                    startText: viewModel.homeStartText,
+                    endText: viewModel.homeEndText
+                )
             }
         }
     }
 
-    @ViewBuilder
-    private var plannedSection: some View {
-        if let plans = viewModel.plans, !plans.isEmpty {
-            Section("planned") {
-                ForEach(plans) { plan in
-                    planRow(plan)
+    private var windowsSection: some View {
+        VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
+            SectionHeader(title: windowsTitle)
+
+            ForEach(viewModel.plans ?? []) { plan in
+                windowRow(name: plan.friend.name, title: plan.friend.name, detail: viewModel.planText(for: plan)) {
+                    Button(abortTitle) {
+                        viewModel.planToCancel = plan
+                    }
+                    .buttonStyle(CapsuleButtonStyle())
+                }
+            }
+
+            ForEach(viewModel.overlaps ?? []) { overlap in
+                windowRow(
+                    name: overlap.friend.name,
+                    title: viewModel.windowText(for: overlap),
+                    detail: viewModel.rangeText(for: overlap)
+                ) {
+                    Button(planTitle) {
+                        viewModel.sheet = .plan(overlap)
+                    }
+                    .buttonStyle(CapsuleButtonStyle(isFilled: true))
                 }
             }
         }
@@ -128,55 +143,27 @@ struct PlansView: View {
         }
     }
 
-    private func overlapRow(_ overlap: OverlapEntry) -> some View {
-        VStack(alignment: .leading, spacing: Constants.Padding.cardSpacing) {
-            HStack {
-                Text(overlap.friend.name)
+    private func windowRow(
+        name: String,
+        title: String,
+        detail: String,
+        @ViewBuilder action: () -> some View
+    ) -> some View {
+        HStack(spacing: Constants.Padding.screenHorizontal) {
+            GlassPlanet(text: name.initials, glow: Constants.Colors.moodGood, size: Constants.Sizes.friendPlanet)
+
+            VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
+                Text(title)
                     .font(Constants.Fonts.body)
-                    .foregroundStyle(Constants.Colors.textPrimary)
 
-                Spacer()
-
-                Text(viewModel.rangeText(for: overlap))
+                Text(detail)
                     .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.textSecondary)
-
-                Button(planTitle) {
-                    viewModel.sheet = .plan(overlap)
-                }
-                .font(Constants.Fonts.caption)
-                .tint(Constants.Colors.accent)
-                .buttonStyle(.borderless)
             }
-
-            Rectangle()
-                .fill(Constants.Colors.accent)
-                .frame(height: Constants.Sizes.overlapBar)
-                .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
-                    width * viewModel.barFraction(for: overlap) * Constants.Sizes.overlapBarScale
-                }
-        }
-    }
-
-    private func planRow(_ plan: Plan) -> some View {
-        HStack {
-            Text(viewModel.dateText(for: plan))
-                .font(Constants.Fonts.caption)
-                .foregroundStyle(Constants.Colors.textSecondary)
-
-            Text(plan.title)
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textPrimary)
+            .foregroundStyle(Constants.Colors.textPrimary)
 
             Spacer()
 
-            Button {
-                viewModel.planToCancel = plan
-            } label: {
-                Image(systemName: "xmark")
-            }
-            .tint(Constants.Colors.textSecondary)
-            .buttonStyle(.borderless)
+            action()
         }
     }
 
