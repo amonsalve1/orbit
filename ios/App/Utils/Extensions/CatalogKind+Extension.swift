@@ -22,4 +22,21 @@ extension CatalogKind {
         }
     }
 
+    var orb: String {
+        "orb-\(rawValue)"
+    }
+
+    var verb: String {
+        switch self {
+        case .book:
+            "reading"
+        case .game:
+            "playing"
+        case .music:
+            "on repeat"
+        case .show:
+            "watching"
+        }
+    }
+
 }

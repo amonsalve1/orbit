@@ -94,12 +94,17 @@ enum Constants {
         static let requestPlanet: CGFloat = 36
         static let kindIcon: CGFloat = 28
         static let moodDot: CGFloat = 10
+        static let moonCenter: CGFloat = 54
+        static let moonHighlight: CGFloat = 61
+        static let moonLabel: CGFloat = 84
+        static let moonSide: CGFloat = 47.5
         static let newDot: CGFloat = 10
         static let overlapBar: CGFloat = 6
         static let overlapBarScale: CGFloat = 0.8
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
         static let readoutArrow: CGFloat = 9
+        static let shelfArc: CGFloat = 636
         static let shelfCard: CGFloat = 140
         static let stageMoon: CGFloat = 21
         static let tabBar: CGFloat = 64

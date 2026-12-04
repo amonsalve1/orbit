@@ -15,10 +15,8 @@ struct FriendPageView: View {
 
     // MARK: - Constants
 
-    private let latelyTitle = "lately"
     private let onlineTitle = "ONLINE NOW"
     private let sentTitle = "sent to you"
-    private let questionTitle = "question"
 
     // MARK: - Init
 
@@ -60,9 +58,9 @@ struct FriendPageView: View {
             VStack(alignment: .leading, spacing: Constants.Padding.section) {
                 header(page)
                 stage(page)
-                lately(page.shelf)
+                moonArc
+                questionBar(page.question)
                 sentToYou
-                question(page.question)
                 history
             }
             .padding(.horizontal, Constants.Padding.screenHorizontal)
@@ -125,22 +123,21 @@ struct FriendPageView: View {
     }
 
     @ViewBuilder
-    private func lately(_ shelf: [ShelfItem]) -> some View {
-        if !shelf.isEmpty {
-            VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
-                sectionTitle(latelyTitle)
+    private var moonArc: some View {
+        if !viewModel.arcItems.isEmpty {
+            MoonArc(items: viewModel.arcItems) { shelfItem in
+                viewModel.sheet = .reply(shelfItem)
+            }
+            .padding(.horizontal, -Constants.Padding.screenHorizontal)
+        }
+    }
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Constants.Padding.stackSpacing) {
-                        ForEach(shelf) { shelfItem in
-                            Button {
-                                viewModel.sheet = .reply(shelfItem)
-                            } label: {
-                                ShelfItemCard(shelfItem: shelfItem)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+    @ViewBuilder
+    private func questionBar(_ question: Question?) -> some View {
+        if let question {
+            PairQuestionBar(text: viewModel.questionText) {
+                if question.mine == nil {
+                    viewModel.sheet = .answer(question)
                 }
             }
         }
@@ -156,19 +153,6 @@ struct FriendPageView: View {
                     SendRow(send: send) {
                         viewModel.sheet = .verdict(send)
                     }
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func question(_ question: Question?) -> some View {
-        if let question {
-            VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
-                sectionTitle(questionTitle)
-
-                QuestionCard(question: question, name: viewModel.firstName) {
-                    viewModel.sheet = .answer(question)
                 }
             }
         }

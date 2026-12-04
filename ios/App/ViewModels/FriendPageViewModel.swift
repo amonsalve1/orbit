@@ -45,7 +45,9 @@ extension FriendPageView {
         }
 
         var launchTitle: String? {
-            guard let start = page?.overlap?.start, let date = DateFormatter.apiDate.date(from: start) else { return nil }
+            guard let start = page?.overlap?.start, let date = DateFormatter.apiDate.date(from: start) else {
+                return nil
+            }
             let days = Calendar.current.dateComponents([.day], from: .now, to: date).day ?? 0
             return "launch window · d-\(max(days, 0))"
         }
@@ -69,6 +71,19 @@ extension FriendPageView {
         var sentToYou: [Send] {
             guard let page else { return [] }
             return page.sends.filter { $0.sender.id == page.id }
+        }
+
+        var arcItems: [ShelfItem] {
+            guard let shelf = page?.shelf else { return [] }
+            return shelf.filter { $0.youBoth == true } + shelf.filter { $0.youBoth != true }
+        }
+
+        var questionText: String {
+            guard let question = page?.question else { return "" }
+            if question.mine == nil {
+                return "pair question · answer to hear \(firstName)'s response"
+            }
+            return question.theirs.map { "\(firstName): \($0)" } ?? "waiting for \(firstName)"
         }
 
         var moons: [Moon] {
