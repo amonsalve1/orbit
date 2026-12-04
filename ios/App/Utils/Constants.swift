@@ -200,6 +200,10 @@ enum Constants {
         static let shimmerTitle: CGFloat = 150
         static let shimmerDetail: CGFloat = 96
         static let coverGlow: CGFloat = 40
+        static let carouselMoon: CGFloat = 46
+        static let carouselItem: CGFloat = 110
+        static let carouselFalloff: CGFloat = 125
+        static let carouselHeight: CGFloat = 168
         static let youHalo: CGFloat = 85
         static let nebulaViolet: CGFloat = 111
         static let nebula: CGFloat = 459.4
@@ -302,6 +306,11 @@ enum Constants {
         static let searchTab = "searchTab"
         static let shimmer = Animation.easeInOut(duration: 0.8)
         static let shimmerLow: Double = 0.45
+        static let carouselMinScale: CGFloat = 0.72
+        static let carouselScaleRange: CGFloat = 0.64
+        static let carouselMaxScale: CGFloat = 1.36
+        static let carouselMinOpacity: Double = 0.42
+        static let carouselLabelDrop: CGFloat = 5
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18

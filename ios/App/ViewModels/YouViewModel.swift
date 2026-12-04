@@ -46,7 +46,7 @@ extension YouView {
         }
 
         var atmosphereTitle: String {
-            "your atmosphere · \(me?.shelf.count ?? 0) layers"
+            "your atmosphere · \(layers.count) layers"
         }
 
         var layers: [(kind: CatalogKind, items: [ShelfItem])] {

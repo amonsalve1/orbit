@@ -47,6 +47,90 @@
       },
       "timestamp": 1796000000,
       "you_both": null
+    },
+    {
+      "id": 44,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 900,
+        "kind": "music",
+        "title": "Low",
+        "subtitle": "SZA",
+        "image_url": null
+      }
+    },
+    {
+      "id": 45,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 901,
+        "kind": "music",
+        "title": "Let Down",
+        "subtitle": "Radiohead",
+        "image_url": null
+      }
+    },
+    {
+      "id": 46,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 902,
+        "kind": "music",
+        "title": "Lovers Rock",
+        "subtitle": "TV Girl",
+        "image_url": null
+      }
+    },
+    {
+      "id": 47,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 903,
+        "kind": "game",
+        "title": "Hades II",
+        "subtitle": "Supergiant Games",
+        "image_url": null
+      }
+    },
+    {
+      "id": 48,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 904,
+        "kind": "game",
+        "title": "Balatro",
+        "subtitle": "LocalThunk",
+        "image_url": null
+      }
+    },
+    {
+      "id": 49,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 905,
+        "kind": "show",
+        "title": "The Bear",
+        "subtitle": "FX",
+        "image_url": null
+      }
+    },
+    {
+      "id": 50,
+      "shelf": "lately",
+      "timestamp": 1796300000,
+      "item": {
+        "id": 906,
+        "kind": "show",
+        "title": "Arcane",
+        "subtitle": "Netflix",
+        "image_url": null
+      }
     }
   ],
   "sends": [
