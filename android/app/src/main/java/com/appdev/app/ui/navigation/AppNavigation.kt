@@ -15,6 +15,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.appdev.app.ui.components.BottomNav
 import com.appdev.app.ui.components.OrbitBackground
+import com.appdev.app.ui.screens.CatchUpScreen
 import com.appdev.app.ui.screens.FriendPageScreen
 import com.appdev.app.ui.screens.FriendsScreen
 import com.appdev.app.ui.screens.GroupsScreen
@@ -47,7 +48,7 @@ fun AppNavigation() {
                 SystemScreen(
                     onFriendClick = { navController.navigate(Screen.FriendPage(it)) },
                     onYouClick = { openTab(Tab.PROFILE) },
-                    onIncomingClick = {}
+                    onIncomingClick = { navController.navigate(Screen.CatchUp) }
                 )
             }
             composable<Screen.Plans> { PlansScreen() }
@@ -56,6 +57,9 @@ fun AppNavigation() {
             }
             composable<Screen.Groups> { GroupsScreen() }
             composable<Screen.Profile> { ProfileScreen() }
+            composable<Screen.CatchUp> {
+                CatchUpScreen(onClose = navController::popBackStack)
+            }
             composable<Screen.FriendPage> {
                 FriendPageScreen(onBack = navController::popBackStack)
             }

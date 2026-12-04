@@ -21,4 +21,7 @@ sealed class Screen {
 
     @Serializable
     data class FriendPage(val friendId: Int) : Screen()
+
+    @Serializable
+    data object CatchUp : Screen()
 }
