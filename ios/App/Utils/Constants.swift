@@ -323,6 +323,7 @@ enum Constants {
         static let unzoom = Animation.spring(duration: 0.45, bounce: 0)
         static let pageScale: CGFloat = 0.94
         static let cameraTargetY: CGFloat = 236
+        static let flip = Animation.timingCurve(0.3, 1.35, 0.45, 1, duration: 0.9)
         static let edgeWidth: CGFloat = 24
         static let edgeDistance: CGFloat = 80
         static let pop = Animation.timingCurve(0.34, 1.56, 0.64, 1, duration: 0.6)
