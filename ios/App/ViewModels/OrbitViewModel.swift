@@ -38,8 +38,8 @@ extension OrbitView {
                 .max { ($0.signalDays ?? 0) < ($1.signalDays ?? 0) }
         }
 
-        var hasNew: Bool {
-            friends?.contains(where: \.hasNew) ?? false
+        var newCount: Int {
+            friends?.filter(\.hasNew).count ?? 0
         }
 
         // MARK: - Requests
