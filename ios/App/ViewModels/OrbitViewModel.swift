@@ -5,6 +5,7 @@
 //  Created by Anatoli Monsalve on 11/29/26.
 //
 
+import CoreGraphics
 import Foundation
 import Observation
 
@@ -18,7 +19,10 @@ extension OrbitView {
         var friends: [Friend]?
         var errorMessage: String?
         var pulseMessage: String?
-        var selectedFriend: Friend?
+        var focusedFriend: Friend?
+        var focusPoint: CGPoint = .zero
+        var isZoomed = false
+        var isPageVisible = false
         var isShowingCatchUp = false
 
         private let api: APIService

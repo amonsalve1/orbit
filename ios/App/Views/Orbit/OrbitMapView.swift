@@ -12,6 +12,7 @@ struct OrbitMapView: View {
     // MARK: - Properties
 
     var viewModel: OrbitView.ViewModel
+    let onFocus: (Friend, CGPoint) -> Void
 
     // MARK: - UI
 
@@ -19,6 +20,7 @@ struct OrbitMapView: View {
         GeometryReader { proxy in
             let center = CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2)
             let maxRadius = min(proxy.size.width, proxy.size.height) / 2 - Constants.Sizes.planet
+            let origin = proxy.frame(in: .named(Constants.Motion.cameraSpace)).origin
 
             ZStack {
                 ForEach(Ring.allCases, id: \.self) { ring in
@@ -32,7 +34,7 @@ struct OrbitMapView: View {
                     .position(center)
 
                 ForEach(Ring.allCases, id: \.self) { ring in
-                    planets(in: ring, center: center, radius: radius(for: ring, maxRadius: maxRadius))
+                    planets(in: ring, center: center, radius: radius(for: ring, maxRadius: maxRadius), origin: origin)
                 }
 
                 ForEach(Ring.allCases, id: \.self) { ring in
@@ -78,18 +80,21 @@ struct OrbitMapView: View {
         )
     }
 
-    private func planets(in ring: Ring, center: CGPoint, radius: CGFloat) -> some View {
+    private func planets(in ring: Ring, center: CGPoint, radius: CGFloat, origin: CGPoint) -> some View {
         let friends = viewModel.friends(in: ring)
 
         return ForEach(Array(friends.enumerated()), id: \.element.id) { index, friend in
+            let point = position(index: index, count: friends.count, ring: ring, center: center, radius: radius)
+
             PlanetView(friend: friend)
+                .opacity(viewModel.focusedFriend == nil || viewModel.focusedFriend == friend ? 1 : 0)
                 .onTapGesture {
-                    viewModel.selectedFriend = friend
+                    onFocus(friend, CGPoint(x: origin.x + point.x, y: origin.y + point.y))
                 }
                 .onLongPressGesture {
                     Task { await viewModel.sendPulse(to: friend) }
                 }
-                .position(position(index: index, count: friends.count, ring: ring, center: center, radius: radius))
+                .position(point)
         }
     }
 
@@ -122,5 +127,5 @@ struct OrbitMapView: View {
 }
 
 #Preview {
-    OrbitMapView(viewModel: OrbitView.ViewModel())
+    OrbitMapView(viewModel: OrbitView.ViewModel()) { _, _ in }
 }

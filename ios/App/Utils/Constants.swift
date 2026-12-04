@@ -220,6 +220,16 @@ enum Constants {
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18
         static let stagger: Double = 0.06
+        static let cameraSpace = "orbitCamera"
+        static let zoom = Animation.spring(duration: 0.6, bounce: 0.08)
+        static let reveal = Animation.easeOut(duration: 0.3)
+        static let revealDelay: Double = 0.32
+        static let hide = Animation.easeIn(duration: 0.18)
+        static let unzoom = Animation.spring(duration: 0.45, bounce: 0)
+        static let pageScale: CGFloat = 0.94
+        static let cameraTargetY: CGFloat = 236
+        static let edgeWidth: CGFloat = 24
+        static let edgeDistance: CGFloat = 80
 
     }
 
