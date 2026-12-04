@@ -33,7 +33,7 @@ struct CapsuleButtonStyle: ButtonStyle {
                     .stroke(isFilled ? Constants.Colors.highlight : Constants.Colors.fieldStroke)
             }
             .shadow(color: isFilled ? Constants.Colors.highlight.opacity(0.4) : .clear, radius: 4)
-            .opacity(configuration.isPressed ? 0.6 : 1)
+            .pressEffect(configuration.isPressed)
     }
 
 }

@@ -31,6 +31,7 @@ struct FloatingTabBar: View {
                 .stroke(Constants.Colors.cardStroke, lineWidth: Constants.Stroke.card)
         }
         .padding(.horizontal, Constants.Padding.screenHorizontal * 1.5)
+        .sensoryFeedback(.selection, trigger: selection)
     }
 
     // MARK: - Supporting
@@ -39,12 +40,12 @@ struct FloatingTabBar: View {
         let isSelected = selection == tab
 
         return Button {
-            withAnimation(.snappy) {
+            withAnimation(Constants.Motion.tab) {
                 selection = tab
             }
         } label: {
             VStack(spacing: Constants.Padding.cardSpacing) {
-                TabIcon(tab: tab)
+                TabIcon(tab: tab, isSelected: isSelected)
 
                 Text(tab.title)
                     .font(Constants.Fonts.tabLabel)
@@ -61,7 +62,7 @@ struct FloatingTabBar: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressButtonStyle())
     }
 
 }

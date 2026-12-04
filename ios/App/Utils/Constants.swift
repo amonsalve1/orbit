@@ -207,6 +207,22 @@ enum Constants {
 
     }
 
+    // MARK: - Motion
+
+    enum Motion {
+
+        static let press = Animation.spring(duration: 0.22, bounce: 0.35)
+        static let select = Animation.snappy(duration: 0.3)
+        static let tab = Animation.spring(duration: 0.38, bounce: 0.22)
+        static let entrance = Animation.smooth(duration: 0.5)
+        static let reduced = Animation.easeInOut(duration: 0.2)
+        static let pressScale: CGFloat = 0.96
+        static let pressBrightness: Double = 0.06
+        static let iconPop: CGFloat = 1.18
+        static let stagger: Double = 0.06
+
+    }
+
     // MARK: - Opacity
 
     enum Opacity {

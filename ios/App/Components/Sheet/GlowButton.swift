@@ -33,7 +33,7 @@ struct GlowButton: View {
                 }
                 .shadow(color: Constants.Colors.highlight.opacity(isEnabled ? 0.42 : 0), radius: 13.5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressButtonStyle())
         .opacity(isEnabled ? 1 : 0.5)
         .disabled(!isEnabled)
     }

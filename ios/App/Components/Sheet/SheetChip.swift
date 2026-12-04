@@ -30,8 +30,12 @@ struct SheetChip: View {
                     Capsule()
                         .stroke(Constants.Colors.fieldStroke)
                 }
+                .motion(Constants.Motion.select, value: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressButtonStyle())
+        .sensoryFeedback(.selection, trigger: isSelected) { _, isNowSelected in
+            isNowSelected
+        }
     }
 
 }

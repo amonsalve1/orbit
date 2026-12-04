@@ -12,12 +12,22 @@ struct TabIcon: View {
     // MARK: - Properties
 
     let tab: TabShellView.Tab
+    var isSelected = false
 
     // MARK: - UI
 
     var body: some View {
         icon
             .frame(height: Constants.Sizes.tabIcon)
+            .keyframeAnimator(initialValue: CGFloat(1), trigger: isSelected) { content, scale in
+                content
+                    .scaleEffect(scale)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    SpringKeyframe(isSelected ? Constants.Motion.iconPop : 1, duration: 0.15)
+                    SpringKeyframe(1, duration: 0.2)
+                }
+            }
     }
 
     @ViewBuilder
