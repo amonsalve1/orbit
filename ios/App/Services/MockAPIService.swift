@@ -98,6 +98,16 @@ final class MockAPIService: APIService {
         try await fixture("question")
     }
 
+    // MARK: - Feed
+
+    func fetchFeed() async throws -> FeedResponse {
+        try await fixture("feed")
+    }
+
+    func markFeedSeen() async throws -> FeedSeenResponse {
+        try await fixture("feed_seen")
+    }
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {

@@ -45,6 +45,11 @@ protocol APIService {
 
     func answerQuestion(id: Int, text: String) async throws -> Question
 
+    // MARK: - Feed
+
+    func fetchFeed() async throws -> FeedResponse
+    func markFeedSeen() async throws -> FeedSeenResponse
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult
