@@ -11,8 +11,6 @@ struct PulseRings: View {
 
     // MARK: - Properties
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     let size: CGFloat
 
     // MARK: - Constants
@@ -27,25 +25,8 @@ struct PulseRings: View {
             ring(scale: Constants.Sizes.pulseRingInner, width: innerWidth)
 
             ring(scale: Constants.Sizes.pulseRingOuter, width: outerWidth)
-
-            if !reduceMotion {
-                wave
-            }
         }
         .allowsHitTesting(false)
-    }
-
-    private var wave: some View {
-        Circle()
-            .stroke(Constants.Colors.accent, lineWidth: Constants.Stroke.card)
-            .frame(width: size, height: size)
-            .phaseAnimator([false, true]) { content, isExpanded in
-                content
-                    .scaleEffect(isExpanded ? Constants.Sizes.pulseRingWave : 1)
-                    .opacity(isExpanded ? 0 : 0.8)
-            } animation: { isExpanded in
-                isExpanded ? Constants.Motion.wave : nil
-            }
     }
 
     // MARK: - Supporting

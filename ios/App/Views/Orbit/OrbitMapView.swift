@@ -12,6 +12,9 @@ struct OrbitMapView: View {
     // MARK: - Properties
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pulseCounts: [Int: Int] = [:]
+    @State private var pulsePoint: CGPoint = .zero
+    @State private var pulseTotal = 0
 
     var viewModel: OrbitView.ViewModel
     let onFocus: (Friend, CGPoint) -> Void
@@ -58,6 +61,8 @@ struct OrbitMapView: View {
                     ringLabel(ring)
                         .position(point(on: ring, degrees: labelAngle, center: center, scale: scale))
                 }
+
+                PulseBurst(start: center, end: pulsePoint, trigger: pulseTotal)
             }
         }
     }
@@ -199,7 +204,7 @@ struct OrbitMapView: View {
             let order = step(index: index, ring: ring)
             let phase = Double(order) * Constants.Motion.jellyPhase
 
-            PlanetView(friend: friend, phase: phase, isPaused: isAmbientPaused)
+            PlanetView(friend: friend, phase: phase, isPaused: isAmbientPaused, pulseCount: pulseCounts[friend.id, default: 0])
                 .popIn(step: order)
                 .opacity(viewModel.focusedFriend == friend ? 0 : 1)
                 .onTapGesture {
@@ -207,6 +212,7 @@ struct OrbitMapView: View {
                 }
                 .onLongPressGesture {
                     viewModel.sendPulse(to: friend)
+                    burst(from: friend, at: point)
                 }
                 .background {
                     if viewModel.pulsedFriend == friend {
@@ -246,6 +252,13 @@ struct OrbitMapView: View {
             Capsule()
                 .stroke(Constants.Colors.textMuted, lineWidth: Constants.Stroke.card)
         }
+    }
+
+    private func burst(from friend: Friend, at point: CGPoint) {
+        guard !reduceMotion else { return }
+        pulsePoint = point
+        pulseCounts[friend.id, default: 0] += 1
+        pulseTotal += 1
     }
 
     private func step(index: Int, ring: Ring) -> Int {

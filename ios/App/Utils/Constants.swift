@@ -54,6 +54,7 @@ enum Constants {
         static let haloGame = Color(hex: 0xE9A07C)
         static let haloMusic = Color(hex: 0xD795BC)
         static let ringLine = Color(hex: 0xE5E5E5, opacity: 0.3)
+        static let pulse = Color(hex: 0xFFFFFF)
         static let radar = Color(hex: 0x101519)
 
     }
@@ -179,7 +180,9 @@ enum Constants {
         static let loaderCore: CGFloat = 14
         static let pulseRingInner: CGFloat = 63.9 / 41
         static let pulseRingOuter: CGFloat = 81.7 / 41
-        static let pulseRingWave: CGFloat = 2.6
+        static let pulseWave: CGFloat = 48
+        static let pulseDot: CGFloat = 10
+        static let pulseDotGlow: CGFloat = 7
         static let pulsePillOffset: CGFloat = 30
         static let youSphere: CGFloat = 73
         static let youRing: CGFloat = 63
@@ -244,6 +247,7 @@ enum Constants {
         static let card: CGFloat = 1
         static let hairline: CGFloat = 0.5
         static let you: CGFloat = 3
+        static let pulse: CGFloat = 2
 
     }
 
@@ -256,7 +260,6 @@ enum Constants {
         static let tab = Animation.spring(duration: 0.38, bounce: 0.22)
         static let entrance = Animation.smooth(duration: 0.5)
         static let reduced = Animation.easeInOut(duration: 0.2)
-        static let wave = Animation.easeOut(duration: 1.4)
         static let draw = Animation.easeOut(duration: 0.6)
         static let moonSpring = Animation.spring(duration: 0.6, bounce: 0.25)
         static let revealLead: Double = 0.1
@@ -313,6 +316,21 @@ enum Constants {
         static let jellyPhase: Double = 0.37
         static let ringDrift: Double = 90
         static let ringDriftReverse: Double = -120
+        static let pulseWaveDuration: Double = 1
+        static let pulseWaveStagger: Double = 0.16
+        static let pulseWaveStart: CGFloat = 0.4
+        static let pulseWaveEnd: CGFloat = 3.2
+        static let pulseWaveOpacity: Double = 0.9
+        static let pulseFlight: Double = 0.52
+        static let pulseFlightCurve = UnitCurve.bezier(
+            startControlPoint: UnitPoint(x: 0.5, y: 0),
+            endControlPoint: UnitPoint(x: 0.2, y: 1)
+        )
+        static let squashLow: CGFloat = 0.8
+        static let squashHigh: CGFloat = 1.3
+        static let squashIn: Double = 0.11
+        static let squashOut: Double = 0.14
+        static let squashSettle: Double = 0.27
 
     }
 

@@ -14,6 +14,7 @@ struct PlanetView: View {
     let friend: Friend
     var phase: Double = 0
     var isPaused = false
+    var pulseCount = 0
 
     // MARK: - UI
 
@@ -25,6 +26,14 @@ struct PlanetView: View {
             }
             .saturation(isDim ? Constants.Opacity.dimSaturation : 1)
             .opacity(isDim ? Constants.Opacity.outerPlanet : 1)
+            .keyframeAnimator(initialValue: 1.0, trigger: pulseCount) { content, scale in
+                content
+                    .scaleEffect(scale)
+            } keyframes: { _ in
+                CubicKeyframe(Constants.Motion.squashLow, duration: Constants.Motion.squashIn)
+                CubicKeyframe(Constants.Motion.squashHigh, duration: Constants.Motion.squashOut)
+                CubicKeyframe(1.0, duration: Constants.Motion.squashSettle)
+            }
             .accessibilityLabel(friend.name)
     }
 
