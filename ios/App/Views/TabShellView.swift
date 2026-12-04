@@ -9,28 +9,84 @@ import SwiftUI
 
 struct TabShellView: View {
 
+    // MARK: - Properties
+
+    @State private var selection: Tab = .system
+
     // MARK: - UI
 
     var body: some View {
-        TabView {
-            tab(OrbitView(), title: "orbit", symbol: "circle.circle")
-            tab(PlansView(), title: "plans", symbol: "calendar")
-            tab(FriendsView(), title: "friends", symbol: "person.2")
-            tab(GroupsView(), title: "groups", symbol: "person.3")
-            tab(YouView(), title: "you", symbol: "person.crop.circle")
+        TabView(selection: $selection) {
+            tab(OrbitView(), .system)
+            tab(PlansView(), .plans)
+            tab(FriendsView(), .signals)
+            tab(GroupsView(), .groups)
+            tab(YouView(), .profile)
         }
-        .tint(Constants.Colors.accent)
+        .overlay(alignment: .bottom) {
+            FloatingTabBar(selection: $selection)
+        }
+        .ignoresSafeArea(.keyboard)
     }
 
     // MARK: - Supporting
 
-    private func tab(_ content: some View, title: String, symbol: String) -> some View {
+    private func tab(_ content: some View, _ tab: Tab) -> some View {
         NavigationStack {
             content
+                .navigationBarTitleDisplayMode(.inline)
+                .screenBackground()
+                .safeAreaInset(edge: .bottom) {
+                    Color.clear
+                        .frame(height: Constants.Sizes.tabBar)
+                }
         }
-        .tabItem {
-            Label(title, systemImage: symbol)
+        .toolbar(.hidden, for: .tabBar)
+        .tag(tab)
+    }
+
+}
+
+extension TabShellView {
+
+    enum Tab: CaseIterable {
+
+        case system
+        case plans
+        case signals
+        case groups
+        case profile
+
+        var title: String {
+            switch self {
+            case .system:
+                "system"
+            case .plans:
+                "plans"
+            case .signals:
+                "signals"
+            case .groups:
+                "groups"
+            case .profile:
+                "profile"
+            }
         }
+
+        var symbol: String {
+            switch self {
+            case .system:
+                "circle.circle"
+            case .plans:
+                "airplane.departure"
+            case .signals:
+                "dot.radiowaves.left.and.right"
+            case .groups:
+                "point.3.connected.trianglepath.dotted"
+            case .profile:
+                "globe.americas"
+            }
+        }
+
     }
 
 }

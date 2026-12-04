@@ -15,7 +15,7 @@ struct FriendsView: View {
 
     // MARK: - Constants
 
-    private let title = "friends"
+    private let title = "signals"
     private let emptyMessage = "no friends in orbit yet"
     private let removeTitle = "remove"
 

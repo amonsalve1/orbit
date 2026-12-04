@@ -15,7 +15,7 @@ struct YouView: View {
 
     // MARK: - Constants
 
-    private let title = "you"
+    private let title = "profile"
     private let logOutTitle = "log out"
     private let editTitle = "edit"
     private let removeTitle = "remove"

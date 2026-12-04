@@ -48,6 +48,7 @@ enum Constants {
         static let caption = Font.system(size: 10, design: .monospaced)
         static let tabLabel = Font.system(size: 8, design: .monospaced)
         static let stateIcon = Font.system(size: 40)
+        static let navTitle = UIFont.monospacedSystemFont(ofSize: 18, weight: .regular)
 
     }
 
@@ -64,6 +65,7 @@ enum Constants {
         static let screenTop: CGFloat = 48
         static let section: CGFloat = 24
         static let stackSpacing: CGFloat = 12
+        static let tabBarHorizontal: CGFloat = 6
 
     }
 
@@ -79,6 +81,8 @@ enum Constants {
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 40
         static let shelfCard: CGFloat = 140
+        static let tabBar: CGFloat = 64
+        static let tabHighlight: CGFloat = 52
         static let you: CGFloat = 52
 
     }
