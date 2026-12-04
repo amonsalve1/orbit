@@ -14,11 +14,18 @@ struct FriendStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isRevealed = false
 
-    let page: FriendPage
+    let name: String
+    let mood: Mood
+    let avatarUrl: String?
+    let flipLabel: String
+    let isFlipped: Bool
+    let isActive: Bool
+    let flight: FriendPageView.Flight?
     let sendText: String
     let signalText: String
     let launchTitle: String?
     let overlapText: String?
+    let onFlip: () -> Void
     let onSend: () -> Void
     let onLog: () -> Void
     let onPlan: () -> Void
@@ -50,17 +57,30 @@ struct FriendStage: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            glows
-            leaderLines
+            Group {
+                glows
+                leaderLines
+            }
+            .cameraFade(isPageVisible)
+
             planet
-            dots
-            orbitingMoons
-            readouts
+
+            Group {
+                dots
+                orbitingMoons
+                readouts
+            }
+            .cameraFade(isPageVisible)
         }
         .frame(width: width, height: height, alignment: .topLeading)
         .frame(maxWidth: .infinity)
         .onAppear {
-            isRevealed = true
+            isRevealed = isActive
+        }
+        .onChange(of: isActive) { _, isActive in
+            if isActive {
+                isRevealed = true
+            }
         }
     }
 
@@ -94,10 +114,66 @@ struct FriendStage: View {
     }
 
     private var planet: some View {
-        ProfilePlanet(name: page.name, mood: page.mood)
-            .scaleEffect(isRevealed || reduceMotion ? 1 : Constants.Motion.revealScale)
-            .animation(reveal(step: 0, base: Constants.Motion.zoom), value: isRevealed)
-            .position(center)
+        GeometryReader { proxy in
+            let origin = proxy.frame(in: .named(Constants.Motion.cameraSpace)).origin
+            let point = CGPoint(x: origin.x + center.x, y: origin.y + center.y)
+
+            hero
+                .position(center)
+                .offset(travel(from: point))
+                .animation(Constants.Motion.zoom, value: isAway)
+                .preference(key: HeroPoint.self, value: flight == nil ? nil : point)
+        }
+    }
+
+    private var hero: some View {
+        FriendHero(
+            name: name,
+            mood: mood,
+            avatarUrl: avatarUrl,
+            label: flipLabel,
+            growth: isAway ? 0 : 1,
+            isFlipped: isFlipped,
+            action: onFlip
+        )
+        .animation(Constants.Motion.morph, value: isAway)
+        .saturation(isDim ? Constants.Opacity.dimSaturation : 1)
+        .opacity(isDim ? Constants.Opacity.outerPlanet : 1)
+        .animation(Constants.Motion.dimLift, value: isAway)
+        .background {
+            planetGlow
+        }
+        .scaleEffect(heroScale)
+        .cameraFade(flight?.origin != nil || isPageVisible)
+        .animation(reveal(step: 0, base: Constants.Motion.heroEntrance), value: isRevealed)
+    }
+
+    @ViewBuilder
+    private var planetGlow: some View {
+        if let flight, flight.origin != nil {
+            PlanetView.Glow(friend: flight.friend)
+                .scaleEffect(Constants.Motion.zoomScale)
+                .opacity(isAway ? 1 : 0)
+        }
+    }
+
+    private var isAway: Bool {
+        flight?.origin != nil && flight?.isZoomed == false
+    }
+
+    private var isDim: Bool {
+        isAway && flight?.friend.ring == .outer
+    }
+
+    private var heroScale: CGFloat {
+        if isAway {
+            return 1 / Constants.Motion.zoomScale
+        }
+        return flight != nil || isRevealed || reduceMotion ? 1 : Constants.Motion.revealScale
+    }
+
+    private var isPageVisible: Bool {
+        flight?.isPageVisible != false
     }
 
     private var dots: some View {
@@ -169,6 +245,11 @@ struct FriendStage: View {
 
     // MARK: - Supporting
 
+    private func travel(from point: CGPoint) -> CGSize {
+        guard isAway, let origin = flight?.origin else { return .zero }
+        return CGSize(width: origin.x - point.x, height: origin.y - point.y)
+    }
+
     private func reveal(step: Int, base: Animation = Constants.Motion.entrance) -> Animation {
         reduceMotion ? Constants.Motion.reduced : base.delay(Constants.Motion.revealLead + Double(step) * Constants.Motion.stagger)
     }
@@ -179,6 +260,20 @@ struct FriendStage: View {
             distance: reduceMotion ? 0 : Constants.Motion.readoutRise,
             animation: reveal(step: 8 + step)
         )
+    }
+
+}
+
+extension FriendStage {
+
+    struct HeroPoint: PreferenceKey {
+
+        static let defaultValue: CGPoint? = nil
+
+        static func reduce(value: inout CGPoint?, nextValue: () -> CGPoint?) {
+            value = nextValue() ?? value
+        }
+
     }
 
 }

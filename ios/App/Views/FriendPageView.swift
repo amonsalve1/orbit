@@ -13,6 +13,8 @@ struct FriendPageView: View {
 
     @State private var viewModel: ViewModel
 
+    private let flight: Flight?
+
     // MARK: - Constants
 
     private let onlineTitle = "ONLINE NOW"
@@ -22,6 +24,12 @@ struct FriendPageView: View {
 
     init(friendId: Int) {
         _viewModel = State(initialValue: ViewModel(friendId: friendId))
+        flight = nil
+    }
+
+    init(viewModel: ViewModel, flight: Flight) {
+        _viewModel = State(initialValue: viewModel)
+        self.flight = flight
     }
 
     // MARK: - UI
@@ -29,7 +37,13 @@ struct FriendPageView: View {
     var body: some View {
         content
             .navigationBarTitleDisplayMode(.inline)
-            .screenBackground()
+            .scrollContentBackground(.hidden)
+            .background {
+                if flight == nil {
+                    Constants.Colors.background
+                        .ignoresSafeArea()
+                }
+            }
             .task {
                 await viewModel.fetchPage()
             }
@@ -40,8 +54,8 @@ struct FriendPageView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let page = viewModel.page {
-            pageContent(page)
+        if let name = viewModel.name {
+            pageContent(name)
         } else if let errorMessage = viewModel.errorMessage {
             ErrorStateView(message: errorMessage) {
                 Task { await viewModel.fetchPage() }
@@ -53,33 +67,45 @@ struct FriendPageView: View {
 
     // MARK: - Supporting
 
-    private func pageContent(_ page: FriendPage) -> some View {
+    private func pageContent(_ name: String) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Constants.Padding.section) {
-                header(page)
-                stage(page)
-                moonArc
-                questionBar(page.question)
-                sentToYou
-                history
+                header(name)
+                    .cameraFade(isPageVisible)
+
+                stage(name)
+
+                Group {
+                    failure
+                    moonArc
+                    questionBar(viewModel.page?.question)
+                    sentToYou
+                    history
+                }
+                .cameraFade(isPageVisible)
             }
             .padding(.horizontal, Constants.Padding.screenHorizontal)
+            .motion(Constants.Motion.reveal, value: viewModel.page)
         }
         .refreshable {
             await viewModel.fetchPage()
         }
     }
 
-    private func header(_ page: FriendPage) -> some View {
+    private var isPageVisible: Bool {
+        flight?.isPageVisible != false
+    }
+
+    private func header(_ name: String) -> some View {
         VStack(spacing: Constants.Padding.planetLabel) {
-            Text(page.name)
+            Text(name)
                 .font(Constants.Fonts.display)
                 .foregroundStyle(Constants.Colors.textPrimary)
 
             HStack(spacing: Constants.Padding.cardSpacing) {
                 if let moodText = viewModel.moodText {
                     Circle()
-                        .fill(page.mood?.color ?? Constants.Colors.moodUnknown)
+                        .fill(viewModel.mood?.color ?? Constants.Colors.moodUnknown)
                         .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
 
                     Text("\(moodText) ·")
@@ -90,7 +116,7 @@ struct FriendPageView: View {
             .font(Constants.Fonts.caption)
             .foregroundStyle(Constants.Colors.textPrimary)
 
-            if page.hereNow {
+            if viewModel.hereNow {
                 HStack(spacing: Constants.Padding.cardSpacing) {
                     LiveDot()
 
@@ -103,23 +129,40 @@ struct FriendPageView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func stage(_ page: FriendPage) -> some View {
+    private func stage(_ name: String) -> some View {
         FriendStage(
-            page: page,
+            name: name,
+            mood: viewModel.heroMood,
+            avatarUrl: viewModel.page?.avatarUrl,
+            flipLabel: viewModel.flipLabel,
+            isFlipped: viewModel.isFlipped,
+            isActive: viewModel.page != nil && flight?.isLanded != false,
+            flight: flight,
             sendText: viewModel.sendText,
             signalText: viewModel.signalText,
             launchTitle: viewModel.launchTitle,
             overlapText: viewModel.overlapText
         ) {
+            viewModel.isFlipped.toggle()
+        } onSend: {
             viewModel.sheet = .send
         } onLog: {
             viewModel.sheet = .checkIn
         } onPlan: {
-            if let overlap = page.overlap {
+            if let overlap = viewModel.page?.overlap {
                 viewModel.sheet = .plan(overlap)
             }
         }
         .padding(.horizontal, -Constants.Padding.screenHorizontal)
+    }
+
+    @ViewBuilder
+    private var failure: some View {
+        if viewModel.page == nil, let errorMessage = viewModel.errorMessage {
+            ErrorStateView(message: errorMessage) {
+                Task { await viewModel.fetchPage() }
+            }
+        }
     }
 
     @ViewBuilder

@@ -18,6 +18,9 @@ extension FriendPageView {
         var page: FriendPage?
         var errorMessage: String?
         var sheet: Sheet?
+        var isFlipped = false
+
+        let friend: Friend?
 
         private let friendId: Int
         private let api: APIService
@@ -26,17 +29,44 @@ extension FriendPageView {
 
         init(friendId: Int, api: APIService = API.service) {
             self.friendId = friendId
+            self.friend = nil
+            self.api = api
+        }
+
+        init(friend: Friend, api: APIService = API.service) {
+            self.friendId = friend.id
+            self.friend = friend
             self.api = api
         }
 
         // MARK: - Computed Properties
 
+        var name: String? {
+            friend?.name ?? page?.name
+        }
+
         var firstName: String {
-            page?.name.split(separator: " ").first.map(String.init) ?? ""
+            name?.firstName ?? ""
+        }
+
+        var mood: Mood? {
+            page.map(\.mood) ?? friend?.mood
+        }
+
+        var heroMood: Mood {
+            friend?.mood ?? page?.mood ?? Mood.fallback
+        }
+
+        var hereNow: Bool {
+            page?.hereNow ?? friend?.hereNow ?? false
+        }
+
+        var flipLabel: String {
+            "flip between \(firstName)'s planet and photo"
         }
 
         var signalText: String {
-            page?.signalDays.signalText ?? ""
+            (page.map(\.signalDays) ?? friend?.signalDays).signalText
         }
 
         var overlapText: String? {
@@ -53,11 +83,11 @@ extension FriendPageView {
         }
 
         var moodText: String? {
-            page?.mood.map { "feeling \($0.rawValue)" }
+            mood.map { "feeling \($0.rawValue)" }
         }
 
         var placeText: String {
-            [localTime, page?.city]
+            [localTime, page.map(\.city) ?? friend?.city]
                 .compactMap { $0 }
                 .joined(separator: " ")
         }
@@ -91,7 +121,7 @@ extension FriendPageView {
         }
 
         private var localTime: String? {
-            guard let identifier = page?.timezone, let timeZone = TimeZone(identifier: identifier) else {
+            guard let identifier = page.map(\.timezone) ?? friend?.timezone, let timeZone = TimeZone(identifier: identifier) else {
                 return nil
             }
 
@@ -119,6 +149,16 @@ extension FriendPageView {
         func dateText(for moon: Moon) -> String {
             DateFormatter.shortDate.string(from: moon.timestamp).lowercased()
         }
+
+    }
+
+    struct Flight: Equatable {
+
+        let friend: Friend
+        let origin: CGPoint?
+        let isZoomed: Bool
+        let isLanded: Bool
+        let isPageVisible: Bool
 
     }
 

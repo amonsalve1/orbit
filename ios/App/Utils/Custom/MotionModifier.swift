@@ -31,4 +31,9 @@ extension View {
         modifier(MotionModifier(animation: animation, value: value))
     }
 
+    func cameraFade(_ isVisible: Bool) -> some View {
+        opacity(isVisible ? 1 : 0)
+            .motion(isVisible ? Constants.Motion.pageReveal : Constants.Motion.chromeFade, value: isVisible)
+    }
+
 }
