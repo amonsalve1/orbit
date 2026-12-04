@@ -179,6 +179,10 @@ enum Constants {
         static let ringMiddle: CGFloat = 111
         static let ringOuter: CGFloat = 168
         static let ringDot: CGFloat = 6
+        static let pulseRingInner: CGFloat = 63.9 / 41
+        static let pulseRingOuter: CGFloat = 81.7 / 41
+        static let pulseRingWave: CGFloat = 2.6
+        static let pulsePillOffset: CGFloat = 30
         static let youSphere: CGFloat = 73
         static let youRing: CGFloat = 63
         static let youGlow: CGFloat = 190
@@ -249,6 +253,7 @@ enum Constants {
         static let tab = Animation.spring(duration: 0.38, bounce: 0.22)
         static let entrance = Animation.smooth(duration: 0.5)
         static let reduced = Animation.easeInOut(duration: 0.2)
+        static let wave = Animation.easeOut(duration: 1.4)
         static let pressScale: CGFloat = 0.96
         static let pressBrightness: Double = 0.06
         static let iconPop: CGFloat = 1.18

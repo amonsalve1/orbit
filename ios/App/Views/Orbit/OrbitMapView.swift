@@ -188,9 +188,45 @@ struct OrbitMapView: View {
                     onFocus(friend, CGPoint(x: origin.x + point.x, y: origin.y + point.y))
                 }
                 .onLongPressGesture {
-                    Task { await viewModel.sendPulse(to: friend) }
+                    viewModel.sendPulse(to: friend)
                 }
+                .background {
+                    if viewModel.pulsedFriend == friend {
+                        PulseRings(size: friend.ring.planetSize)
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if viewModel.pulsedFriend == friend {
+                        pulsePill(viewModel.pulseText(for: friend))
+                            .fixedSize()
+                            .offset(y: Constants.Sizes.pulsePillOffset)
+                            .transition(.offset(y: -6).combined(with: .opacity))
+                    }
+                }
+                .motion(Constants.Motion.select, value: viewModel.pulsedFriend)
                 .position(point)
+        }
+    }
+
+    private func pulsePill(_ text: String) -> some View {
+        HStack(spacing: Constants.Padding.planetLabel) {
+            Circle()
+                .fill(Constants.Colors.accent)
+                .frame(width: Constants.Sizes.liveDotOuter, height: Constants.Sizes.liveDotOuter)
+                .shadow(color: Constants.Colors.accent, radius: Constants.Padding.planetLabel)
+
+            Text(text)
+                .font(Constants.Fonts.tabLabel)
+                .fontWeight(.bold)
+                .foregroundStyle(Constants.Colors.textPrimary)
+        }
+        .padding(.horizontal, Constants.Padding.ringLabelHorizontal)
+        .padding(.vertical, Constants.Padding.planetLabel)
+        .background(Constants.Colors.blob, in: Capsule())
+        .overlay {
+            Capsule()
+                .stroke(Constants.Colors.textMuted, lineWidth: Constants.Stroke.card)
         }
     }
 

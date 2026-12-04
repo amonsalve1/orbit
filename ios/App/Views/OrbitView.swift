@@ -42,9 +42,8 @@ struct OrbitView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: viewModel.isPageVisible) { _, isVisible in
             isVisible
         }
-        .overlay(alignment: .bottom) {
-            pulseBanner
-                .padding(.bottom, Constants.Padding.stackSpacing)
+        .sensoryFeedback(.success, trigger: viewModel.pulsedFriend) { _, friend in
+            friend != nil
         }
         .overlay(alignment: .bottomTrailing) {
             incomingButton
@@ -104,18 +103,6 @@ struct OrbitView: View {
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Constants.Padding.screenHorizontal)
-        }
-    }
-
-    @ViewBuilder
-    private var pulseBanner: some View {
-        if let pulseMessage = viewModel.pulseMessage {
-            Text(pulseMessage)
-                .font(Constants.Fonts.body)
-                .foregroundStyle(Constants.Colors.textPrimary)
-                .padding(.horizontal, Constants.Padding.screenHorizontal)
-                .padding(.vertical, Constants.Padding.pillVertical)
-                .background(Constants.Colors.secondaryBackground, in: Capsule())
         }
     }
 

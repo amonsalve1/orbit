@@ -18,7 +18,7 @@ extension OrbitView {
 
         var friends: [Friend]?
         var errorMessage: String?
-        var pulseMessage: String?
+        var pulsedFriend: Friend?
         var focusedFriend: Friend?
         var focusPoint: CGPoint = .zero
         var isZoomed = false
@@ -26,7 +26,8 @@ extension OrbitView {
         var isShowingCatchUp = false
 
         private let api: APIService
-        private let pulseDuration = Duration.seconds(2)
+        private let pulseDuration = Duration.seconds(3)
+        private var pulseTask: Task<Void, Never>?
 
         // MARK: - Init
 
@@ -65,13 +66,22 @@ extension OrbitView {
             await fetchFriends()
         }
 
-        func sendPulse(to friend: Friend) async {
-            pulseMessage = "pulse sent to \(friend.name)"
-            try? await Task.sleep(for: pulseDuration)
-            pulseMessage = nil
+        func sendPulse(to friend: Friend) {
+            pulseTask?.cancel()
+            pulsedFriend = friend
+            pulseTask = Task { [pulseDuration] in
+                try? await Task.sleep(for: pulseDuration)
+                if !Task.isCancelled {
+                    pulsedFriend = nil
+                }
+            }
         }
 
         // MARK: - Helpers
+
+        func pulseText(for friend: Friend) -> String {
+            "\(friend.name.firstName) · pulse sent"
+        }
 
         func friends(in ring: Ring) -> [Friend] {
             friends?.filter { $0.ring == ring } ?? []
