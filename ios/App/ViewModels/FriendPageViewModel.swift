@@ -35,19 +35,35 @@ extension FriendPageView {
             page?.name.split(separator: " ").first.map(String.init) ?? ""
         }
 
-        var detailText: String {
-            [page?.mood?.rawValue, localTime, page?.city]
-                .compactMap { $0 }
-                .joined(separator: " · ")
-        }
-
         var signalText: String {
             page?.signalDays.signalText ?? ""
         }
 
         var overlapText: String? {
             guard let overlap = page?.overlap else { return nil }
-            return "both home \(overlap.start.shortDate) to \(overlap.end.shortDate)"
+            return "\(overlap.start.shortDate) - \(overlap.end.shortDate)"
+        }
+
+        var launchTitle: String? {
+            guard let start = page?.overlap?.start, let date = DateFormatter.apiDate.date(from: start) else { return nil }
+            let days = Calendar.current.dateComponents([.day], from: .now, to: date).day ?? 0
+            return "launch window · d-\(max(days, 0))"
+        }
+
+        var moodText: String? {
+            page?.mood.map { "feeling \($0.rawValue)" }
+        }
+
+        var placeText: String {
+            [localTime, page?.city]
+                .compactMap { $0 }
+                .joined(separator: " ")
+        }
+
+        var sendText: String {
+            guard let page else { return "" }
+            let inTransit = page.sends.filter { $0.receiver.id == page.id && $0.verdict == nil }.count
+            return inTransit == 0 ? "none in transit" : "\(inTransit) in transit"
         }
 
         var sentToYou: [Send] {

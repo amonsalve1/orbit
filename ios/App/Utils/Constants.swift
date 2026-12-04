@@ -79,7 +79,11 @@ enum Constants {
         static let badge: CGFloat = 18
         static let bannerIcon: CGFloat = 40
         static let circleButton: CGFloat = 26
+        static let friendGlowInner: CGFloat = 178
+        static let friendGlowOuter: CGFloat = 241
+        static let friendPhoto: CGFloat = 135.5
         static let friendPlanet: CGFloat = 40
+        static let friendRing: CGFloat = 128
         static let hereNow: CGFloat = 58
         static let incoming: CGFloat = 65
         static let incomingDish: CGFloat = 26
@@ -95,7 +99,9 @@ enum Constants {
         static let overlapBarScale: CGFloat = 0.8
         static let pagePlanet: CGFloat = 88
         static let planet: CGFloat = 44
+        static let readoutArrow: CGFloat = 9
         static let shelfCard: CGFloat = 140
+        static let stageMoon: CGFloat = 21
         static let tabBar: CGFloat = 64
         static let tabGroupsIcon: CGFloat = 14
         static let tabIcon: CGFloat = 18

@@ -16,9 +16,7 @@ struct FriendPageView: View {
     // MARK: - Constants
 
     private let latelyTitle = "lately"
-    private let logTitle = "log"
-    private let planTitle = "plan"
-    private let sendTitle = "send"
+    private let onlineTitle = "ONLINE NOW"
     private let sentTitle = "sent to you"
     private let questionTitle = "question"
 
@@ -33,11 +31,7 @@ struct FriendPageView: View {
     var body: some View {
         content
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if viewModel.page != nil {
-                    sendButton
-                }
-            }
+            .screenBackground()
             .task {
                 await viewModel.fetchPage()
             }
@@ -59,20 +53,13 @@ struct FriendPageView: View {
         }
     }
 
-    private var sendButton: some View {
-        Button(sendTitle) {
-            viewModel.sheet = .send
-        }
-        .tint(Constants.Colors.accent)
-    }
-
     // MARK: - Supporting
 
     private func pageContent(_ page: FriendPage) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Constants.Padding.section) {
                 header(page)
-                readouts
+                stage(page)
                 lately(page.shelf)
                 sentToYou
                 question(page.question)
@@ -86,51 +73,55 @@ struct FriendPageView: View {
     }
 
     private func header(_ page: FriendPage) -> some View {
-        VStack(spacing: Constants.Padding.cardSpacing) {
-            Circle()
-                .fill(page.mood?.color ?? Constants.Colors.moodUnknown)
-                .frame(width: Constants.Sizes.pagePlanet, height: Constants.Sizes.pagePlanet)
-
+        VStack(spacing: Constants.Padding.planetLabel) {
             Text(page.name)
-                .font(Constants.Fonts.title)
+                .font(Constants.Fonts.display)
                 .foregroundStyle(Constants.Colors.textPrimary)
 
-            Text(viewModel.detailText)
-                .font(Constants.Fonts.caption)
-                .foregroundStyle(Constants.Colors.textSecondary)
+            HStack(spacing: Constants.Padding.cardSpacing) {
+                if let moodText = viewModel.moodText {
+                    Circle()
+                        .fill(page.mood?.color ?? Constants.Colors.moodUnknown)
+                        .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
+
+                    Text("\(moodText) ·")
+                }
+
+                Text(viewModel.placeText)
+            }
+            .font(Constants.Fonts.caption)
+            .foregroundStyle(Constants.Colors.textPrimary)
+
+            if page.hereNow {
+                HStack(spacing: Constants.Padding.cardSpacing) {
+                    LiveDot()
+
+                    Text(onlineTitle)
+                        .font(Constants.Fonts.caption)
+                        .foregroundStyle(Constants.Colors.accent)
+                }
+            }
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var readouts: some View {
-        HStack(spacing: Constants.Padding.stackSpacing) {
-            readout(viewModel.signalText)
-
-            Button(logTitle) {
-                viewModel.sheet = .checkIn
-            }
-            .font(Constants.Fonts.caption)
-            .tint(Constants.Colors.accent)
-
-            if let overlap = viewModel.page?.overlap, let overlapText = viewModel.overlapText {
-                readout(overlapText)
-
-                Button(planTitle) {
-                    viewModel.sheet = .plan(overlap)
-                }
-                .font(Constants.Fonts.caption)
-                .tint(Constants.Colors.accent)
+    private func stage(_ page: FriendPage) -> some View {
+        FriendStage(
+            page: page,
+            sendText: viewModel.sendText,
+            signalText: viewModel.signalText,
+            launchTitle: viewModel.launchTitle,
+            overlapText: viewModel.overlapText
+        ) {
+            viewModel.sheet = .send
+        } onLog: {
+            viewModel.sheet = .checkIn
+        } onPlan: {
+            if let overlap = page.overlap {
+                viewModel.sheet = .plan(overlap)
             }
         }
-    }
-
-    private func readout(_ text: String) -> some View {
-        Text(text)
-            .font(Constants.Fonts.caption)
-            .foregroundStyle(Constants.Colors.textPrimary)
-            .padding(.horizontal, Constants.Padding.pillHorizontal)
-            .padding(.vertical, Constants.Padding.pillVertical)
-            .background(Constants.Colors.secondaryBackground, in: Capsule())
+        .padding(.horizontal, -Constants.Padding.screenHorizontal)
     }
 
     @ViewBuilder
