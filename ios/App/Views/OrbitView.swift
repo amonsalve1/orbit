@@ -252,6 +252,7 @@ struct OrbitView: View {
             await pause(Constants.Motion.zoomDuration)
 
             viewModel.clearFocus()
+            await viewModel.fetchFriends()
         }
     }
 
