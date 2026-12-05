@@ -13,6 +13,7 @@ struct FriendStage: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isRevealed = false
+    @State private var isSpinning = false
 
     let name: String
     let mood: Mood
@@ -25,6 +26,7 @@ struct FriendStage: View {
     let signalText: String
     let launchTitle: String?
     let overlapText: String?
+    let moonItems: [CatalogItem]
     let onFlip: () -> Void
     let onSend: () -> Void
     let onLog: () -> Void
@@ -76,6 +78,7 @@ struct FriendStage: View {
         .frame(maxWidth: .infinity)
         .onAppear {
             isRevealed = isActive
+            isSpinning = !reduceMotion
         }
         .onChange(of: isActive) { _, isActive in
             if isActive {
@@ -189,18 +192,34 @@ struct FriendStage: View {
     }
 
     private var orbitingMoons: some View {
-        ForEach(moons.indices, id: \.self) { index in
+        ZStack(alignment: .topLeading) {
+            ForEach(moons.indices, id: \.self) { index in
+                moon(at: index)
+                    .rotationEffect(.degrees(isSpinning ? -360 : 0))
+                    .animation(isSpinning ? Constants.Motion.moonOrbit : nil, value: isSpinning)
+                    .scaleEffect(isRevealed || reduceMotion ? 1 : Constants.Motion.moonStartScale)
+                    .opacity(isRevealed ? 1 : 0)
+                    .position(moons[index].1)
+                    .rotationEffect(
+                        .degrees(isRevealed || reduceMotion ? 0 : Constants.Motion.moonSweep),
+                        anchor: UnitPoint(x: center.x / width, y: center.y / height)
+                    )
+                    .animation(reveal(step: 1 + index, base: Constants.Motion.moonSpring), value: isRevealed)
+            }
+        }
+        .frame(width: width, height: height, alignment: .topLeading)
+        .rotationEffect(.degrees(isSpinning ? 360 : 0), anchor: UnitPoint(x: center.x / width, y: center.y / height))
+        .animation(isSpinning ? Constants.Motion.moonOrbit : nil, value: isSpinning)
+    }
+
+    @ViewBuilder
+    private func moon(at index: Int) -> some View {
+        if index < moonItems.count {
+            MoonView(item: moonItems[index], size: Constants.Sizes.stageMoon, showsRim: false)
+        } else {
             Image(moons[index].0)
                 .resizable()
                 .frame(width: Constants.Sizes.stageMoon, height: Constants.Sizes.stageMoon)
-                .scaleEffect(isRevealed || reduceMotion ? 1 : Constants.Motion.moonStartScale)
-                .opacity(isRevealed ? 1 : 0)
-                .position(moons[index].1)
-                .rotationEffect(
-                    .degrees(isRevealed || reduceMotion ? 0 : Constants.Motion.moonSweep),
-                    anchor: UnitPoint(x: center.x / width, y: center.y / height)
-                )
-                .animation(reveal(step: 1 + index, base: Constants.Motion.moonSpring), value: isRevealed)
         }
     }
 

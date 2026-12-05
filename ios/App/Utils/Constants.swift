@@ -214,7 +214,7 @@ enum Constants {
         static let sheetHeight: CGFloat = 408
         static let shelfArc: CGFloat = 636
         static let shelfCard: CGFloat = 140
-        static let stageMoon: CGFloat = 21
+        static let stageMoon: CGFloat = 28
         static let tabBar: CGFloat = 64
         static let tabGroupsIcon: CGFloat = 14
         static let tileDuration: CGFloat = 31

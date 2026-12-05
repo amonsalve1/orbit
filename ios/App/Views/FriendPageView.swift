@@ -141,7 +141,8 @@ struct FriendPageView: View {
             sendText: viewModel.sendText,
             signalText: viewModel.signalText,
             launchTitle: viewModel.launchTitle,
-            overlapText: viewModel.overlapText
+            overlapText: viewModel.overlapText,
+            moonItems: viewModel.arcItems.prefix(4).map(\.item)
         ) {
             viewModel.isFlipped.toggle()
         } onSend: {
