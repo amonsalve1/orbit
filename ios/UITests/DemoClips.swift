@@ -26,9 +26,6 @@ final class DemoClips: XCTestCase {
         logInIfNeeded()
         _ = app.buttons["system"].waitForExistence(timeout: 10)
         pause(2)
-        signal("ready")
-        waitFor("go")
-        pause()
     }
 
     override func tearDown() {
@@ -42,53 +39,55 @@ final class DemoClips: XCTestCase {
     // MARK: - Clips
 
     func test00Login() {
-        dump("orbit")
+        begin()
     }
 
     func test01Orbit() {
-        pause(5)
+        begin()
+        pause(10)
     }
 
     func test02Pulse() {
-        friend("connie liu").press(forDuration: 1.2)
+        begin()
+        planet("ethan g.r. lee").press(forDuration: 1.2)
         pause(3)
     }
 
     func test03Friend() {
-        openConnie()
-        app.buttons["flip between connie's planet and photo"].tap()
-        pause(2)
-        app.buttons["flip between connie's planet and photo"].tap()
-        pause()
-        app.swipeUp(velocity: .slow)
-        pause(2)
-        app.swipeUp(velocity: .slow)
-        pause(2)
-        app.swipeDown(velocity: .slow)
-        pause()
+        begin()
+        planet("connie liu").tap()
+        pause(5)
+        scrollDown()
+        scrollDown()
     }
 
     func test04Capsule() {
-        openConnie()
+        open("connie liu")
         app.swipeUp()
         pause()
+        begin()
         app.buttons["tried it"].firstMatch.tap()
         pause()
         type("the chorus has not left my head", into: textInput())
         pause()
         app.buttons["open capsule"].tap()
-        pause(3)
+        pause(4)
         app.buttons["done"].tap()
         pause()
     }
 
     func test05Send() {
-        openEthan()
+        open("connie liu")
+        begin()
+        app.buttons["Back"].firstMatch.tap()
+        pause(3)
+        planet("ethan g.r. lee").tap()
+        pause(3)
         tap(app.buttons["send"].firstMatch, until: app.textFields.firstMatch)
         pause()
         type("from the start", into: app.textFields.firstMatch)
         pause(2)
-        button(containing: "From The Start").tap()
+        topResult().tap()
         pause()
         type("listen to this then call me", into: textInput())
         pause()
@@ -97,7 +96,8 @@ final class DemoClips: XCTestCase {
     }
 
     func test06Log() {
-        openEthan()
+        open("ethan g.r. lee")
+        begin()
         tap(app.buttons["log"].firstMatch, until: app.buttons["save manual log"])
         pause()
         button(named: "call").tap()
@@ -105,24 +105,48 @@ final class DemoClips: XCTestCase {
         app.buttons["save manual log"].tap()
         pause(2)
         app.buttons["Back"].firstMatch.tap()
-        pause(3)
+        pause(5)
     }
 
     func test07Plans() {
+        begin()
         app.buttons["plans"].tap()
         pause(3)
-        app.swipeUp(velocity: .slow)
-        pause(2)
+        scrollDown()
+        scrollDown()
+        tap(planButton(for: "wyatt cox"), until: app.buttons["save plan"])
+        pause()
+        type("watch the packers game", into: textInput())
+        pause()
+        app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[a-z]{3} [0-9]{1,2}")).element(boundBy: 1).tap()
+        pause()
+        app.buttons["save plan"].tap()
+        pause(3)
     }
 
     func test08Groups() {
+        begin()
         app.buttons["groups"].tap()
         pause(3)
-        app.swipeUp(velocity: .slow)
+        app.buttons["send"].firstMatch.tap()
+        pause()
+        app.buttons["+ tap to add photo"].tap()
         pause(2)
+        pickFirstPhoto()
+        pause(2)
+        if environment["ORBIT_MEMO"] == "1" {
+            button(containing: "tap to record").tap()
+            pause(3)
+            button(containing: "tap to stop").tap()
+            pause()
+        }
+        button(startingWith: "send to").tap()
+        pause(4)
+        scrollDown()
     }
 
     func test09Mood() {
+        begin()
         app.buttons["profile"].tap()
         pause()
         app.buttons["change"].tap()
@@ -131,6 +155,22 @@ final class DemoClips: XCTestCase {
         pause()
         app.buttons["set mood"].tap()
         pause(2)
+        app.buttons["system"].tap()
+        pause(4)
+    }
+
+    func test10Shelves() {
+        begin()
+        planet("wyatt cox").tap()
+        pause(3)
+        scrollDown()
+        scrollDown()
+        app.buttons["Back"].firstMatch.tap()
+        pause(3)
+        planet("chris voon").tap()
+        pause(3)
+        scrollDown()
+        scrollDown()
     }
 
     // MARK: - Steps
@@ -144,20 +184,39 @@ final class DemoClips: XCTestCase {
         pause(3)
     }
 
-    private func openConnie() {
-        friend("connie liu").tap()
-        pause(2)
+    private func open(_ name: String) {
+        planet(name).tap()
+        pause(3)
     }
 
-    private func openEthan() {
-        button(containing: "ethan g.r. lee").tap()
-        pause(2)
+    private func scrollDown() {
+        app.swipeUp(velocity: .slow)
+        pause(1.5)
+    }
+
+    private func pickFirstPhoto() {
+        let photo = app.images.matching(identifier: "PXGGridLayout-Info").firstMatch
+        _ = photo.waitForExistence(timeout: 5)
+        photo.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     // MARK: - Helpers
 
-    private func friend(_ name: String) -> XCUIElement {
+    private func planet(_ name: String) -> XCUIElement {
         app.otherElements[name].firstMatch
+    }
+
+    private func topResult() -> XCUIElement {
+        let top = app.staticTexts["TOP RESULT"]
+        let matches = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "from the start"))
+        _ = matches.firstMatch.waitForExistence(timeout: 5)
+        return matches.allElementsBoundByIndex.first { $0.frame.contains(CGPoint(x: $0.frame.midX, y: top.frame.midY)) } ?? matches.firstMatch
+    }
+
+    private func planButton(for name: String) -> XCUIElement {
+        let row = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", name, "days")).firstMatch
+        let plans = app.buttons.matching(NSPredicate(format: "label == %@", "plan")).allElementsBoundByIndex
+        return plans.min { abs($0.frame.midY - row.frame.midY) < abs($1.frame.midY - row.frame.midY) } ?? app.buttons["plan"]
     }
 
     private func button(named text: String) -> XCUIElement {
@@ -195,6 +254,12 @@ final class DemoClips: XCTestCase {
     }
 
     // MARK: - Recording
+
+    private func begin() {
+        signal("ready")
+        waitFor("go")
+        pause()
+    }
 
     private func signal(_ name: String) {
         guard let folder = environment["ORBIT_SIGNAL_DIR"] else { return }
