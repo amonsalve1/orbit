@@ -41,6 +41,14 @@ extension FriendPageView {
 
         // MARK: - Computed Properties
 
+        var receiverId: Int {
+            page?.id ?? friendId
+        }
+
+        var avatarUrl: String? {
+            page?.avatarUrl ?? friend?.avatarUrl
+        }
+
         var name: String? {
             friend?.name ?? page?.name
         }

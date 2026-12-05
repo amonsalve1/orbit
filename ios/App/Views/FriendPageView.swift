@@ -133,7 +133,7 @@ struct FriendPageView: View {
         FriendStage(
             name: name,
             mood: viewModel.heroMood,
-            avatarUrl: viewModel.page?.avatarUrl,
+            avatarUrl: viewModel.avatarUrl,
             flipLabel: viewModel.flipLabel,
             isFlipped: viewModel.isFlipped,
             isActive: viewModel.page != nil && flight?.isLanded != false,
@@ -253,7 +253,7 @@ struct FriendPageView: View {
                 Task { await viewModel.fetchPage() }
             }
         case .send:
-            SendSheet(receiverId: viewModel.page?.id ?? 0, name: viewModel.firstName) {
+            SearchSheet(mode: .send(receiverId: viewModel.receiverId, name: viewModel.firstName)) {
                 Task { await viewModel.fetchPage() }
             }
         case .answer(let question):
