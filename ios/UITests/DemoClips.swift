@@ -34,6 +34,7 @@ final class DemoClips: XCTestCase {
         }
         pause()
         signal("done")
+        waitFor("stopped")
     }
 
     // MARK: - Clips
@@ -56,9 +57,12 @@ final class DemoClips: XCTestCase {
     func test03Friend() {
         begin()
         planet("connie liu").tap()
-        pause(5)
-        scrollDown()
-        scrollDown()
+        pause(3.5)
+        app.buttons["flip between connie's planet and photo"].tap()
+        pause(1.5)
+        scroll(by: 143, steps: 2)
+        scroll(by: -125, steps: 1)
+        scroll(by: -105, steps: 1)
     }
 
     func test04Capsule() {
@@ -127,13 +131,13 @@ final class DemoClips: XCTestCase {
     func test08Groups() {
         begin()
         app.buttons["groups"].tap()
-        pause(3)
+        pause(2.5)
         app.buttons["send"].firstMatch.tap()
         pause()
         app.buttons["+ tap to add photo"].tap()
         pause(2)
         pickFirstPhoto()
-        pause(2)
+        pause(1.5)
         if environment["ORBIT_MEMO"] == "1" {
             button(containing: "tap to record").tap()
             pause(3)
@@ -141,8 +145,11 @@ final class DemoClips: XCTestCase {
             pause()
         }
         button(startingWith: "send to").tap()
-        pause(4)
-        scrollDown()
+        pause(2.5)
+        app.buttons["archive"].tap()
+        pause(1.5)
+        app.buttons["archive-voice"].firstMatch.tap()
+        pause(3)
     }
 
     func test09Mood() {
@@ -161,16 +168,14 @@ final class DemoClips: XCTestCase {
 
     func test10Shelves() {
         begin()
-        planet("wyatt cox").tap()
-        pause(3)
-        scrollDown()
-        scrollDown()
-        app.buttons["Back"].firstMatch.tap()
-        pause(3)
-        planet("chris voon").tap()
-        pause(3)
-        scrollDown()
-        scrollDown()
+        app.buttons["profile"].tap()
+        pause(1.5)
+        scroll(by: 179, steps: 3)
+        app.buttons["+ ADD"].tap()
+        pause(2)
+        app.swipeDown(velocity: .fast)
+        pause(1.5)
+        scroll(by: -259, steps: 2)
     }
 
     // MARK: - Steps
@@ -187,6 +192,15 @@ final class DemoClips: XCTestCase {
     private func open(_ name: String) {
         planet(name).tap()
         pause(3)
+    }
+
+    private func scroll(by distance: CGFloat, steps: Int) {
+        for _ in 0..<steps {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: distance > 0 ? 0.72 : 0.3))
+            let end = start.withOffset(CGVector(dx: 0, dy: -distance))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 400, thenHoldForDuration: 0.3)
+            pause(0.5)
+        }
     }
 
     private func scrollDown() {
