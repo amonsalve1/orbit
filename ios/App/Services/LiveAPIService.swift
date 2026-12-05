@@ -43,15 +43,19 @@ final class LiveAPIService: APIService {
     // MARK: - Me
 
     func fetchMe() async throws -> MeResponse {
-        try await request(.get, "/api/me/")
+        async let user: User = request(.get, "/api/me/")
+        async let shelf: ShelfResponse = request(.get, "/api/shelf/")
+        async let feed: FeedResponse = request(.get, "/api/feed/")
+        let sends = try await feed.feed.compactMap(\.send)
+        return try await MeResponse(sends: sends, shelf: shelf.items, user: user)
     }
 
     func addShelfItem(shelf: String, catalogId: Int) async throws -> ShelfItem {
-        try await request(.post, "/api/items/", body: ["shelf": shelf, "catalog_id": catalogId])
+        try await request(.post, "/api/shelf/", body: ["shelf": shelf, "catalog_id": catalogId])
     }
 
     func removeShelfItem(id: Int) async throws -> ShelfItem {
-        try await request(.delete, "/api/items/\(id)/")
+        try await request(.delete, "/api/shelf/\(id)/")
     }
 
     func setMood(_ mood: Mood) async throws -> User {
@@ -98,7 +102,7 @@ final class LiveAPIService: APIService {
     }
 
     func sendReply(itemId: Int, text: String) async throws -> Reply {
-        try await request(.post, "/api/items/\(itemId)/replies/", body: ["text": text])
+        try await request(.post, "/api/shelf/\(itemId)/replies/", body: ["text": text])
     }
 
     // MARK: - Sends
