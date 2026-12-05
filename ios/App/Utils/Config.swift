@@ -9,7 +9,7 @@ import Foundation
 
 enum Config {
 
-    static let baseURL = "https://104-196-152-120.sslip.io"
+    static let baseURL = ProcessInfo.processInfo.environment["ORBIT_BASE_URL"] ?? "https://104-196-152-120.sslip.io"
     static let usesMock = false
 
     static var isPreview: Bool {
