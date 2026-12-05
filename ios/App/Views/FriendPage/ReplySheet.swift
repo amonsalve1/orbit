@@ -13,74 +13,114 @@ struct ReplySheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ViewModel
+    @State private var didSend = false
+    @FocusState private var isFieldFocused: Bool
 
+    let name: String
     let onReply: () -> Void
 
     // MARK: - Constants
 
-    private let title = "reply"
     private let sendTitle = "send"
-    private let cancelTitle = "cancel"
 
     // MARK: - Init
 
-    init(shelfItem: ShelfItem, onReply: @escaping () -> Void) {
+    init(shelfItem: ShelfItem, name: String, onReply: @escaping () -> Void) {
         _viewModel = State(initialValue: ViewModel(shelfItem: shelfItem))
+        self.name = name
         self.onReply = onReply
     }
 
     // MARK: - UI
 
     var body: some View {
-        NavigationStack {
-            form
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        cancelButton
+        OrbitSheet(spacing: Constants.Padding.screenHorizontal) {
+            SheetHeader(title: "reply to \(name)", name: name)
+
+            itemCard
+                .entrance()
+
+            field
+                .entrance(step: 1)
+
+            errorText
+
+            Spacer(minLength: 0)
+
+            GlowButton(title: sendTitle, isEnabled: viewModel.canSubmit, isFilled: viewModel.canSubmit) {
+                Task {
+                    if await viewModel.submit() {
+                        didSend = true
+                        onReply()
+                        dismiss()
                     }
-
-                    ToolbarItem(placement: .confirmationAction) {
-                        sendButton
-                    }
-                }
-        }
-    }
-
-    private var form: some View {
-        Form {
-            Section(viewModel.shelfItem.item.title) {
-                TextField(title, text: $viewModel.text, axis: .vertical)
-                    .font(Constants.Fonts.body)
-            }
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.error)
-            }
-        }
-    }
-
-    private var cancelButton: some View {
-        Button(cancelTitle) {
-            dismiss()
-        }
-        .tint(Constants.Colors.accent)
-    }
-
-    private var sendButton: some View {
-        Button(sendTitle) {
-            Task {
-                if await viewModel.submit() {
-                    onReply()
-                    dismiss()
                 }
             }
         }
-        .tint(Constants.Colors.accent)
-        .disabled(!viewModel.canSubmit)
+        .sensoryFeedback(.success, trigger: didSend)
+        .onAppear {
+            isFieldFocused = true
+        }
+    }
+
+    private var itemCard: some View {
+        let item = viewModel.shelfItem.item
+
+        return HStack(spacing: Constants.Padding.stackSpacing) {
+            SearchCover(item: item, width: Constants.Sizes.searchTopCover * item.kind.coverAspect)
+                .frame(width: Constants.Sizes.searchTopCover)
+
+            VStack(alignment: .leading, spacing: Constants.Padding.planetLabel) {
+                Text(item.kind.layerTitle)
+                    .font(Constants.Fonts.capsuleCaption)
+                    .foregroundStyle(item.kind.layerColor)
+
+                Text(item.title)
+                    .font(Constants.Fonts.title)
+                    .foregroundStyle(Constants.Colors.textPrimary)
+                    .lineLimit(2)
+
+                if let subtitle = item.subtitle {
+                    Text(subtitle)
+                        .font(Constants.Fonts.caption)
+                        .foregroundStyle(Constants.Colors.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(Constants.Padding.card)
+        .background(Constants.Colors.card, in: RoundedRectangle(cornerRadius: Constants.Radius.card))
+    }
+
+    private var field: some View {
+        TextField(viewModel.prompt(name: name), text: $viewModel.text, axis: .vertical)
+            .font(Constants.Fonts.body)
+            .foregroundStyle(Constants.Colors.textPrimary)
+            .lineLimit(3...6)
+            .textInputAutocapitalization(.never)
+            .focused($isFieldFocused)
+            .padding(Constants.Padding.screenHorizontal)
+            .background(Constants.Colors.field, in: RoundedRectangle(cornerRadius: Constants.Radius.sheetField))
+            .overlay {
+                RoundedRectangle(cornerRadius: Constants.Radius.sheetField)
+                    .stroke(isFieldFocused ? Constants.Colors.accent : Constants.Colors.sheetFieldStroke)
+            }
+            .motion(Constants.Motion.select, value: isFieldFocused)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                isFieldFocused = true
+            }
+    }
+
+    @ViewBuilder
+    private var errorText: some View {
+        if let errorMessage = viewModel.errorMessage {
+            Text(errorMessage)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.error)
+        }
     }
 
 }
@@ -93,6 +133,7 @@ struct ReplySheet: View {
             shelf: "lately",
             timestamp: .now,
             youBoth: true
-        )
+        ),
+        name: "dani"
     ) {}
 }

@@ -249,7 +249,7 @@ struct FriendPageView: View {
                 Task { await viewModel.fetchPage() }
             }
         case .reply(let shelfItem):
-            ReplySheet(shelfItem: shelfItem) {
+            ReplySheet(shelfItem: shelfItem, name: viewModel.firstName) {
                 Task { await viewModel.fetchPage() }
             }
         case .send:
