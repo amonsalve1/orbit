@@ -22,6 +22,7 @@ extension PlanSheet {
 
         let range: ClosedRange<Date>
 
+        private let maxDays = 20
         private let friendId: Int
         private let api: APIService
 
@@ -42,8 +43,25 @@ extension PlanSheet {
             !trimmedTitle.isEmpty && !isSubmitting
         }
 
+        var dates: [Date] {
+            let days = Calendar.current.dateComponents([.day], from: range.lowerBound, to: range.upperBound).day ?? 0
+            return (0...min(days, maxDays)).compactMap {
+                Calendar.current.date(byAdding: .day, value: $0, to: range.lowerBound)
+            }
+        }
+
         private var trimmedTitle: String {
             title.trimmingCharacters(in: .whitespaces)
+        }
+
+        // MARK: - Helpers
+
+        func chipText(for date: Date) -> String {
+            DateFormatter.chipDate.string(from: date).lowercased()
+        }
+
+        func isSelected(_ date: Date) -> Bool {
+            Calendar.current.isDate(date, inSameDayAs: self.date)
         }
 
         // MARK: - Requests

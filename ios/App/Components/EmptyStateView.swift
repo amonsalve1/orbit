@@ -19,7 +19,10 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: Constants.Padding.stackSpacing) {
             icon
+                .entrance()
+
             messageText
+                .entrance(step: 1)
         }
         .padding(.horizontal, Constants.Padding.screenHorizontal)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -30,6 +33,7 @@ struct EmptyStateView: View {
         Image(systemName: symbol)
             .font(Constants.Fonts.stateIcon)
             .foregroundStyle(Constants.Colors.textSecondary)
+            .symbolEffect(.pulse)
     }
 
     private var messageText: some View {

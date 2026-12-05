@@ -28,6 +28,32 @@ final class MockAPIService: APIService {
         try await fixture("session")
     }
 
+    // MARK: - Me
+
+    func fetchMe() async throws -> MeResponse {
+        try await fixture("me")
+    }
+
+    func addShelfItem(shelf: String, catalogId: Int) async throws -> ShelfItem {
+        try await fixture("shelf_item")
+    }
+
+    func removeShelfItem(id: Int) async throws -> ShelfItem {
+        try await fixture("shelf_item")
+    }
+
+    func setMood(_ mood: Mood) async throws -> User {
+        try await fixture("user")
+    }
+
+    func uploadPhoto(_ data: Data) async throws -> User {
+        try await fixture("user")
+    }
+
+    func updateProfile(name: String, college: String, city: String, timezone: String) async throws -> User {
+        try await fixture("user")
+    }
+
     // MARK: - Friends
 
     func fetchFriends() async throws -> FriendsResponse {
@@ -56,6 +82,40 @@ final class MockAPIService: APIService {
         try await fixture("reply")
     }
 
+    // MARK: - Sends
+
+    func search(kind: CatalogKind, query: String) async throws -> SearchResponse {
+        let response: SearchResponse = try await fixture("search")
+        let results = response.results.filter { item in
+            item.kind == kind && "\(item.title) \(item.subtitle ?? "")".localizedCaseInsensitiveContains(query)
+        }
+        return SearchResponse(results: results)
+    }
+
+    func createSend(receiverId: Int, catalogId: Int, note: String) async throws -> Send {
+        try await fixture("send")
+    }
+
+    func setVerdict(sendId: Int, verdict: String) async throws -> Send {
+        try await fixture("send")
+    }
+
+    // MARK: - Questions
+
+    func answerQuestion(id: Int, text: String) async throws -> Question {
+        try await fixture("question")
+    }
+
+    // MARK: - Feed
+
+    func fetchFeed() async throws -> FeedResponse {
+        try await fixture("feed")
+    }
+
+    func markFeedSeen() async throws -> FeedSeenResponse {
+        try await fixture("feed_seen")
+    }
+
     // MARK: - Check-ins
 
     func checkIn(friendId: Int, how: CheckInMethod) async throws -> CheckInResult {
@@ -82,6 +142,32 @@ final class MockAPIService: APIService {
 
     func cancelPlan(id: Int) async throws -> Plan {
         try await fixture("plan")
+    }
+
+    // MARK: - Groups
+
+    func fetchGroups() async throws -> GroupsResponse {
+        try await fixture("groups")
+    }
+
+    func createGroup(name: String) async throws -> FriendGroup {
+        try await fixture("group")
+    }
+
+    func addMember(groupId: Int, username: String) async throws -> FriendGroup {
+        try await fixture("group")
+    }
+
+    func fetchPrompts(groupId: Int) async throws -> PromptsResponse {
+        try await fixture("prompts")
+    }
+
+    func answerPrompt(promptId: Int, photo: Data?, audio: Data?) async throws -> Answer {
+        try await fixture("answer")
+    }
+
+    func fetchEpisodes(groupId: Int) async throws -> EpisodesResponse {
+        try await fixture("episodes")
     }
 
     // MARK: - Helpers

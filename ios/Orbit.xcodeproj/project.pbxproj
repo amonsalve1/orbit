@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		4E1A2C082EC0A10300D1F2A3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4E1A2B342EC0A10100D1F2A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4E1A2B3B2EC0A10100D1F2A3;
+			remoteInfo = Orbit;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		4E1A2B3C2EC0A10100D1F2A3 /* Orbit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Orbit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4E1A2C022EC0A10300D1F2A3 /* OrbitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OrbitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		4E1A2C032EC0A10300D1F2A3 /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		4E1A2B392EC0A10100D1F2A3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E1A2C052EC0A10300D1F2A3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				4E1A2B3E2EC0A10100D1F2A3 /* App */,
+				4E1A2C032EC0A10300D1F2A3 /* UITests */,
 				4E1A2B3D2EC0A10100D1F2A3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				4E1A2B3C2EC0A10100D1F2A3 /* Orbit.app */,
+				4E1A2C022EC0A10300D1F2A3 /* OrbitUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +95,29 @@
 			productReference = 4E1A2B3C2EC0A10100D1F2A3 /* Orbit.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4E1A2C012EC0A10300D1F2A3 /* OrbitUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4E1A2C092EC0A10300D1F2A3 /* Build configuration list for PBXNativeTarget "OrbitUITests" */;
+			buildPhases = (
+				4E1A2C042EC0A10300D1F2A3 /* Sources */,
+				4E1A2C052EC0A10300D1F2A3 /* Frameworks */,
+				4E1A2C062EC0A10300D1F2A3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4E1A2C072EC0A10300D1F2A3 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4E1A2C032EC0A10300D1F2A3 /* UITests */,
+			);
+			name = OrbitUITests;
+			packageProductDependencies = (
+			);
+			productName = OrbitUITests;
+			productReference = 4E1A2C022EC0A10300D1F2A3 /* OrbitUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +130,10 @@
 				TargetAttributes = {
 					4E1A2B3B2EC0A10100D1F2A3 = {
 						CreatedOnToolsVersion = 26.0;
+					};
+					4E1A2C012EC0A10300D1F2A3 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 4E1A2B3B2EC0A10100D1F2A3;
 					};
 				};
 			};
@@ -100,12 +152,20 @@
 			projectRoot = "";
 			targets = (
 				4E1A2B3B2EC0A10100D1F2A3 /* Orbit */,
+				4E1A2C012EC0A10300D1F2A3 /* OrbitUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		4E1A2B3A2EC0A10100D1F2A3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E1A2C062EC0A10300D1F2A3 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4E1A2C042EC0A10300D1F2A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4E1A2C072EC0A10300D1F2A3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4E1A2B3B2EC0A10100D1F2A3 /* Orbit */;
+			targetProxy = 4E1A2C082EC0A10300D1F2A3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4E1A2B452EC0A10200D1F2A3 /* Debug */ = {
@@ -253,6 +328,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "orbit records your voice when you answer a group prompt.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -283,6 +359,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "orbit records your voice when you answer a group prompt.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -304,6 +381,38 @@
 			};
 			name = Release;
 		};
+		4E1A2C0A2EC0A10300D1F2A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anatolimonsalve.OrbitUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Orbit;
+			};
+			name = Debug;
+		};
+		4E1A2C0B2EC0A10300D1F2A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anatolimonsalve.OrbitUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Orbit;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -321,6 +430,15 @@
 			buildConfigurations = (
 				4E1A2B482EC0A10200D1F2A3 /* Debug */,
 				4E1A2B492EC0A10200D1F2A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4E1A2C092EC0A10300D1F2A3 /* Build configuration list for PBXNativeTarget "OrbitUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4E1A2C0A2EC0A10300D1F2A3 /* Debug */,
+				4E1A2C0B2EC0A10300D1F2A3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

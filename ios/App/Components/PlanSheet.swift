@@ -19,8 +19,10 @@ struct PlanSheet: View {
 
     // MARK: - Constants
 
-    private let planTitle = "plan"
-    private let cancelTitle = "cancel"
+    private let activityTitle = "activity"
+    private let activityPrompt = "12am late-night drive"
+    private let dateTitle = "select a date"
+    private let saveTitle = "save plan"
 
     // MARK: - Init
 
@@ -33,54 +35,47 @@ struct PlanSheet: View {
     // MARK: - UI
 
     var body: some View {
-        NavigationStack {
-            form
-                .navigationTitle("plan with \(name)")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        cancelButton
+        OrbitSheet {
+            SheetHeader(title: "create a plan with \(name.firstName)", name: name)
+            SheetField(label: activityTitle, prompt: activityPrompt, text: $viewModel.title)
+            dates
+            errorText
+
+            Spacer(minLength: 0)
+
+            GlowButton(title: saveTitle, isEnabled: viewModel.canSubmit) {
+                Task {
+                    if await viewModel.submit() {
+                        onPlan()
+                        dismiss()
                     }
-
-                    ToolbarItem(placement: .confirmationAction) {
-                        planButton
-                    }
-                }
-        }
-    }
-
-    private var form: some View {
-        Form {
-            TextField("what's the plan?", text: $viewModel.title)
-            DatePicker("when", selection: $viewModel.date, in: viewModel.range, displayedComponents: .date)
-
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .font(Constants.Fonts.caption)
-                    .foregroundStyle(Constants.Colors.error)
-            }
-        }
-        .font(Constants.Fonts.body)
-    }
-
-    private var cancelButton: some View {
-        Button(cancelTitle) {
-            dismiss()
-        }
-        .tint(Constants.Colors.accent)
-    }
-
-    private var planButton: some View {
-        Button(planTitle) {
-            Task {
-                if await viewModel.submit() {
-                    onPlan()
-                    dismiss()
                 }
             }
         }
-        .tint(Constants.Colors.accent)
-        .disabled(!viewModel.canSubmit)
+    }
+
+    private var dates: some View {
+        SheetSection(label: dateTitle) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Constants.Padding.stackSpacing) {
+                    ForEach(viewModel.dates, id: \.self) { date in
+                        SheetChip(title: viewModel.chipText(for: date), isSelected: viewModel.isSelected(date)) {
+                            viewModel.date = date
+                        }
+                    }
+                }
+                .padding(Constants.Stroke.card)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var errorText: some View {
+        if let errorMessage = viewModel.errorMessage {
+            Text(errorMessage)
+                .font(Constants.Fonts.caption)
+                .foregroundStyle(Constants.Colors.error)
+        }
     }
 
 }

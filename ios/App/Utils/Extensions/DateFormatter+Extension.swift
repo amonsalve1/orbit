@@ -22,4 +22,28 @@ extension DateFormatter {
         return formatter
     }()
 
+    static let chartDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MM/dd"
+        return formatter
+    }()
+
+    static let weekDay: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM dd"
+        return formatter
+    }()
+
+    static let dayNumber: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "dd"
+        return formatter
+    }()
+
+    static let chipDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "EEE d"
+        return formatter
+    }()
+
 }

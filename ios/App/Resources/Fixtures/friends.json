@@ -6,7 +6,7 @@
       "username": "dani",
       "city": "new york",
       "timezone": "America/New_York",
-      "mood": "rough",
+      "mood": "swamped",
       "signal_days": 2,
       "here_now": false,
       "has_new": true
@@ -17,7 +17,7 @@
       "username": "em",
       "city": "austin",
       "timezone": "America/Chicago",
-      "mood": "quiet",
+      "mood": "homesick",
       "signal_days": 14,
       "here_now": false,
       "has_new": false
@@ -28,7 +28,7 @@
       "username": "maya",
       "city": "berkeley",
       "timezone": "America/Los_Angeles",
-      "mood": "good",
+      "mood": "happy",
       "signal_days": 0,
       "here_now": true,
       "has_new": false
@@ -50,7 +50,7 @@
       "username": "priya",
       "city": "boston",
       "timezone": "America/New_York",
-      "mood": "good",
+      "mood": "excited",
       "signal_days": 5,
       "here_now": false,
       "has_new": true
@@ -61,7 +61,7 @@
       "username": "jules",
       "city": "montreal",
       "timezone": "America/Toronto",
-      "mood": "okay",
+      "mood": "cozy",
       "signal_days": 7,
       "here_now": false,
       "has_new": false
@@ -72,7 +72,7 @@
       "username": "sam",
       "city": "chicago",
       "timezone": "America/Chicago",
-      "mood": "good",
+      "mood": "tired",
       "signal_days": 11,
       "here_now": false,
       "has_new": false

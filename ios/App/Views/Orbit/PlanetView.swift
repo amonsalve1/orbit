@@ -12,41 +12,81 @@ struct PlanetView: View {
     // MARK: - Properties
 
     let friend: Friend
+    var phase: Double = 0
+    var isPaused = false
+    var pulseCount = 0
 
     // MARK: - UI
 
     var body: some View {
-        VStack(spacing: Constants.Padding.planetLabel) {
-            planet
-            nameText
-        }
-        .opacity(friend.ring == .outer ? Constants.Opacity.outerRing : 1)
+        MoodPlanet(mood: friend.mood ?? Mood.fallback, size: Constants.Sizes.orbitPlanet, initials: friend.name.initials)
+            .jelly(amount: friend.ring.jelly, period: friend.ring.jellyPeriod, phase: phase, isPaused: isPaused)
+            .overlay(alignment: .topTrailing) {
+                onlineDot
+            }
+            .saturation(isDim ? Constants.Opacity.dimSaturation : 1)
+            .opacity(isDim ? Constants.Opacity.outerPlanet : 1)
+            .keyframeAnimator(initialValue: 1.0, trigger: pulseCount) { content, scale in
+                content
+                    .scaleEffect(scale)
+            } keyframes: { _ in
+                CubicKeyframe(Constants.Motion.squashLow, duration: Constants.Motion.squashIn)
+                CubicKeyframe(Constants.Motion.squashHigh, duration: Constants.Motion.squashOut)
+                CubicKeyframe(1.0, duration: Constants.Motion.squashSettle)
+            }
+            .accessibilityLabel(friend.name)
     }
 
-    private var planet: some View {
-        Circle()
-            .fill(friend.moodColor)
-            .frame(width: Constants.Sizes.planet, height: Constants.Sizes.planet)
-            .overlay(alignment: .topTrailing) {
-                newDot
-            }
+    private var isDim: Bool {
+        friend.ring == .outer
     }
 
     @ViewBuilder
-    private var newDot: some View {
-        if friend.hasNew {
+    private var onlineDot: some View {
+        if friend.hereNow {
             Circle()
                 .fill(Constants.Colors.accent)
-                .frame(width: Constants.Sizes.newDot, height: Constants.Sizes.newDot)
+                .frame(width: Constants.Sizes.onlineDot, height: Constants.Sizes.onlineDot)
+                .overlay {
+                    Circle()
+                        .stroke(Constants.Colors.background, lineWidth: Constants.Stroke.you - 1)
+                }
         }
     }
 
-    private var nameText: some View {
-        Text(friend.name)
-            .font(Constants.Fonts.caption)
-            .foregroundStyle(Constants.Colors.textPrimary)
-            .lineLimit(1)
-            .fixedSize()
+}
+
+extension PlanetView {
+
+    struct Glow: View {
+
+        // MARK: - Properties
+
+        let friend: Friend
+
+        // MARK: - UI
+
+        var body: some View {
+            let diameter = Constants.Sizes.orbitPlanet * friend.ring.glowSpread
+            let opacity = Constants.Opacity.planetGlow * (friend.ring == .outer ? Constants.Opacity.outerPlanet : 1)
+
+            Circle()
+                .fill(
+                    RadialGradient(
+                        stops: [
+                            .init(color: friend.moodColor.opacity(opacity), location: 0),
+                            .init(color: friend.moodColor.opacity(opacity * 0.6), location: 0.3),
+                            .init(color: friend.moodColor.opacity(0), location: 1)
+                        ],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: diameter / 2
+                    )
+                )
+                .frame(width: diameter, height: diameter)
+                .allowsHitTesting(false)
+        }
+
     }
 
 }
@@ -54,15 +94,18 @@ struct PlanetView: View {
 #Preview {
     PlanetView(
         friend: Friend(
-            city: "new york",
+            avatarUrl: nil,
+            city: nil,
             hasNew: true,
-            hereNow: false,
-            id: 2,
-            mood: .rough,
+            hereNow: true,
+            id: 1,
+            mood: .happy,
             name: "dani okafor",
             signalDays: 2,
-            timezone: "America/New_York",
+            timezone: nil,
             username: "dani"
         )
     )
+    .padding()
+    .background(Constants.Colors.background)
 }

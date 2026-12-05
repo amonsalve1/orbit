@@ -13,16 +13,23 @@ struct FriendPageView: View {
 
     @State private var viewModel: ViewModel
 
+    private let flight: Flight?
+
     // MARK: - Constants
 
-    private let latelyTitle = "lately"
-    private let logTitle = "log"
-    private let planTitle = "plan"
+    private let onlineTitle = "ONLINE NOW"
+    private let sentTitle = "sent to you"
 
     // MARK: - Init
 
     init(friendId: Int) {
         _viewModel = State(initialValue: ViewModel(friendId: friendId))
+        flight = nil
+    }
+
+    init(viewModel: ViewModel, flight: Flight) {
+        _viewModel = State(initialValue: viewModel)
+        self.flight = flight
     }
 
     // MARK: - UI
@@ -30,6 +37,13 @@ struct FriendPageView: View {
     var body: some View {
         content
             .navigationBarTitleDisplayMode(.inline)
+            .scrollContentBackground(.hidden)
+            .background {
+                if flight == nil {
+                    Constants.Colors.background
+                        .ignoresSafeArea()
+                }
+            }
             .task {
                 await viewModel.fetchPage()
             }
@@ -40,8 +54,8 @@ struct FriendPageView: View {
 
     @ViewBuilder
     private var content: some View {
-        if let page = viewModel.page {
-            pageContent(page)
+        if let name = viewModel.name {
+            pageContent(name)
         } else if let errorMessage = viewModel.errorMessage {
             ErrorStateView(message: errorMessage) {
                 Task { await viewModel.fetchPage() }
@@ -53,85 +67,135 @@ struct FriendPageView: View {
 
     // MARK: - Supporting
 
-    private func pageContent(_ page: FriendPage) -> some View {
+    private func pageContent(_ name: String) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Constants.Padding.section) {
-                header(page)
-                readouts
-                lately(page.shelf)
-                history
+                header(name)
+                    .cameraFade(isPageVisible)
+
+                stage(name)
+
+                Group {
+                    failure
+                    moonArc
+                    questionBar(viewModel.page?.question)
+                    sentToYou
+                    history
+                }
+                .cameraFade(isPageVisible)
             }
             .padding(.horizontal, Constants.Padding.screenHorizontal)
+            .motion(Constants.Motion.reveal, value: viewModel.page)
         }
         .refreshable {
             await viewModel.fetchPage()
         }
     }
 
-    private func header(_ page: FriendPage) -> some View {
-        VStack(spacing: Constants.Padding.cardSpacing) {
-            Circle()
-                .fill(page.mood?.color ?? Constants.Colors.moodUnknown)
-                .frame(width: Constants.Sizes.pagePlanet, height: Constants.Sizes.pagePlanet)
+    private var isPageVisible: Bool {
+        flight?.isPageVisible != false
+    }
 
-            Text(page.name)
-                .font(Constants.Fonts.title)
+    private func header(_ name: String) -> some View {
+        VStack(spacing: Constants.Padding.planetLabel) {
+            Text(name)
+                .font(Constants.Fonts.display)
                 .foregroundStyle(Constants.Colors.textPrimary)
 
-            Text(viewModel.detailText)
-                .font(Constants.Fonts.caption)
-                .foregroundStyle(Constants.Colors.textSecondary)
+            HStack(spacing: Constants.Padding.cardSpacing) {
+                if let moodText = viewModel.moodText {
+                    Circle()
+                        .fill(viewModel.mood?.color ?? Constants.Colors.moodUnknown)
+                        .frame(width: Constants.Sizes.moodDot, height: Constants.Sizes.moodDot)
+
+                    Text("\(moodText) ·")
+                }
+
+                Text(viewModel.placeText)
+            }
+            .font(Constants.Fonts.caption)
+            .foregroundStyle(Constants.Colors.textPrimary)
+
+            if viewModel.hereNow {
+                HStack(spacing: Constants.Padding.cardSpacing) {
+                    LiveDot()
+
+                    Text(onlineTitle)
+                        .font(Constants.Fonts.caption)
+                        .foregroundStyle(Constants.Colors.accent)
+                }
+            }
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var readouts: some View {
-        HStack(spacing: Constants.Padding.stackSpacing) {
-            readout(viewModel.signalText)
-
-            Button(logTitle) {
-                viewModel.sheet = .checkIn
+    private func stage(_ name: String) -> some View {
+        FriendStage(
+            name: name,
+            mood: viewModel.heroMood,
+            avatarUrl: viewModel.avatarUrl,
+            flipLabel: viewModel.flipLabel,
+            isFlipped: viewModel.isFlipped,
+            isActive: viewModel.page != nil && flight?.isLanded != false,
+            flight: flight,
+            sendText: viewModel.sendText,
+            signalText: viewModel.signalText,
+            launchTitle: viewModel.launchTitle,
+            overlapText: viewModel.overlapText,
+            moonItems: viewModel.arcItems.prefix(4).map(\.item)
+        ) {
+            viewModel.isFlipped.toggle()
+        } onSend: {
+            viewModel.sheet = .send
+        } onLog: {
+            viewModel.sheet = .checkIn
+        } onPlan: {
+            if let overlap = viewModel.page?.overlap {
+                viewModel.sheet = .plan(overlap)
             }
-            .font(Constants.Fonts.caption)
-            .tint(Constants.Colors.accent)
+        }
+        .padding(.horizontal, -Constants.Padding.screenHorizontal)
+    }
 
-            if let overlap = viewModel.page?.overlap, let overlapText = viewModel.overlapText {
-                readout(overlapText)
-
-                Button(planTitle) {
-                    viewModel.sheet = .plan(overlap)
-                }
-                .font(Constants.Fonts.caption)
-                .tint(Constants.Colors.accent)
+    @ViewBuilder
+    private var failure: some View {
+        if viewModel.page == nil, let errorMessage = viewModel.errorMessage {
+            ErrorStateView(message: errorMessage) {
+                Task { await viewModel.fetchPage() }
             }
         }
     }
 
-    private func readout(_ text: String) -> some View {
-        Text(text)
-            .font(Constants.Fonts.caption)
-            .foregroundStyle(Constants.Colors.textPrimary)
-            .padding(.horizontal, Constants.Padding.pillHorizontal)
-            .padding(.vertical, Constants.Padding.pillVertical)
-            .background(Constants.Colors.secondaryBackground, in: Capsule())
+    @ViewBuilder
+    private var moonArc: some View {
+        if !viewModel.arcItems.isEmpty {
+            MoonArc(items: viewModel.arcItems) { shelfItem in
+                viewModel.sheet = .reply(shelfItem)
+            }
+            .padding(.horizontal, -Constants.Padding.screenHorizontal)
+        }
     }
 
     @ViewBuilder
-    private func lately(_ shelf: [ShelfItem]) -> some View {
-        if !shelf.isEmpty {
-            VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
-                sectionTitle(latelyTitle)
+    private func questionBar(_ question: Question?) -> some View {
+        if let question {
+            PairQuestionBar(text: viewModel.questionText) {
+                if question.mine == nil {
+                    viewModel.sheet = .answer(question)
+                }
+            }
+        }
+    }
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Constants.Padding.stackSpacing) {
-                        ForEach(shelf) { shelfItem in
-                            Button {
-                                viewModel.sheet = .reply(shelfItem)
-                            } label: {
-                                ShelfItemCard(shelfItem: shelfItem)
-                            }
-                            .buttonStyle(.plain)
-                        }
+    @ViewBuilder
+    private var sentToYou: some View {
+        if !viewModel.sentToYou.isEmpty {
+            VStack(alignment: .leading, spacing: Constants.Padding.stackSpacing) {
+                sectionTitle(sentTitle)
+
+                ForEach(viewModel.sentToYou) { send in
+                    SendRow(send: send) {
+                        viewModel.sheet = .verdict(send)
                     }
                 }
             }
@@ -186,7 +250,19 @@ struct FriendPageView: View {
                 Task { await viewModel.fetchPage() }
             }
         case .reply(let shelfItem):
-            ReplySheet(shelfItem: shelfItem) {
+            ReplySheet(shelfItem: shelfItem, name: viewModel.firstName) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .send:
+            SearchSheet(mode: .send(receiverId: viewModel.receiverId, name: viewModel.firstName)) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .answer(let question):
+            AnswerSheet(question: question, name: viewModel.firstName) {
+                Task { await viewModel.fetchPage() }
+            }
+        case .verdict(let send):
+            VerdictSheet(send: send) {
                 Task { await viewModel.fetchPage() }
             }
         }

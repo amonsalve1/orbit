@@ -15,8 +15,11 @@ extension CheckInSheet {
 
         // MARK: - Properties
 
-        var submittingMethod: CheckInMethod?
+        var method: CheckInMethod?
         var errorMessage: String?
+        var isSubmitting = false
+
+        let methods: [CheckInMethod] = [.call, .text, .facetime, .inPerson, .other]
 
         private let friendId: Int
         private let api: APIService
@@ -28,15 +31,23 @@ extension CheckInSheet {
             self.api = api
         }
 
+        // MARK: - Computed Properties
+
+        var canSubmit: Bool {
+            method != nil && !isSubmitting
+        }
+
         // MARK: - Requests
 
-        func checkIn(_ how: CheckInMethod) async -> Bool {
-            submittingMethod = how
+        func submit() async -> Bool {
+            guard let method else { return false }
+
+            isSubmitting = true
             errorMessage = nil
-            defer { submittingMethod = nil }
+            defer { isSubmitting = false }
 
             do {
-                _ = try await api.checkIn(friendId: friendId, how: how)
+                _ = try await api.checkIn(friendId: friendId, how: method)
                 return true
             } catch {
                 errorMessage = error.localizedDescription

@@ -1,0 +1,26 @@
+{
+  "groups": [
+    {
+      "id": 1,
+      "name": "home crew",
+      "timezone": "America/New_York",
+      "members": [
+        { "id": 1, "name": "ana monsalve", "username": "ana" },
+        { "id": 2, "name": "dani okafor", "username": "dani" },
+        { "id": 3, "name": "em castillo", "username": "em" },
+        { "id": 7, "name": "maya chen", "username": "maya" },
+        { "id": 5, "name": "priya shah", "username": "priya" }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "swim team",
+      "timezone": "America/New_York",
+      "members": [
+        { "id": 1, "name": "ana monsalve", "username": "ana" },
+        { "id": 4, "name": "theo park", "username": "theo" },
+        { "id": 6, "name": "jules moreau", "username": "jules" }
+      ]
+    }
+  ]
+}

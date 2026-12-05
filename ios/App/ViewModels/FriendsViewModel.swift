@@ -20,6 +20,8 @@ extension FriendsView {
         var alertMessage: String?
         var sheet: Sheet?
         var friendToRemove: Friend?
+        var selectedFriend: Friend?
+        var query = ""
 
         private let api: APIService
 
@@ -40,7 +42,7 @@ extension FriendsView {
         }
 
         var everyone: [Friend] {
-            friends?.friends.filter { !$0.hereNow } ?? []
+            friends?.friends.filter { !$0.hereNow && matches($0) } ?? []
         }
 
         var isEmpty: Bool {
@@ -58,6 +60,11 @@ extension FriendsView {
         }
 
         // MARK: - Requests
+
+        private func matches(_ friend: Friend) -> Bool {
+            let search = query.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "@", with: "")
+            return search.isEmpty || friend.name.lowercased().contains(search) || friend.username.contains(search)
+        }
 
         func fetchFriends() async {
             if friends == nil {

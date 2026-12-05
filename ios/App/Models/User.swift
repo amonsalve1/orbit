@@ -9,6 +9,7 @@ import Foundation
 
 struct User: Codable, Hashable, Identifiable {
 
+    let avatarUrl: String?
     let city: String?
     let college: String?
     let id: Int

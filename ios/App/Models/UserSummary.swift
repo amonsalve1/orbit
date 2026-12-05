@@ -9,6 +9,7 @@ import Foundation
 
 struct UserSummary: Codable, Hashable, Identifiable {
 
+    let avatarUrl: String?
     let id: Int
     let name: String
     let username: String

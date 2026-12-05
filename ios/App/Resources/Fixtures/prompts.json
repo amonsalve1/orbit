@@ -1,0 +1,28 @@
+{
+  "prompts": [
+    {
+      "id": 12,
+      "group_id": 1,
+      "text": "show us your desk during finals",
+      "week_start": "2026-11-30",
+      "answers": [
+        {
+          "id": 31,
+          "prompt_id": 12,
+          "user": { "id": 2, "name": "dani okafor", "username": "dani" },
+          "photo_url": "/uploads/desk-dani.jpg",
+          "audio_url": "/uploads/desk-dani.m4a",
+          "timestamp": 1796300000
+        },
+        {
+          "id": 32,
+          "prompt_id": 12,
+          "user": { "id": 7, "name": "maya chen", "username": "maya" },
+          "photo_url": "/uploads/desk-maya.jpg",
+          "audio_url": null,
+          "timestamp": 1796310000
+        }
+      ]
+    }
+  ]
+}

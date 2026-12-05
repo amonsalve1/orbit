@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="8.65623" height="18" viewBox="0 0 8.65623 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="rocket icon">
+<mask id="stroke0_0_44" fill="white">
+<path d="M4.32814 0C4.32814 0 9.67147 9.05226 8.48405 12.6732C7.29664 16.2941 1.35961 16.2941 0.17218 12.6732C-1.01525 9.05226 4.32814 0 4.32814 0Z"/>
+</mask>
+<path id="Polygon 1" d="M4.32814 0C4.32814 0 9.67147 9.05226 8.48405 12.6732C7.29664 16.2941 1.35961 16.2941 0.17218 12.6732C-1.01525 9.05226 4.32814 0 4.32814 0Z" stroke-width="2" stroke="#ADADAD" mask="url(#stroke0_0_44)"/>
+<rect id="Rectangle 1" x="1.61889" y="14.2489" width="1.18741" height="3.56223" transform="rotate(15.8223 1.61889 14.2489)" fill="#ADADAD"/>
+<rect id="Rectangle 2" x="5.93702" y="14.5727" width="1.18741" height="3.56223" transform="rotate(-15.82 5.93702 14.5727)" fill="#ADADAD"/>
+<mask id="stroke1_0_44" fill="white">
+<path d="M6.73253 9.13713C6.73253 10.4651 5.656 11.5416 4.32802 11.5416C3.00005 11.5416 1.92351 10.4651 1.92351 9.13713C1.92351 7.80916 3.00005 6.73262 4.32802 6.73262C5.656 6.73262 6.73253 7.80916 6.73253 9.13713Z"/>
+</mask>
+<ellipse id="Ellipse 27" cx="4.32802" cy="9.13713" rx="2.40451" ry="2.40451" stroke-width="2" stroke="#ADADAD" mask="url(#stroke1_0_44)"/>
+</g>
+</svg>

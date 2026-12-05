@@ -56,6 +56,12 @@ extension ReplySheet {
             }
         }
 
+        // MARK: - Helpers
+
+        func prompt(name: String) -> String {
+            "tell \(name) what you think of it"
+        }
+
     }
 
 }

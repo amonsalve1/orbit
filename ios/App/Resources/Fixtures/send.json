@@ -1,0 +1,24 @@
+{
+  "id": 51,
+  "sender": {
+    "id": 2,
+    "name": "dani okafor",
+    "username": "dani"
+  },
+  "receiver": {
+    "id": 1,
+    "name": "ana monsalve",
+    "username": "ana"
+  },
+  "item": {
+    "id": 104,
+    "kind": "game",
+    "title": "Hades",
+    "subtitle": "Supergiant Games",
+    "image_url": null
+  },
+  "note": "you'd beat it before me, i know it",
+  "locked": false,
+  "verdict": "one more run every night",
+  "timestamp": 1796150000
+}

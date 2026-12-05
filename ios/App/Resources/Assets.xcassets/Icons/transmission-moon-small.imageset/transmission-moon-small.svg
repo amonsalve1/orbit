@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="3" height="3" viewBox="0 0 3 3" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="Orbiting moon" cx="1.5" cy="1.5" r="1.5" fill="url(#paint0_linear_0_12)"/>
+<defs>
+<linearGradient id="paint0_linear_0_12" x1="0.25" y1="0.25" x2="2.75" y2="2.75" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F1F1FF"/>
+<stop offset="0.27" stop-color="#C5CDFF"/>
+<stop offset="0.55" stop-color="#8F91F0"/>
+<stop offset="0.84" stop-color="#615BC6"/>
+<stop offset="1" stop-color="#403B86"/>
+</linearGradient>
+</defs>
+</svg>

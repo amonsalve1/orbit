@@ -9,8 +9,8 @@ import Foundation
 
 enum Config {
 
-    static let baseURL = "http://localhost:8000"
-    static let usesMock = true
+    static let baseURL = ProcessInfo.processInfo.environment["ORBIT_BASE_URL"] ?? "https://104-196-152-120.sslip.io"
+    static let usesMock = false
 
     static var isPreview: Bool {
         ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"

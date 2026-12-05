@@ -9,28 +9,75 @@ import SwiftUI
 
 struct TabShellView: View {
 
+    // MARK: - Properties
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var selection: Tab = .system
+    @State private var isTabBarHidden = false
+
     // MARK: - UI
 
     var body: some View {
-        TabView {
-            tab(OrbitView(), title: "orbit", symbol: "circle.circle")
-            tab(PlansView(), title: "plans", symbol: "calendar")
-            tab(FriendsView(), title: "friends", symbol: "person.2")
-            tab(GroupsView(), title: "groups", symbol: "person.3")
-            tab(YouView(), title: "you", symbol: "person.crop.circle")
+        TabView(selection: $selection) {
+            tab(OrbitView(isTabBarHidden: $isTabBarHidden), .system)
+            tab(PlansView(), .plans)
+            tab(FriendsView(), .signals)
+            tab(GroupsView(), .groups)
+            tab(YouView(), .profile)
         }
-        .tint(Constants.Colors.accent)
+        .overlay(alignment: .bottom) {
+            FloatingTabBar(selection: $selection)
+                .offset(y: isTabBarHidden && !reduceMotion ? Constants.Motion.tabBarDrop : 0)
+                .opacity(isTabBarHidden && reduceMotion ? 0 : 1)
+                .allowsHitTesting(!isTabBarHidden)
+                .motion(Constants.Motion.tabBarSlide, value: isTabBarHidden)
+        }
+        .ignoresSafeArea(.keyboard)
     }
 
     // MARK: - Supporting
 
-    private func tab(_ content: some View, title: String, symbol: String) -> some View {
+    private func tab(_ content: some View, _ tab: Tab) -> some View {
         NavigationStack {
             content
+                .navigationBarTitleDisplayMode(.inline)
+                .screenBackground()
+                .safeAreaInset(edge: .bottom) {
+                    Color.clear
+                        .frame(height: Constants.Sizes.tabBar)
+                }
         }
-        .tabItem {
-            Label(title, systemImage: symbol)
+        .toolbar(.hidden, for: .tabBar)
+        .tag(tab)
+    }
+
+}
+
+extension TabShellView {
+
+    enum Tab: CaseIterable {
+
+        case system
+        case plans
+        case signals
+        case groups
+        case profile
+
+        var title: String {
+            switch self {
+            case .system:
+                "system"
+            case .plans:
+                "plans"
+            case .signals:
+                "friends"
+            case .groups:
+                "groups"
+            case .profile:
+                "profile"
+            }
         }
+
     }
 
 }
