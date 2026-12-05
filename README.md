@@ -12,6 +12,7 @@
   <a href="#what-it-does">What it does</a> &nbsp;&bull;&nbsp;
   <a href="#what-we-built">What we built</a> &nbsp;&bull;&nbsp;
   <a href="docs/api.md">API</a> &nbsp;&bull;&nbsp;
+  <a href="#hack-challenge-requirements">Requirements</a> &nbsp;&bull;&nbsp;
   <a href="#run-it">Run it</a> &nbsp;&bull;&nbsp;
   <a href="https://youtu.be/PAwnbKKsxuQ">Demo video</a>
 </p>
@@ -182,6 +183,44 @@ A successful call returns the data as JSON. A failed one returns
 | Groups | 7 | groups, weekly prompts, photo and voice answers, episodes |
 | Catch up | 2 | the feed |
 | Sockets | 4 events | `connect`, `heartbeat`, `presence`, `pulse` |
+
+## Hack Challenge requirements
+
+How Orbit covers each final requirement, and where to find it.
+
+### Android
+
+| Requirement | How Orbit meets it |
+| --- | --- |
+| At least one clear example of MVVM | [`FriendsViewModel.kt`](android/app/src/main/java/com/appdev/app/viewmodel/FriendsViewModel.kt) keeps the friends list in a `StateFlow` and loads it through `FriendRepository` in `viewModelScope`. [`FriendsScreen.kt`](android/app/src/main/java/com/appdev/app/ui/screens/FriendsScreen.kt) gets it with `hiltViewModel()` and `collectAsStateWithLifecycle()`. Every screen and sheet works the same way, with 18 view models in [`viewmodel/`](android/app/src/main/java/com/appdev/app/viewmodel) |
+| 3 fully functional screens | Eight screens in [`ui/screens`](android/app/src/main/java/com/appdev/app/ui/screens): login, system (the orbit), friends, a friend's page, plans, groups, profile and catch up |
+| Integration with the backend API | Retrofit in [`OrbitApiService.kt`](android/app/src/main/java/com/appdev/app/data/remote/OrbitApiService.kt) calls our Flask API through the repositories in [`data/repository`](android/app/src/main/java/com/appdev/app/data/repository). Pulses go over Socket.IO in [`PulseSocket.kt`](android/app/src/main/java/com/appdev/app/data/remote/PulseSocket.kt) |
+
+### Backend
+
+| Requirement | How Orbit meets it |
+| --- | --- |
+| At least 4 routes, including a GET, a POST and a DELETE | 46 routes in [`backend/routes`](backend/routes): 15 GET, 22 POST, 4 PATCH and 5 DELETE. For example `GET /api/orbit/`, `POST /api/sends/` and `DELETE /api/plans/<id>/` |
+| At least 2 tables with a relationship between them | 18 tables in [`db.py`](backend/db.py). A friendship links two users and has many logged interactions. Groups and users are many to many through `memberships`. A shelf item belongs to a user and a catalog entry, and has many replies |
+| API specification for each route | [`docs/api.md`](docs/api.md) covers every route with a sample request and response, and the four socket events |
+
+### Design
+
+| Requirement | How Orbit meets it |
+| --- | --- |
+| Low fidelity sketches | In our Figma file, by Hannah Jung |
+| Medium fidelity flows | In Figma, for each of the main flows |
+| High fidelity prototype | In Figma |
+| Design system | In Figma |
+
+### For the grader
+
+- Android, the backend and the API spec are all in this one repo, so there's
+  no other repo to link.
+- The demo video and every screenshot use the demo account. To load it, run
+  `python3 seed_demo.py` in `backend/` and log in as `selena` / `orbit123`.
+- The backend has 102 tests: `python3 -m unittest discover tests` in
+  `backend/`.
 
 ## Design
 
