@@ -13,7 +13,7 @@
   <a href="#what-we-built">What we built</a> &nbsp;&bull;&nbsp;
   <a href="docs/api.md">API</a> &nbsp;&bull;&nbsp;
   <a href="#run-it">Run it</a> &nbsp;&bull;&nbsp;
-  <a href="TODO-video-link">Demo video</a>
+  <a href="https://youtu.be/PAwnbKKsxuQ">Demo video</a>
 </p>
 
 Orbit counts the days since you last connected with each friend and draws it.
@@ -26,8 +26,7 @@ days you're both home.
 </p>
 
 <p align="center">
-  <a href="TODO-video-link"><img src="docs/readme/demo.png" width="260" alt="Watch the demo"></a><br>
-  <sub><a href="TODO-video-link">Watch the demo</a></sub>
+  <a href="https://youtu.be/PAwnbKKsxuQ">Watch the demo</a>
 </p>
 
 ## One friend, start to finish
