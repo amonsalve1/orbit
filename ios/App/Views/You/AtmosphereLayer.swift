@@ -75,6 +75,11 @@ struct AtmosphereLayer: View {
             )
         }
         .sensoryFeedback(.selection, trigger: centeredId)
+        .onAppear {
+            if centeredId == nil, !items.isEmpty {
+                centeredId = items[items.count / 2].id
+            }
+        }
     }
 
     // MARK: - Supporting
