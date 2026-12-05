@@ -148,7 +148,7 @@ two of you have done.
 | **iOS** | SwiftUI, MVVM. Five tabs (system, plans, friends, groups, profile) in [`TabShellView.swift`](ios/App/Views/TabShellView.swift) with a friend page pushed from the orbit, scrolling lists such as [`FriendsView.swift`](ios/App/Views/FriendsView.swift), and networking in [`LiveAPIService.swift`](ios/App/Services/LiveAPIService.swift) with the session kept in the Keychain |
 | **Android** | Kotlin, Jetpack Compose, Hilt. Eight screens in [`ui/screens`](android/app/src/main/java/com/appdev/app/ui/screens) connected by Navigation Compose in [`AppNavigation.kt`](android/app/src/main/java/com/appdev/app/ui/navigation/AppNavigation.kt), `LazyColumn` lists in [`FriendsScreen.kt`](android/app/src/main/java/com/appdev/app/ui/screens/FriendsScreen.kt), Retrofit in [`OrbitApiService.kt`](android/app/src/main/java/com/appdev/app/data/remote/OrbitApiService.kt) and a Socket.IO client in [`PulseSocket.kt`](android/app/src/main/java/com/appdev/app/data/remote/PulseSocket.kt) |
 | **Backend** | Flask and SQLAlchemy. 46 routes (15 GET, 22 POST, 4 PATCH, 5 DELETE) in [`backend/routes`](backend/routes), 18 related tables in [`db.py`](backend/db.py), 102 tests, and a spec for every route in [`docs/api.md`](docs/api.md). Deployed with Docker, Postgres 17 and Caddy from [`docker-compose.yml`](backend/docker-compose.yml) |
-| **Design** | Sketches, flows, a hi-fi prototype and a design system in [Figma](TODO-figma-link) |
+| **Design** | Sketches, flows, a hi-fi prototype and a design system in Figma |
 
 A few details:
 
@@ -189,8 +189,6 @@ Designed in Figma, from first sketches to the hi-fi prototype, by Hannah Jung.
 Three rules hold it together: one monospaced typeface, in lowercase; a
 near-black background with a little grain; and colour only where it means
 something, like a friend's mood or a signal fading.
-
-[Open the Figma file](TODO-figma-link)
 
 ## Why we built it
 
