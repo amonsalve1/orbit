@@ -222,7 +222,7 @@ struct OrbitMapView: View {
                 }
                 .overlay(alignment: .bottom) {
                     if viewModel.pulsedFriend == friend {
-                        pulsePill(viewModel.pulseText(for: friend))
+                        pulsePill(viewModel.pulseLabel)
                             .fixedSize()
                             .offset(y: Constants.Sizes.pulsePillOffset)
                             .transition(.offset(y: -6).combined(with: .opacity))

@@ -26,6 +26,13 @@ struct RootView: View {
             }
         }
         .motion(Constants.Motion.entrance, value: sessionStore.session == nil)
+        .onChange(of: sessionStore.session == nil, initial: true) { _, isLoggedOut in
+            if isLoggedOut {
+                OrbitSocket.shared.stop()
+            } else {
+                OrbitSocket.shared.start()
+            }
+        }
     }
 
 }

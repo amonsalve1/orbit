@@ -65,6 +65,14 @@ struct OrbitView: View {
         .task {
             await viewModel.fetchFriends()
         }
+        .onChange(of: viewModel.socket.incomingPulse) { _, pulse in
+            if let pulse {
+                viewModel.receivePulse(pulse)
+            }
+        }
+        .onChange(of: viewModel.socket.presenceCount) {
+            Task { await viewModel.fetchFriends() }
+        }
     }
 
     @ViewBuilder

@@ -19,6 +19,7 @@ extension OrbitView {
         var friends: [Friend]?
         var errorMessage: String?
         var pulsedFriend: Friend?
+        var pulseLabel = ""
         var page: FriendPageView.ViewModel?
         var focusedFriend: Friend?
         var focusPoint: CGPoint?
@@ -28,6 +29,8 @@ extension OrbitView {
         var isPageVisible = false
         var isShowingCatchUp = false
 
+        let socket: OrbitSocket
+
         private let api: APIService
         private let sessionStore: SessionStore
         private let pulseDuration = Duration.seconds(3)
@@ -35,9 +38,10 @@ extension OrbitView {
 
         // MARK: - Init
 
-        init(api: APIService = API.service, sessionStore: SessionStore = .shared) {
+        init(api: APIService = API.service, sessionStore: SessionStore = .shared, socket: OrbitSocket = .shared) {
             self.api = api
             self.sessionStore = sessionStore
+            self.socket = socket
         }
 
         // MARK: - Computed Properties
@@ -88,12 +92,10 @@ extension OrbitView {
         }
 
         func sendPulse(to friend: Friend) {
-            pulseTask?.cancel()
-            pulsedFriend = friend
-            pulseTask = Task { [pulseDuration] in
-                try? await Task.sleep(for: pulseDuration)
-                if !Task.isCancelled {
-                    pulsedFriend = nil
+            showPulse(on: friend, label: "\(friend.name.firstName) · pulse sent")
+            Task {
+                if let error = await socket.pulse(to: friend.id), pulsedFriend == friend {
+                    pulseLabel = "\(friend.name.firstName) · \(error)"
                 }
             }
         }
@@ -116,8 +118,21 @@ extension OrbitView {
             isLanded = false
         }
 
-        func pulseText(for friend: Friend) -> String {
-            "\(friend.name.firstName) · pulse sent"
+        func receivePulse(_ pulse: OrbitSocket.IncomingPulse) {
+            guard let friend = friends?.first(where: { $0.id == pulse.from.id }) else { return }
+            showPulse(on: friend, label: "\(friend.name.firstName) pulsed you")
+        }
+
+        private func showPulse(on friend: Friend, label: String) {
+            pulseTask?.cancel()
+            pulseLabel = label
+            pulsedFriend = friend
+            pulseTask = Task { [pulseDuration] in
+                try? await Task.sleep(for: pulseDuration)
+                if !Task.isCancelled {
+                    pulsedFriend = nil
+                }
+            }
         }
 
         func friends(in ring: Ring) -> [Friend] {
