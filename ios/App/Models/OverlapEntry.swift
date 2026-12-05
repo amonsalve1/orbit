@@ -18,4 +18,11 @@ struct OverlapEntry: Codable, Hashable, Identifiable {
         friend.id
     }
 
+    enum CodingKeys: String, CodingKey {
+        case days
+        case end = "endDate"
+        case friend
+        case start = "startDate"
+    }
+
 }
