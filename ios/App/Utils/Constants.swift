@@ -271,7 +271,8 @@ enum Constants {
         static let select = Animation.snappy(duration: 0.3)
         static let tab = Animation.spring(duration: 0.38, bounce: 0.22)
         static let entrance = Animation.smooth(duration: 0.5)
-        static let reduced = Animation.easeInOut(duration: 0.2)
+        static let reducedDuration: Double = 0.2
+        static let reduced = Animation.easeInOut(duration: reducedDuration)
         static let draw = Animation.easeOut(duration: 0.6)
         static let moonSpring = Animation.spring(duration: 0.6, bounce: 0.25)
         static let revealLead: Double = 0.1
@@ -325,13 +326,12 @@ enum Constants {
         static let chromeFade = Animation.linear(duration: chromeFadeDuration)
         static let pageReveal = Animation.easeOut(duration: 0.44).delay(0.34)
         static let reveal = Animation.easeOut(duration: 0.3)
-        static let revealDelay: Double = 0.32
-        static let hide = Animation.easeIn(duration: 0.18)
-        static let unzoom = Animation.spring(duration: 0.45, bounce: 0)
-        static let pageScale: CGFloat = 0.94
-        static let cameraTargetY: CGFloat = 236
         static let heroEntrance = Animation.spring(duration: 0.6, bounce: 0.08)
         static let flip = Animation.timingCurve(0.3, 1.35, 0.45, 1, duration: 0.9)
+        static let flipDelay = Duration.milliseconds(260)
+        static let unflipWait = Duration.milliseconds(560)
+        static let tabBarSlide = Animation.timingCurve(0.16, 1, 0.3, 1, duration: 0.4)
+        static let tabBarDrop: CGFloat = 120
         static let edgeWidth: CGFloat = 24
         static let edgeDistance: CGFloat = 80
         static let pop = Animation.timingCurve(0.34, 1.56, 0.64, 1, duration: 0.6)

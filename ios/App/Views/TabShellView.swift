@@ -11,13 +11,15 @@ struct TabShellView: View {
 
     // MARK: - Properties
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: Tab = .system
+    @State private var isTabBarHidden = false
 
     // MARK: - UI
 
     var body: some View {
         TabView(selection: $selection) {
-            tab(OrbitView(), .system)
+            tab(OrbitView(isTabBarHidden: $isTabBarHidden), .system)
             tab(PlansView(), .plans)
             tab(FriendsView(), .signals)
             tab(GroupsView(), .groups)
@@ -25,6 +27,10 @@ struct TabShellView: View {
         }
         .overlay(alignment: .bottom) {
             FloatingTabBar(selection: $selection)
+                .offset(y: isTabBarHidden && !reduceMotion ? Constants.Motion.tabBarDrop : 0)
+                .opacity(isTabBarHidden && reduceMotion ? 0 : 1)
+                .allowsHitTesting(!isTabBarHidden)
+                .motion(Constants.Motion.tabBarSlide, value: isTabBarHidden)
         }
         .ignoresSafeArea(.keyboard)
     }

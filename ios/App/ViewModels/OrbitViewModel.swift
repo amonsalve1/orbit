@@ -19,9 +19,12 @@ extension OrbitView {
         var friends: [Friend]?
         var errorMessage: String?
         var pulsedFriend: Friend?
+        var page: FriendPageView.ViewModel?
         var focusedFriend: Friend?
-        var focusPoint: CGPoint = .zero
+        var focusPoint: CGPoint?
+        var heroPoint: CGPoint?
         var isZoomed = false
+        var isLanded = false
         var isPageVisible = false
         var isShowingCatchUp = false
 
@@ -51,6 +54,18 @@ extension OrbitView {
 
         var newCount: Int {
             friends?.filter(\.hasNew).count ?? 0
+        }
+
+        var flight: FriendPageView.Flight? {
+            page?.friend.map { friend in
+                FriendPageView.Flight(
+                    friend: friend,
+                    origin: focusPoint,
+                    isZoomed: isZoomed,
+                    isLanded: isLanded,
+                    isPageVisible: isPageVisible
+                )
+            }
         }
 
         // MARK: - Requests
@@ -84,6 +99,22 @@ extension OrbitView {
         }
 
         // MARK: - Helpers
+
+        func focus(_ friend: Friend, at point: CGPoint?, isFlipped: Bool) {
+            let page = FriendPageView.ViewModel(friend: friend)
+            page.isFlipped = isFlipped
+            self.page = page
+            focusPoint = point
+            focusedFriend = point == nil ? nil : friend
+        }
+
+        func clearFocus() {
+            page = nil
+            focusedFriend = nil
+            focusPoint = nil
+            heroPoint = nil
+            isLanded = false
+        }
 
         func pulseText(for friend: Friend) -> String {
             "\(friend.name.firstName) · pulse sent"
