@@ -2,10 +2,10 @@
   <img src="docs/readme/hero.jpg" width="100%" alt="Orbit. Stay in each other's lives. An app for the friends who moved away.">
 </p>
 
-<h2 align="center">Overall winner of the Cornell AppDev Hack Challenge</h2>
+<h2 align="center">Overall winner of the Fall 2026 Cornell App Development Hackathon</h2>
 
 <p align="center">
-  <sub>Fall 2026. iOS, Android and a Flask backend.</sub>
+  <sub>iOS, Android and a Flask backend.</sub>
 </p>
 
 <p align="center">
